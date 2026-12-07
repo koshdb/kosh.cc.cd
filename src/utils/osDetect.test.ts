@@ -1,0 +1,76 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  detectEnvironmentFromHints,
+  getPrimaryArtifact,
+  getArtifactsForSelection,
+  buildChecksumsText,
+  buildInstallScript,
+  RELEASE_VERSION,
+} from './osDetect';
+
+test('detects macOS Apple Silicon from UA client hints', () => {
+  const env = detectEnvironmentFromHints({
+    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
+    uaDataPlatform: 'macOS',
+    uaDataArchitecture: 'arm',
+  });
+  assert.equal(env.os, 'macos');
+  assert.equal(env.arch, 'arm64');
+  assert.equal(env.archLabel, 'Apple Silicon');
+  assert.equal(env.detected, true);
+});
+
+test('detects macOS Intel when x86 architecture hint is present', () => {
+  const env = detectEnvironmentFromHints({
+    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
+    uaDataPlatform: 'macOS',
+    uaDataArchitecture: 'x86',
+  });
+  assert.equal(env.os, 'macos');
+  assert.equal(env.arch, 'x64');
+  assert.equal(env.archLabel, 'Intel x86_64');
+});
+
+test('detects Linux x86_64 from standard headless Chromium user agent', () => {
+  const env = detectEnvironmentFromHints({
+    userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0',
+    platform: 'Linux x86_64',
+  });
+  assert.equal(env.os, 'linux');
+  assert.equal(env.arch, 'x64');
+  assert.equal(env.osLabel, 'Linux');
+  assert.equal(env.archLabel, 'x86_64');
+});
+
+test('detects Windows ARM64 from platform and architecture hints', () => {
+  const env = detectEnvironmentFromHints({
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; ARM64)',
+    uaDataPlatform: 'Windows',
+    uaDataArchitecture: 'arm',
+  });
+  assert.equal(env.os, 'windows');
+  assert.equal(env.arch, 'arm64');
+  assert.equal(env.osLabel, 'Windows');
+});
+
+test('resolves primary artifact and orders matching architecture first', () => {
+  const primary = getPrimaryArtifact('linux', 'arm64');
+  assert.equal(primary.id, 'linux-arm64-appimage');
+
+  const ordered = getArtifactsForSelection('windows', 'arm64');
+  assert.equal(ordered[0].arch, 'arm64');
+  assert.ok(ordered.length >= 2);
+});
+
+test('generates verifiable SHA-256 checksums and platform-specific install scripts', () => {
+  const sums = buildChecksumsText();
+  assert.match(sums, new RegExp(`Kosh ${RELEASE_VERSION}`));
+  assert.match(sums, /Kosh-0\.2\.0-beta\.1-universal\.dmg/);
+
+  const psScript = buildInstallScript('windows', 'x64');
+  assert.match(psScript, /winget install cd\.cc\.kosh\.Kosh/);
+
+  const shScript = buildInstallScript('macos', 'arm64');
+  assert.match(shScript, /brew install --cask kosh/);
+});

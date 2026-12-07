@@ -1,0 +1,16 @@
+{
+  "name": "Kosh",
+  "short_name": "Kosh",
+  "description": "Open-source native cross-platform database IDE built in Rust with GPUI across PostgreSQL, MySQL, MariaDB, MongoDB, ClickHouse, DuckDB, SQLite, libSQL, Redis, Valkey, and SQL Server.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#5B7CFA",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
