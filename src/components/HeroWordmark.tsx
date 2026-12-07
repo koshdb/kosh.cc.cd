@@ -1,29 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { INTRO_TIMING, introClock } from '../utils/introClock';
+import { KoshAppIcon } from './KoshBrand';
 
-const WORDMARK_LETTERS = ['K', 'O', 'S', 'H'] as const;
-
-function KoshMonogram() {
-  return (
-    <svg
-      viewBox="0 0 40 40"
-      fill="none"
-      aria-hidden="true"
-      className="inline-block h-[0.76em] w-[0.76em] align-[-0.04em]"
-    >
-      <rect x="2" y="2" width="36" height="36" stroke="currentColor" strokeWidth="2.2" />
-      <path
-        d="M13 10V30M27.5 10L15.5 20L27.5 30"
-        stroke="currentColor"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <rect x="30.5" y="30.5" width="7.5" height="7.5" fill="var(--accent)" />
-    </svg>
-  );
-}
+const WORDMARK_TOKENS = ['emblem', 'K', 'O', 'S', 'H'] as const;
 
 export function HeroWordmark() {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -38,7 +18,7 @@ export function HeroWordmark() {
     }
 
     const els = letterRefs.current.filter((el): el is HTMLSpanElement => Boolean(el));
-    if (els.length !== WORDMARK_LETTERS.length) return;
+    if (els.length !== WORDMARK_TOKENS.length) return;
 
     const box = boxRef.current;
     if (!box) return;
@@ -113,17 +93,17 @@ export function HeroWordmark() {
       <div
         role="img"
         aria-label="KOSH"
-        className={`relative whitespace-pre font-display font-bold tracking-[-0.03em] text-[var(--ink-strong)] select-none ${
+        className={`relative flex items-center whitespace-pre font-display font-bold tracking-[-0.03em] text-[var(--ink-strong)] select-none ${
           settled ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
         style={{
-          fontSize: 'clamp(2.4rem, 10.5cqw, 5.8rem)',
+          fontSize: 'clamp(2.1rem, 9.4cqw, 5.25rem)',
           lineHeight: 1,
         }}
       >
-        {WORDMARK_LETTERS.map((ch, idx) => (
+        {WORDMARK_TOKENS.map((tok, idx) => (
           <span
-            key={ch + idx}
+            key={tok + idx}
             ref={(el) => {
               letterRefs.current[idx] = el;
             }}
@@ -132,12 +112,16 @@ export function HeroWordmark() {
               settled ? 'hover:-translate-y-1.5 hover:text-[var(--accent)]' : ''
             }`}
             style={{
-              ...(idx === 0 ? { paddingRight: '0.11em' } : null),
+              ...(idx === 0 ? { paddingRight: '0.2em' } : null),
               willChange: 'transform, opacity',
               textShadow: '0 4px 28px var(--hero-scrim-mid)',
             }}
           >
-            {idx === 0 ? <KoshMonogram /> : ch}
+            {idx === 0 ? (
+              <KoshAppIcon className="inline-block h-[0.82em] w-[0.82em] align-[-0.1em] drop-shadow-[0_10px_28px_rgba(0,0,0,0.45)]" />
+            ) : (
+              tok
+            )}
           </span>
         ))}
       </div>

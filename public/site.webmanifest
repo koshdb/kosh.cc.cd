@@ -4,13 +4,23 @@
   "description": "Open-source native cross-platform database IDE built in Rust with GPUI across PostgreSQL, MySQL, MariaDB, MongoDB, ClickHouse, DuckDB, SQLite, libSQL, Redis, Valkey, and SQL Server.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#5B7CFA",
+  "background_color": "#0B1220",
+  "theme_color": "#1C2A3D",
   "icons": [
     {
       "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
     }
   ]
 }

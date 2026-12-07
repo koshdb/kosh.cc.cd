@@ -23,6 +23,7 @@ import {
   type DetectedEnvironment,
 } from '../utils/osDetect';
 import type { SiteThemeId } from '../utils/themes';
+import { KoshSimpleMark } from './KoshBrand';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
 interface NavbarProps {
@@ -262,17 +263,7 @@ export function Navbar({
             }}
             className="flex items-center gap-2.5 border-r border-[var(--hairline)] px-5 lg:px-6 font-mono text-sm font-bold tracking-[0.16em] uppercase text-[var(--ink-strong)] whitespace-nowrap shrink-0 hover:bg-[var(--surface-elevated)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <rect x="1" y="1" width="22" height="22" stroke="currentColor" strokeWidth="1.75" />
-              <path
-                d="M7 6V18M17 6L9 12L17 18"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <rect x="19" y="19" width="4" height="4" fill="var(--accent)" />
-            </svg>
+            <KoshSimpleMark className="h-[18px] w-[18px] shrink-0" />
             <span>KOSH</span>
           </a>
 

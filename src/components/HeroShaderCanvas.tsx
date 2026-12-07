@@ -7,6 +7,7 @@ import {
 } from '../utils/databaseEngines';
 import { createDbSpriteTexture } from '../utils/dbSpriteTextures';
 import { INTRO_TIMING, introClock } from '../utils/introClock';
+import { createKoshArchGeometry, sampleKoshArchPoints } from '../utils/koshArch3d';
 import { detectSoftwareGl, prefersReducedMotion, scheduleAfterDraw } from '../utils/webglDetect';
 
 const GRID_MATRIX_VERTEX = /* glsl */ `
@@ -91,7 +92,8 @@ const MORPH_KERNEL_VERTEX = /* glsl */ `
     vec3 displaced = morphed * (0.28 + 0.72 * uBurst) + normalize(morphed + 0.0001) * pulse;
 
     vec4 mvPos = modelViewMatrix * vec4(displaced, 1.0);
-    vec3 viewNormal = normalize(normalMatrix * normalize(morphed + 0.0001));
+    vec3 surfVec = vec3(morphed.xy * 0.65, morphed.z + (morphed.z >= 0.0 ? 0.55 : -0.55));
+    vec3 viewNormal = normalize(normalMatrix * normalize(surfVec + 0.0001));
     vec3 lightDir = normalize(vec3(-0.32, 0.58, 0.86));
     vec3 viewDir = normalize(-mvPos.xyz);
 
@@ -190,21 +192,52 @@ export function HeroShaderCanvas({ className = '' }: HeroShaderCanvasProps) {
     bgMesh.position.set(0, 0, -4.5);
     scene.add(bgMesh);
 
-    // 2. Centered Composite Storage-Engine Morph Kernel (Zero random floating shapes!)
+    // 2. Centered Sculpted 3D Kosh Arch Kernel + Morphing Particle Manifold
+    const heroAmbLight = new THREE.AmbientLight('#c7d4e8', 1.15);
+    const heroKeyLight = new THREE.DirectionalLight('#ffffff', 1.85);
+    heroKeyLight.position.set(3.2, 4.5, 5.2);
+    const heroRimLight = new THREE.DirectionalLight('#5b7cfa', 1.45);
+    heroRimLight.position.set(-3.6, -2.2, 3.0);
+    scene.add(heroAmbLight, heroKeyLight, heroRimLight);
+
     const rigGroup = new THREE.Group();
     scene.add(rigGroup);
 
-    const coreOccluderGeo = new THREE.IcosahedronGeometry(1.18, 2);
-    const coreOccluderMat = new THREE.MeshBasicMaterial({ color: '#030303' });
-    const coreOccluder = new THREE.Mesh(coreOccluderGeo, coreOccluderMat);
-    rigGroup.add(coreOccluder);
+    const koshCoreGeo = createKoshArchGeometry({
+      scale: 0.9,
+      depth: 0.24,
+      bevelThickness: 0.045,
+      bevelSize: 0.036,
+      bevelSegments: 3,
+      curveSegments: 24,
+    });
+    const koshCoreMat = new THREE.MeshPhysicalMaterial({
+      color: '#192638',
+      emissive: '#101b2d',
+      emissiveIntensity: 0.35,
+      metalness: 0.82,
+      roughness: 0.28,
+      clearcoat: 0.7,
+      transparent: true,
+      opacity: 0.62,
+    });
+    const koshCoreMesh = new THREE.Mesh(koshCoreGeo, koshCoreMat);
+    rigGroup.add(koshCoreMesh);
 
-    // Morphable 2,200-point Fibonacci Sphere <-> Faceted Octahedral Engine Lattice
+    const koshEdgesGeo = new THREE.EdgesGeometry(koshCoreGeo, 20);
+    const koshEdgesMat = new THREE.LineBasicMaterial({
+      color: '#8dade0',
+      transparent: true,
+      opacity: 0.36,
+    });
+    const koshEdgesMesh = new THREE.LineSegments(koshEdgesGeo, koshEdgesMat);
+    koshCoreMesh.add(koshEdgesMesh);
+
+    // Morphable 2,200-point 3D Kosh Arch <-> Faceted Octahedral Engine Lattice
     const dotCount = 2200;
-    const basePos = new Float32Array(dotCount * 3);
+    const basePos = sampleKoshArchPoints(dotCount, { scale: 1.05, depth: 0.42 });
     const altPos = new Float32Array(dotCount * 3);
     const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-    const sphereR = 1.42;
 
     for (let i = 0; i < dotCount; i++) {
       const y = 1 - (i / (dotCount - 1)) * 2;
@@ -214,14 +247,10 @@ export function HeroShaderCanvas({ className = '' }: HeroShaderCanvasProps) {
       const sy = y;
       const sz = Math.sin(theta) * r;
 
-      basePos[i * 3] = sx * sphereR;
-      basePos[i * 3 + 1] = sy * sphereR;
-      basePos[i * 3 + 2] = sz * sphereR;
-
-      // Project points onto L1 octahedral crystal manifold + subtle quantized B-tree banding
+      // Project alternate morph phase onto L1 octahedral crystal manifold
       const l1 = Math.max(0.001, Math.abs(sx) + Math.abs(sy) + Math.abs(sz));
       const tier = Math.round(sy * 5) / 5;
-      const altR = 1.72;
+      const altR = 1.66;
       altPos[i * 3] = (sx / l1) * altR;
       altPos[i * 3 + 1] = THREE.MathUtils.lerp(sy / l1, tier, 0.25) * altR;
       altPos[i * 3 + 2] = (sz / l1) * altR;
@@ -246,27 +275,16 @@ export function HeroShaderCanvas({ className = '' }: HeroShaderCanvasProps) {
     const dotSphere = new THREE.Points(dotGeo, dotMat);
     rigGroup.add(dotSphere);
 
-    // Outer Geodesic Wire Lattice Cage
-    const cageGeo = new THREE.IcosahedronGeometry(1.56, 1);
+    // Outer Geodesic Wire Lattice Cage framing the Kosh Emblem
+    const cageGeo = new THREE.IcosahedronGeometry(1.62, 1);
     const cageEdgesGeo = new THREE.EdgesGeometry(cageGeo);
     const cageMat = new THREE.LineBasicMaterial({
       color: '#ffffff',
       transparent: true,
-      opacity: 0.16,
+      opacity: 0.12,
     });
     const cageMesh = new THREE.LineSegments(cageEdgesGeo, cageMat);
     rigGroup.add(cageMesh);
-
-    // Inner Polyhedral Wire Shell
-    const innerCageGeo = new THREE.OctahedronGeometry(1.26, 0);
-    const innerCageEdgesGeo = new THREE.EdgesGeometry(innerCageGeo);
-    const innerCageMat = new THREE.LineBasicMaterial({
-      color: '#5b7cfa',
-      transparent: true,
-      opacity: 0.34,
-    });
-    const innerCageMesh = new THREE.LineSegments(innerCageEdgesGeo, innerCageMat);
-    rigGroup.add(innerCageMesh);
 
     // Three Concentric Precision Topology Bus Rings with Orbiting Database Icons (Zero Circular Dots)
     const ringPoints: THREE.Vector3[] = [];
@@ -416,10 +434,12 @@ export function HeroShaderCanvas({ className = '' }: HeroShaderCanvasProps) {
       bgMat.uniforms.uGridColor.value.set(isLight ? '#475569' : '#CBD5E1');
       bgMat.uniforms.uIsLight.value = isLight ? 1 : 0;
       dotMat.uniforms.uIsLight.value = isLight ? 1 : 0;
-      coreOccluderMat.color.set(canvasHex);
+      koshCoreMat.color.set(isLight ? '#35445D' : '#192638');
+      koshCoreMat.emissive.set(isLight ? '#1C2A3D' : '#101B2D');
+      koshCoreMat.opacity = isLight ? 0.42 : 0.62;
+      koshEdgesMat.color.set(isLight ? accentHex : '#8DADE0');
       cageMat.color.set(isLight ? '#334155' : '#FFFFFF');
-      cageMat.opacity = isLight ? 0.22 : 0.16;
-      innerCageMat.color.set(accentHex);
+      cageMat.opacity = isLight ? 0.16 : 0.12;
       if (ringMats[0]) ringMats[0].color.set(isLight ? '#475569' : '#FFFFFF');
     };
     syncHeroTheme();
@@ -453,20 +473,20 @@ export function HeroShaderCanvas({ className = '' }: HeroShaderCanvasProps) {
 
       dotMat.uniforms.uTime.value = elapsed;
       dotMat.uniforms.uBurst.value = burst;
-      dotMat.uniforms.uMorphMix.value = Math.sin(elapsed * 0.42) * 0.5 + 0.5;
+      dotMat.uniforms.uMorphMix.value = Math.max(0, Math.sin(elapsed * 0.38)) * 0.42;
 
-      const targetRotY = (pointerSmooth.x - 0.5) * 0.75 + elapsed * 0.17;
-      const targetRotX = (0.5 - pointerSmooth.y) * 0.4 + scrollNorm * 0.22;
+      const targetRotY = (pointerSmooth.x - 0.5) * 0.72 + Math.sin(elapsed * 0.28) * 0.24;
+      const targetRotX = (0.5 - pointerSmooth.y) * 0.38 + scrollNorm * 0.22;
       dotSphere.rotation.y = THREE.MathUtils.damp(dotSphere.rotation.y, targetRotY, 4.0, dt);
       dotSphere.rotation.x = THREE.MathUtils.damp(dotSphere.rotation.x, targetRotX, 4.0, dt);
 
-      cageMesh.rotation.y = dotSphere.rotation.y * 0.85 + elapsed * 0.06;
-      cageMesh.rotation.x = dotSphere.rotation.x * 0.85;
-      cageMesh.scale.setScalar(0.35 + 0.65 * burst);
+      koshCoreMesh.rotation.y = dotSphere.rotation.y;
+      koshCoreMesh.rotation.x = dotSphere.rotation.x;
+      koshCoreMesh.scale.setScalar(0.38 + 0.62 * burst);
 
-      innerCageMesh.rotation.y = -elapsed * 0.24;
-      innerCageMesh.rotation.z = elapsed * 0.16;
-      innerCageMesh.scale.setScalar(0.35 + 0.65 * burst);
+      cageMesh.rotation.y = dotSphere.rotation.y * 0.65 + elapsed * 0.06;
+      cageMesh.rotation.x = dotSphere.rotation.x * 0.65;
+      cageMesh.scale.setScalar(0.35 + 0.65 * burst);
 
       for (let r = 0; r < HERO_ORBIT_RINGS.length; r++) {
         const cfg = HERO_ORBIT_RINGS[r];
@@ -521,16 +541,15 @@ export function HeroShaderCanvas({ className = '' }: HeroShaderCanvasProps) {
       window.removeEventListener('resize', handleResize);
       bgGeo.dispose();
       bgMat.dispose();
-      coreOccluderGeo.dispose();
-      coreOccluderMat.dispose();
+      koshCoreGeo.dispose();
+      koshCoreMat.dispose();
+      koshEdgesGeo.dispose();
+      koshEdgesMat.dispose();
       dotGeo.dispose();
       dotMat.dispose();
       cageGeo.dispose();
       cageEdgesGeo.dispose();
       cageMat.dispose();
-      innerCageGeo.dispose();
-      innerCageEdgesGeo.dispose();
-      innerCageMat.dispose();
       ringGeo.dispose();
       ringMats.forEach((m) => m.dispose());
       dbSpriteMats.forEach((m) => m.dispose());

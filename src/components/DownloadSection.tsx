@@ -12,6 +12,7 @@ import {
   type TargetArch,
   type TargetOS,
 } from '../utils/osDetect';
+import { KoshAppIcon } from './KoshBrand';
 import { SectionEyebrow, SectionShell } from './SectionShell';
 
 interface DownloadSectionProps {
@@ -88,7 +89,8 @@ export function DownloadSection({ env }: DownloadSectionProps) {
         annotation={`Beta v${RELEASE_VERSION} · macOS, Linux & Windows installers`}
       />
 
-      <div className="border-b border-[var(--hairline)] bg-[var(--surface-sunken)]/85 px-6 pt-20 pb-14 text-center sm:px-10 md:pt-24 md:pb-16 lg:px-12">
+      <div className="border-b border-[var(--hairline)] bg-[var(--surface-sunken)]/85 px-6 pt-16 pb-14 text-center sm:px-10 md:pt-20 md:pb-16 lg:px-12">
+        <KoshAppIcon className="mx-auto mb-5 h-16 w-16 drop-shadow-[0_14px_30px_rgba(11,18,32,0.45)]" />
         <p className="hud-label text-[var(--ink-faint)]">Open source · Apache-2.0 · Beta Release</p>
         <h2
           data-reveal
@@ -365,14 +367,17 @@ export function DownloadSection({ env }: DownloadSectionProps) {
             <span aria-hidden="true" className="grid-crosshair -bottom-[4px] -right-[4px]" />
 
             <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="font-mono text-xs text-[var(--success)]">Release Verification</p>
-                <h3
-                  id="checksum-dialog-title"
-                  className="mt-1 font-mono text-base font-semibold text-[var(--ink-strong)]"
-                >
-                  {inspectArtifact.filename}
-                </h3>
+              <div className="flex items-center gap-3.5">
+                <KoshAppIcon className="h-10 w-10 shrink-0" />
+                <div>
+                  <p className="font-mono text-xs text-[var(--success)]">Release Verification</p>
+                  <h3
+                    id="checksum-dialog-title"
+                    className="mt-1 font-mono text-base font-semibold text-[var(--ink-strong)]"
+                  >
+                    {inspectArtifact.filename}
+                  </h3>
+                </div>
               </div>
               <button
                 type="button"

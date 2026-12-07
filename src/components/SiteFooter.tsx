@@ -6,6 +6,7 @@ import {
   SHA256SUMS_URL,
 } from '../utils/osDetect';
 import type { SiteThemeId } from '../utils/themes';
+import { KoshSimpleMark } from './KoshBrand';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
 interface SiteFooterProps {
@@ -89,24 +90,7 @@ export function SiteFooter({
                 }}
                 className="inline-flex items-center gap-3 text-[var(--ink-strong)] hover:opacity-80 transition-opacity"
               >
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                  className="shrink-0"
-                >
-                  <rect x="1" y="1" width="22" height="22" stroke="currentColor" strokeWidth="1.5" />
-                  <path
-                    d="M7 6V18M17 6L9 12L17 18"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <rect x="19" y="19" width="4" height="4" fill="var(--accent)" />
-                </svg>
+                <KoshSimpleMark className="h-6 w-6 shrink-0" />
                 <span className="font-mono text-sm font-bold tracking-[0.16em] uppercase">
                   KOSH
                 </span>

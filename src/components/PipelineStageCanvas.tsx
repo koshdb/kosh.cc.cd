@@ -7,6 +7,7 @@ import {
   computeDbOrbitalPose,
   createDbSpriteTexture,
 } from '../utils/dbSpriteTextures';
+import { createKoshArchGeometry, sampleKoshArchPoints } from '../utils/koshArch3d';
 import type { InterpolatedPipelineState } from '../utils/pipelineState';
 import {
   detectSoftwareGl,
@@ -213,6 +214,7 @@ export function PipelineStageCanvas({
 
     const goldenAngle = Math.PI * (3 - Math.sqrt(5));
     const cubeSide = 15;
+    const archVaultPts = sampleKoshArchPoints(PARTICLE_COUNT, { scale: 1.08, depth: 0.48 });
 
     for (let i = 0; i < PARTICLE_COUNT; i++) {
       const t = i / PARTICLE_COUNT;
@@ -249,16 +251,16 @@ export function PipelineStageCanvas({
       aPosTorus[i * 3 + 1] = knotY + minorR * Math.sin(tubeAngle);
       aPosTorus[i * 3 + 2] = knotZ + minorR * Math.cos(tubeAngle) * Math.sin(p * u);
 
-      // Topology 3: Concentric Geodesic Crypto Vault Shells (2 nested shells)
-      const shellR = i % 5 === 0 ? 0.78 : 1.38;
+      // Topology 3: 3D Kosh Arch Vault Emblem + Radial Explosion Vector
+      aPosVault[i * 3] = archVaultPts[i * 3];
+      aPosVault[i * 3 + 1] = archVaultPts[i * 3 + 1];
+      aPosVault[i * 3 + 2] = archVaultPts[i * 3 + 2];
+
       const fy = 1 - (i / (PARTICLE_COUNT - 1)) * 2;
       const fr = Math.sqrt(Math.max(0, 1 - fy * fy));
       const fTheta = goldenAngle * i;
       const sx = Math.cos(fTheta) * fr;
       const sz = Math.sin(fTheta) * fr;
-      aPosVault[i * 3] = sx * shellR;
-      aPosVault[i * 3 + 1] = fy * shellR;
-      aPosVault[i * 3 + 2] = sz * shellR;
 
       // Normalized deterministic outward explosion vector
       const len = Math.max(0.001, Math.hypot(sx, fy, sz));
@@ -294,17 +296,38 @@ export function PipelineStageCanvas({
     const morphCloud = new THREE.Points(cloudGeo, cloudMat);
     rootGroup.add(morphCloud);
 
-    // 3. Sculpted Composite CAD Inner Core + Wireframe Cages + Gimbal Rings
+    // 3. Sculpted CAD 3D Kosh Arch Metallic Core + Bevel Wireframe + Gimbal Rings
+    const coreGroup = new THREE.Group();
+    rootGroup.add(coreGroup);
+
     const coreMat = new THREE.MeshPhysicalMaterial({
-      color: '#111216',
-      metalness: 0.88,
-      roughness: 0.22,
-      clearcoat: 0.9,
-      flatShading: true,
+      color: '#dce6f2',
+      emissive: '#162438',
+      emissiveIntensity: 0.24,
+      metalness: 0.9,
+      roughness: 0.18,
+      clearcoat: 0.85,
+      flatShading: false,
     });
-    const coreGeo = new THREE.IcosahedronGeometry(0.62, 1);
+    const coreGeo = createKoshArchGeometry({
+      scale: 0.68,
+      depth: 0.24,
+      bevelThickness: 0.05,
+      bevelSize: 0.04,
+      bevelSegments: 4,
+      curveSegments: 28,
+    });
     const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-    rootGroup.add(coreMesh);
+    coreGroup.add(coreMesh);
+
+    const coreEdgesGeo = new THREE.EdgesGeometry(coreGeo, 20);
+    const coreEdgesMat = new THREE.LineBasicMaterial({
+      color: '#8dade0',
+      transparent: true,
+      opacity: 0.45,
+    });
+    const coreEdges = new THREE.LineSegments(coreEdgesGeo, coreEdgesMat);
+    coreGroup.add(coreEdges);
 
     const outerCageGeo = new THREE.IcosahedronGeometry(1.56, 1);
     const outerCageEdges = new THREE.EdgesGeometry(outerCageGeo);
@@ -367,7 +390,9 @@ export function PipelineStageCanvas({
       cloudMat.uniforms.uIsLight.value = isLight ? 1 : 0;
       cloudMat.blending = isLight ? THREE.NormalBlending : THREE.AdditiveBlending;
       cloudMat.needsUpdate = true;
-      coreMat.color.set(isLight ? '#334155' : '#111216');
+      coreMat.color.set(isLight ? '#24344D' : '#DCE6F2');
+      coreMat.emissive.set(isLight ? '#101A28' : '#162438');
+      coreEdgesMat.color.set(isLight ? accentHex : '#8DADE0');
       outerCageMat.color.set(accentHex);
       gimbalMatWhite.color.set(isLight ? '#475569' : '#FFFFFF');
       gimbalMatCobalt.color.set(accentHex);
@@ -431,11 +456,12 @@ export function PipelineStageCanvas({
       cloudMat.uniforms.uExplode.value = smoothExplode;
       cloudMat.uniforms.uMode.value = modeIndex;
 
-      // Adapt inner CAD solid core visibility & structural cages to selected mode
+      // Adapt 3D Kosh Emblem CAD solid core & chamfered wireframe to selected render mode
       coreMesh.visible = modeIndex !== 2;
-      coreMesh.scale.setScalar(0.78 + 0.22 * Math.sin(smoothMorph * 1.4) + smoothExplode * 0.15);
-      coreMesh.rotation.y = elapsed * 0.28 + smoothMorph * 0.7;
-      coreMesh.rotation.x = elapsed * 0.16 + smoothMorph * 0.35;
+      coreGroup.scale.setScalar(0.86 + 0.14 * Math.sin(smoothMorph * 1.4) + smoothExplode * 0.14);
+      coreGroup.rotation.y = Math.sin(elapsed * 0.35 + smoothMorph * 0.7) * 0.48 + smoothMorph * 0.55;
+      coreGroup.rotation.x = Math.sin(elapsed * 0.22) * 0.16 + smoothMorph * 0.2;
+      coreEdgesMat.opacity = modeIndex === 2 ? 0.92 : modeIndex === 1 ? 0.52 : 0.28;
 
       outerCageMat.opacity = modeIndex === 2 ? 0.8 : modeIndex === 1 ? 0.56 : 0.32;
       outerCage.rotation.y = -elapsed * 0.12 - smoothMorph * 0.5;
@@ -508,6 +534,8 @@ export function PipelineStageCanvas({
       cloudMat.dispose();
       coreGeo.dispose();
       coreMat.dispose();
+      coreEdgesGeo.dispose();
+      coreEdgesMat.dispose();
       outerCageGeo.dispose();
       outerCageEdges.dispose();
       outerCageMat.dispose();
