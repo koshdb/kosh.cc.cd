@@ -328,7 +328,7 @@ export function ArchitectureBento() {
                 <text x="20" y="30" fill="currentColor" fillOpacity="0.55" fontSize="9" fontFamily="JetBrains Mono, monospace">
                   GPUI · TAB SURFACE &amp; DOCK
                 </text>
-                <text x="242" y="182" fill="var(--accent)" fontSize="9" fontFamily="JetBrains Mono, monospace">
+                <text x="340" y="182" textAnchor="end" fill="var(--accent)" fontSize="9" fontFamily="JetBrains Mono, monospace">
                   SMOOTH ARCS · 1PX STROKE
                 </text>
               </svg>
