@@ -12,11 +12,14 @@ import {
   type TargetArch,
   type TargetOS,
 } from '../utils/osDetect';
+import type { LiveGitHubRelease } from '../utils/githubReleases';
 import { KoshAppIcon } from './KoshBrand';
 import { SectionEyebrow, SectionShell } from './SectionShell';
 
 interface DownloadSectionProps {
   env: DetectedEnvironment;
+  liveRelease?: LiveGitHubRelease;
+  onNavigateReleases?: () => void;
 }
 
 const OS_TABS: { id: TargetOS; label: string }[] = [
@@ -25,7 +28,7 @@ const OS_TABS: { id: TargetOS; label: string }[] = [
   { id: 'windows', label: 'Windows' },
 ];
 
-export function DownloadSection({ env }: DownloadSectionProps) {
+export function DownloadSection({ env, liveRelease, onNavigateReleases }: DownloadSectionProps) {
   const [selectedOs, setSelectedOs] = useState<TargetOS>(env.os);
   const [selectedArch, setSelectedArch] = useState<TargetArch>(env.arch);
   const [selectedPmIndex, setSelectedPmIndex] = useState(0);
@@ -52,8 +55,24 @@ export function DownloadSection({ env }: DownloadSectionProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [inspectArtifact]);
 
+  const activeVersion = liveRelease?.version ?? RELEASE_VERSION;
+  const activeReleaseUrl = liveRelease?.htmlUrl ?? GITHUB_RELEASE_URL;
+  const activeSumsUrl = liveRelease?.checksumsUrl ?? SHA256SUMS_URL;
+
   const platform = RELEASE_CATALOG[selectedOs];
-  const artifacts = getArtifactsForSelection(selectedOs, selectedArch);
+  const baseArtifacts = getArtifactsForSelection(selectedOs, selectedArch);
+  const artifacts = baseArtifacts.map((artifact) => {
+    const updatedName = artifact.filename.replace(RELEASE_VERSION, activeVersion);
+    const liveMatch = liveRelease?.assets.find((a) => a.name === updatedName);
+    if (!liveMatch) return artifact;
+    return {
+      ...artifact,
+      filename: liveMatch.name,
+      sizeMb: liveMatch.sizeMb,
+      sha256: liveMatch.sha256 ?? artifact.sha256,
+      downloadPath: liveMatch.downloadUrl,
+    };
+  });
   const activePm = platform.packageManagers[selectedPmIndex] || platform.packageManagers[0];
 
   const handleSelectOs = (os: TargetOS) => {
@@ -82,11 +101,11 @@ export function DownloadSection({ env }: DownloadSectionProps) {
     : '';
 
   return (
-    <SectionShell id="download" rulerLabel="DOWNLOAD" className="arch-grid-bg">
+    <SectionShell id="download" rulerLabel="DOWNLOAD">
       <SectionEyebrow
         index="09"
         label="Available Everywhere"
-        annotation={`Beta v${RELEASE_VERSION} · macOS, Linux & Windows installers`}
+        annotation={`Beta v${activeVersion} · macOS, Linux & Windows installers`}
       />
 
       <div className="border-b border-[var(--hairline)] bg-[var(--surface-sunken)]/85 px-6 pt-16 pb-14 text-center sm:px-10 md:pt-20 md:pb-16 lg:px-12">
@@ -184,14 +203,28 @@ export function DownloadSection({ env }: DownloadSectionProps) {
             <span aria-hidden="true">/</span>
             <span>Windowing: {platform.windowing}</span>
           </div>
-          <a
-            href={SHA256SUMS_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[var(--accent)] hover:text-[var(--ink-strong)] transition-colors whitespace-nowrap shrink-0"
-          >
-            Download SHA256SUMS.txt
-          </a>
+          <div className="flex flex-wrap items-center gap-4">
+            {onNavigateReleases && (
+              <a
+                href="/releases"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigateReleases();
+                }}
+                className="text-[var(--ink-strong)] hover:text-[var(--accent)] transition-colors whitespace-nowrap shrink-0"
+              >
+                Release Notes (v{activeVersion})
+              </a>
+            )}
+            <a
+              href={activeSumsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[var(--accent)] hover:text-[var(--ink-strong)] transition-colors whitespace-nowrap shrink-0"
+            >
+              Download SHA256SUMS.txt
+            </a>
+          </div>
         </div>
 
         <div
@@ -361,10 +394,6 @@ export function DownloadSection({ env }: DownloadSectionProps) {
             className="glass-panel relative w-full max-w-xl p-6 sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
-            <span aria-hidden="true" className="grid-crosshair -top-[4px] -left-[4px]" />
-            <span aria-hidden="true" className="grid-crosshair -top-[4px] -right-[4px]" />
-            <span aria-hidden="true" className="grid-crosshair -bottom-[4px] -left-[4px]" />
-            <span aria-hidden="true" className="grid-crosshair -bottom-[4px] -right-[4px]" />
 
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3.5">
@@ -415,9 +444,9 @@ export function DownloadSection({ env }: DownloadSectionProps) {
             </div>
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] pt-4 font-mono text-xs text-[var(--ink-faint)]">
-              <span>Beta Release · v{RELEASE_VERSION}</span>
+              <span>Release · v{activeVersion}</span>
               <a
-                href={SHA256SUMS_URL}
+                href={activeSumsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-[var(--accent)] hover:text-[var(--ink-strong)] transition-colors"
@@ -428,12 +457,12 @@ export function DownloadSection({ env }: DownloadSectionProps) {
             <div className="mt-2 font-mono text-[11px] text-[var(--ink-faint)]">
               Release page:{' '}
               <a
-                href={GITHUB_RELEASE_URL}
+                href={activeReleaseUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-[var(--ink-muted)] hover:text-[var(--ink-strong)] underline"
               >
-                {GITHUB_RELEASE_URL}
+                {activeReleaseUrl}
               </a>
             </div>
           </div>

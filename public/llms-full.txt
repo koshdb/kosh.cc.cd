@@ -1,0 +1,30 @@
+# Kosh — Extended Technical Overview
+
+Project Repository: https://github.com/koshdb/kosh
+Website: https://kosh.cc.cd/
+License: Apache-2.0
+Author: Amit Anand (Unstring)
+
+## Supported Database Engines (11 Built-In Drivers)
+1. PostgreSQL (`tokio-postgres` + `tokio-postgres-rustls`, native wire v3, schemas, materialized views, foreign tables, functions/procedures)
+2. MySQL (`mysql_async` + `rustls`, native binary protocol, databases, events, triggers, routines)
+3. MariaDB (`mysql_async` + `rustls`, MySQL-compatible wire + MariaDB sequence/routine introspection)
+4. SQLite (`rusqlite` bundled C library, zero external dependency, local file & in-memory databases)
+5. libSQL / Turso (`libsql` crate with local & remote HRANA TLS transport)
+6. DuckDB (`duckdb` bundled OLAP analytical engine supporting Parquet, CSV, JSON, SQL analytics)
+7. MongoDB (`mongodb` 3.10 async driver + `rustls`, `$jsonSchema` inspection, aggregation/find JSON queries)
+8. Redis (`redis` async driver + `rustls`, keyspace prefix tree & interactive command execution)
+9. Valkey (`redis`-compatible wire + TLS for Linux Foundation Valkey clusters)
+10. ClickHouse (`clickhouse` HTTP/native LZ4 columnar driver + `rustls`, MergeTree & analytical schemas)
+11. Microsoft SQL Server (`tiberius` TDS 7.4/8.0 pure-Rust driver + `rustls`)
+
+## Workspace Architecture (`crates/`)
+- `kosh-core`: Canonical `Value` data model, connection validation, `sqlparser` syntax diagnostics, and engine-specific SQL / MongoDB / Redis DDL synthesis.
+- `kosh-driver-sdk`: Unified async `DatabaseSession` contract implemented across all SQL, analytical, document, and key-value backends.
+- `kosh-drivers`: All 11 built-in database sessions with bounded pools, configurable timeouts, and pure-Rust TLS.
+- `kosh-extensions`: Preferences, UI scales, per-type DataGrid color/alignment rules, custom themes, 1-click extension generator, and bounded Pure-Rust Rhai VM (`100_000` operations limit).
+- `kosh-ui`: Custom GPU-accelerated UI component toolkit built on `gpui` (dockable `TabPanel` workspace, top-layer focus ring overlay, keyboard-accessible sliders & switches, virtualized editor & inputs, crisp flared tab bars).
+- `kosh-app`: Desktop application shell integrating Explorer, SQL Console, virtualized Data Grid (with opaque pinned `#` gutter, inline editing, staged transaction diff preview, FK navigation), Inspector, DDL viewer, Auto-Updater with SHA-256 verification, Encrypted Vault (`credentials.vault` using SHA-256-CTR + HMAC-SHA256), and local Crash Diagnostics.
+
+## Verification & Releases
+Every release tag (`v*`) compiles reproducible multi-architecture artifacts via GitHub Actions and publishes cryptographic `SHA256SUMS.txt` along with `https://kosh.cc.cd/release-manifest.json`.

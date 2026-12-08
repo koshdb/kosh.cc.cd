@@ -3,105 +3,54 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark light" />
     <script>
       (function () {
         try {
-          var id = localStorage.getItem('kosh-site-theme') || 'system';
-          var sysDark =
-            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var darkThemes = { oled: 1, 'modern-dark': 1, 'warm-night': 1, 'hc-dark': 1 };
-          var lightThemes = { 'modern-light': 1, daylight: 1, paper: 1, 'hc-light': 1 };
-          var scheme = darkThemes[id]
-            ? 'dark'
-            : lightThemes[id]
-              ? 'light'
-              : sysDark
-                ? 'dark'
-                : 'light';
-          var meta = document.querySelector('meta[name="color-scheme"]');
-          if (meta) {
-            meta.content = id === 'system' ? 'light dark' : scheme;
+          var raw = localStorage.getItem('kosh-site-theme');
+          var theme = 'dark';
+          if (
+            raw === 'light' ||
+            raw === 'modern-light' ||
+            raw === 'daylight' ||
+            raw === 'paper' ||
+            raw === 'hc-light'
+          ) {
+            theme = 'light';
+          } else if (!raw && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+            theme = 'light';
           }
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) meta.content = theme;
           var root = document.documentElement;
-          root.dataset.siteTheme = id;
-          root.dataset.scheme = scheme;
-          if (scheme === 'dark') root.classList.add('dark');
+          root.dataset.siteTheme = theme;
+          root.dataset.scheme = theme;
+          if (theme === 'dark') root.classList.add('dark');
           else root.classList.remove('dark');
         } catch (e) {}
       })();
     </script>
-    <title>Kosh — Native Rust &amp; GPUI Multi-Database IDE</title>
-    <meta
-      name="description"
-      content="Kosh is an open-source, GPU-accelerated multi-database IDE written in Rust with GPUI. Connect natively to PostgreSQL, MySQL, MariaDB, MongoDB, ClickHouse, DuckDB, SQLite, libSQL/Turso, Redis, Valkey, and SQL Server without Electron or JVM overhead."
-    />
     <meta
       name="keywords"
       content="Kosh, koshdb, database IDE, PostgreSQL client, MySQL GUI, MariaDB client, MongoDB GUI, ClickHouse client, DuckDB UI, SQLite viewer, libSQL Turso client, Redis Valkey GUI, SQL Server client, Rust GPUI"
     />
     <meta name="author" content="Amit Anand (Unstring)" />
     <meta name="publisher" content="Amit Anand (Unstring)" />
-    <meta name="theme-color" content="#1C2A3D" />
+    <meta name="theme-color" content="#050608" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="canonical" href="https://kosh.cc.cd/" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="Kosh" />
-    <meta property="og:url" content="https://kosh.cc.cd/" />
-    <meta property="og:title" content="Kosh — Native Rust &amp; GPUI Multi-Database IDE" />
-    <meta
-      property="og:description"
-      content="One open-source Rust & GPUI workbench across 11 databases: PostgreSQL, MySQL, MariaDB, SQLite, libSQL/Turso, DuckDB, MongoDB, Redis, Valkey, ClickHouse, and SQL Server."
-    />
     <meta property="og:image" content="https://kosh.cc.cd/og-preview.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="750" />
     <meta property="og:image:alt" content="Kosh multi-database desktop IDE interface" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Kosh — Native Rust &amp; GPUI Multi-Database IDE" />
-    <meta
-      name="twitter:description"
-      content="Fast native desktop IDE for PostgreSQL, MySQL, MariaDB, MongoDB, ClickHouse, DuckDB, SQLite, libSQL, Redis, Valkey & SQL Server — built in Rust with GPUI."
-    />
     <meta name="twitter:image" content="https://kosh.cc.cd/og-preview.jpg" />
     <!--ssr-head-->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Kosh",
-        "url": "https://kosh.cc.cd/",
-        "downloadUrl": "https://github.com/koshdb/kosh/releases/tag/v0.2.0-beta.1",
-        "applicationCategory": "DeveloperApplication",
-        "applicationSubCategory": "Database Client",
-        "operatingSystem": "macOS, Linux, Windows",
-        "softwareVersion": "0.2.0-beta.1",
-        "license": "https://www.apache.org/licenses/LICENSE-2.0",
-        "isAccessibleForFree": true,
-        "codeRepository": "https://github.com/koshdb/kosh",
-        "author": {
-          "@type": "Person",
-          "name": "Amit Anand",
-          "alternateName": "Unstring",
-          "url": "https://github.com/Unstring"
-        },
-        "publisher": {
-          "@type": "Organization",
-          "name": "Kosh",
-          "url": "https://github.com/koshdb"
-        },
-        "description": "Open-source multi-database IDE built in Rust with GPUI hardware rendering, shipping native support for PostgreSQL, MySQL, MariaDB, SQLite, libSQL/Turso, DuckDB, MongoDB, Redis, Valkey, ClickHouse, and SQL Server with auto-updates and local crash diagnostics.",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        }
-      }
-    </script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -112,7 +61,7 @@
             "name": "Which databases does Kosh support out of the box?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Kosh builds in native async Rust drivers for 11 engines: PostgreSQL, MySQL, MariaDB, SQLite, libSQL / Turso, DuckDB, MongoDB, Redis, Valkey, ClickHouse, and Microsoft SQL Server."
+              "text": "Kosh compiles native async Rust drivers for 11 engines: PostgreSQL, MySQL, MariaDB, SQLite, libSQL / Turso, DuckDB, MongoDB, Redis, Valkey, ClickHouse, and Microsoft SQL Server."
             }
           },
           {
@@ -120,15 +69,15 @@
             "name": "Why is Kosh built with Rust and GPUI instead of Electron or JVM?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Compiling UI rendering and native wire protocols into one static binary avoids Chromium process overhead and JVM heap bloat, keeping scrolling responsive on large result sets."
+              "text": "Compiling UI rendering and native wire protocols into one native binary avoids Chromium process overhead and JVM heap bloat while rendering over Metal, Vulkan, or DirectX 12."
             }
           },
           {
             "@type": "Question",
-            "name": "Can I customize themes, grid type colors, and layouts?",
+            "name": "How does Kosh secure credentials and handle software updates?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Kosh ships Dark, Light, and True Black OLED display themes, bundled IBM Plex Sans + Lilex typography with UI zoom, dockable workspace presets, column type visibility toggles, per-type cell alignment and colors, auto-updates with release notes, plus a sandboxed Rhai extension scripting API."
+              "text": "Kosh encrypts connection secrets locally in credentials.vault with SHA-256-CTR + HMAC-SHA256, checks GitHub Releases automatically, verifies SHA-256 checksums, swaps bundles atomically, and displays post-update release notes."
             }
           }
         ]

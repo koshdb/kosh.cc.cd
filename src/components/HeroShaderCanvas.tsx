@@ -275,29 +275,9 @@ export function HeroShaderCanvas({ className = '' }: HeroShaderCanvasProps) {
     const dotSphere = new THREE.Points(dotGeo, dotMat);
     rigGroup.add(dotSphere);
 
-    // Outer Geodesic Wire Lattice Cage framing the Kosh Emblem
-    const cageGeo = new THREE.IcosahedronGeometry(1.62, 1);
-    const cageEdgesGeo = new THREE.EdgesGeometry(cageGeo);
-    const cageMat = new THREE.LineBasicMaterial({
-      color: '#ffffff',
-      transparent: true,
-      opacity: 0.12,
-    });
-    const cageMesh = new THREE.LineSegments(cageEdgesGeo, cageMat);
-    rigGroup.add(cageMesh);
-
-    // Three Concentric Precision Topology Bus Rings with Orbiting Database Icons (Zero Circular Dots)
-    const ringPoints: THREE.Vector3[] = [];
-    const ringSegs = 96;
-    for (let i = 0; i <= ringSegs; i++) {
-      const a = (i / ringSegs) * Math.PI * 2;
-      ringPoints.push(new THREE.Vector3(Math.cos(a) * 1.92, 0, Math.sin(a) * 1.92));
-    }
-    const ringGeo = new THREE.BufferGeometry().setFromPoints(ringPoints);
-
-    const ringMats: THREE.LineBasicMaterial[] = [];
-    const ringTiltGroups: THREE.Group[] = [];
+    // Clean spatial tracks for 11 engine emblems without busy wireframe cages or concentric rings
     const ringSpinGroups: THREE.Group[] = [];
+    const ringTiltGroups: THREE.Group[] = [];
 
     for (const cfg of HERO_ORBIT_RINGS) {
       const tiltGroup = new THREE.Group();
@@ -305,16 +285,9 @@ export function HeroShaderCanvas({ className = '' }: HeroShaderCanvasProps) {
       tiltGroup.rotation.set(cfg.tilt[0], cfg.tilt[1], cfg.tilt[2]);
 
       const spinGroup = new THREE.Group();
-      const mat = new THREE.LineBasicMaterial({
-        color: cfg.color,
-        transparent: true,
-        opacity: cfg.opacity,
-      });
-      spinGroup.add(new THREE.Line(ringGeo, mat));
       tiltGroup.add(spinGroup);
       rigGroup.add(tiltGroup);
 
-      ringMats.push(mat);
       ringTiltGroups.push(tiltGroup);
       ringSpinGroups.push(spinGroup);
     }
@@ -427,7 +400,7 @@ export function HeroShaderCanvas({ className = '' }: HeroShaderCanvasProps) {
       const root = document.documentElement;
       const isLight = root.dataset.scheme === 'light';
       const styles = getComputedStyle(root);
-      const canvasHex = styles.getPropertyValue('--canvas').trim() || (isLight ? '#FAFAFC' : '#000000');
+      const canvasHex = styles.getPropertyValue('--canvas').trim() || (isLight ? '#FFFFFF' : '#050608');
       const accentHex = styles.getPropertyValue('--accent').trim() || '#5B7CFA';
       bgMat.uniforms.uBgColor.value.set(canvasHex);
       bgMat.uniforms.uAccentColor.value.set(accentHex);
@@ -438,9 +411,6 @@ export function HeroShaderCanvas({ className = '' }: HeroShaderCanvasProps) {
       koshCoreMat.emissive.set(isLight ? '#1C2A3D' : '#101B2D');
       koshCoreMat.opacity = isLight ? 0.42 : 0.62;
       koshEdgesMat.color.set(isLight ? accentHex : '#8DADE0');
-      cageMat.color.set(isLight ? '#334155' : '#FFFFFF');
-      cageMat.opacity = isLight ? 0.16 : 0.12;
-      if (ringMats[0]) ringMats[0].color.set(isLight ? '#475569' : '#FFFFFF');
     };
     syncHeroTheme();
     const themeObserver = new MutationObserver(syncHeroTheme);
@@ -483,10 +453,6 @@ export function HeroShaderCanvas({ className = '' }: HeroShaderCanvasProps) {
       koshCoreMesh.rotation.y = dotSphere.rotation.y;
       koshCoreMesh.rotation.x = dotSphere.rotation.x;
       koshCoreMesh.scale.setScalar(0.38 + 0.62 * burst);
-
-      cageMesh.rotation.y = dotSphere.rotation.y * 0.65 + elapsed * 0.06;
-      cageMesh.rotation.x = dotSphere.rotation.x * 0.65;
-      cageMesh.scale.setScalar(0.35 + 0.65 * burst);
 
       for (let r = 0; r < HERO_ORBIT_RINGS.length; r++) {
         const cfg = HERO_ORBIT_RINGS[r];
@@ -547,11 +513,6 @@ export function HeroShaderCanvas({ className = '' }: HeroShaderCanvasProps) {
       koshEdgesMat.dispose();
       dotGeo.dispose();
       dotMat.dispose();
-      cageGeo.dispose();
-      cageEdgesGeo.dispose();
-      cageMat.dispose();
-      ringGeo.dispose();
-      ringMats.forEach((m) => m.dispose());
       dbSpriteMats.forEach((m) => m.dispose());
       dbTextureMap.forEach((t) => t.dispose());
       renderer.dispose();

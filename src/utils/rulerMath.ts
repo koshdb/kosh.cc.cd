@@ -68,12 +68,12 @@ export const RULER_LAYOUT_DEFAULTS: RulerLayoutConfig = {
 };
 
 export const RULER_MOTION_DEFAULTS: RulerMotionConfig = {
-  flipZone: 200,
-  detachZone: 240,
-  stagger: 0.14,
-  arc: 22,
+  flipZone: 180,
+  detachZone: 180,
+  stagger: 0.055,
+  arc: 14,
   heroLead: 120,
-  heroZone: 260,
+  heroZone: 240,
 };
 
 export function clamp01(value: number): number {
@@ -167,8 +167,9 @@ export function computeSectionPhase(params: {
   const endFlip = endReach ? clamp01((scrollY - endStart) / Math.max(1, motion.flipZone)) : 0;
   flipP = Math.max(topFlip, endFlip);
 
-  // Detach progress as section bottom rises above queue baseline
-  const detachStart = yQueueLine + motion.detachZone;
+  // Detach starts strictly once the section reaches yQueueLine so below-the-fold labels
+  // stay cleanly flat inside the bottom queue and never freeze mid-curve at scroll rest.
+  const detachStart = yQueueLine;
   detachP = clamp01((detachStart - v) / Math.max(1, motion.detachZone));
 
   return { v, flipP, detachP, endFlipStart: endStart, endFlipEnd: maxScroll };

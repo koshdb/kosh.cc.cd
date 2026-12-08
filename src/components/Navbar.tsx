@@ -2,19 +2,21 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ArrowDownToLine,
   ArrowRight,
-  Box,
   ChevronDown,
   Cpu,
   Database,
   FileCheck2,
   HelpCircle,
+  History,
+  KeyRound,
   Layers,
   Lock,
   Menu,
-  ShieldCheck,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import type { SiteRoute } from '../routes';
+import type { LiveGitHubRelease } from '../utils/githubReleases';
 import {
   RELEASE_VERSION,
   SHA256SUMS_URL,
@@ -27,11 +29,13 @@ import { KoshSimpleMark } from './KoshBrand';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
 interface NavbarProps {
+  currentRoute: SiteRoute;
   env: DetectedEnvironment;
+  liveRelease?: LiveGitHubRelease;
   themeId: SiteThemeId;
   resolvedScheme: 'dark' | 'light';
   onChangeTheme: (next: SiteThemeId) => void;
-  onNavigate: (sectionId: string) => void;
+  onNavigateRoute: (route: SiteRoute, sectionId?: string) => void;
 }
 
 type MegaMenuId = 'systems' | 'resources';
@@ -39,154 +43,23 @@ type MegaMenuId = 'systems' | 'resources';
 interface MegaItem {
   title: string;
   description: string;
+  route?: SiteRoute;
   sectionId?: string;
   href: string;
   icon: typeof Cpu;
   accent?: string;
 }
 
-const MEGA_MENUS: Record<
-  MegaMenuId,
-  {
-    col1Heading: string;
-    col1Items: MegaItem[];
-    col2Heading: string;
-    col2Items: MegaItem[];
-    spotlightEyebrow: string;
-    spotlightTitle: string;
-    spotlightActionLabel: string;
-    spotlightTarget: string;
-  }
-> = {
-  systems: {
-    col1Heading: 'Database Workbench',
-    col1Items: [
-      {
-        title: '11 Built-In DB Drivers',
-        description:
-          'PostgreSQL, MySQL, MariaDB, SQLite, libSQL, DuckDB, MongoDB, Redis, Valkey, ClickHouse & SQL Server.',
-        sectionId: 'engines',
-        href: '#engines',
-        icon: Database,
-        accent: 'text-[var(--accent)]',
-      },
-      {
-        title: 'Customize Studio & Controls',
-        description:
-          '19 display themes, DataGrid type colors & alignment, column type toggle, and read-only locks.',
-        sectionId: 'security',
-        href: '#security',
-        icon: Lock,
-        accent: 'text-[var(--success)]',
-      },
-      {
-        title: 'Interactive Stage Pipeline',
-        description:
-          'Walk through how wire decoders, row virtualization, GPUI shaders, and security fit together.',
-        sectionId: 'pipeline',
-        href: '#pipeline',
-        icon: Layers,
-        accent: 'text-[var(--ink-strong)]',
-      },
-    ],
-    col2Heading: 'Engine Architecture',
-    col2Items: [
-      {
-        title: 'Native Rust + GPUI Core',
-        description: 'Hardware-rendered UI across Metal 3, Vulkan 1.3, and DirectX 12 with zero Electron.',
-        sectionId: 'architecture',
-        href: '#architecture',
-        icon: Cpu,
-        accent: 'text-[var(--accent)]',
-      },
-      {
-        title: 'Runtime Comparison',
-        description: 'Compare Rust/GPUI native footprint against Electron and JVM database clients.',
-        sectionId: 'benchmarks',
-        href: '#benchmarks',
-        icon: Cpu,
-        accent: 'text-[var(--success)]',
-      },
-    ],
-    spotlightEyebrow: 'Multi-Engine Rust IDE',
-    spotlightTitle:
-      'Explore relational SQL, analytical warehouses, document stores, and Redis/Valkey keyspaces in one native desktop workspace.',
-    spotlightActionLabel: 'Browse 11 engines',
-    spotlightTarget: 'engines',
-  },
-  resources: {
-    col1Heading: 'Open Source',
-    col1Items: [
-      {
-        title: 'Workspace Crates & Rhai',
-        description:
-          'Inspect kosh-core, kosh-drivers, kosh-extensions, kosh-ui, and kosh-app.',
-        sectionId: 'crates',
-        href: '#crates',
-        icon: Box,
-        accent: 'text-[var(--accent)]',
-      },
-      {
-        title: 'Local Ownership Charter',
-        description: 'Apache-2.0 open source with offline-first execution and zero telemetry.',
-        sectionId: 'ownership',
-        href: '#ownership',
-        icon: ShieldCheck,
-        accent: 'text-[var(--success)]',
-      },
-      {
-        title: 'Technical FAQ',
-        description: 'Answers on supported drivers, DDL synthesis, themes, and binary verification.',
-        sectionId: 'faq',
-        href: '#faq',
-        icon: HelpCircle,
-        accent: 'text-[var(--ink-strong)]',
-      },
-    ],
-    col2Heading: 'Verification & Builds',
-    col2Items: [
-      {
-        title: 'All Platform Installers',
-        description: `Native packages for macOS Universal, Linux, and Windows (v${RELEASE_VERSION}).`,
-        sectionId: 'download',
-        href: '#download',
-        icon: ArrowDownToLine,
-        accent: 'text-[var(--accent)]',
-      },
-      {
-        title: 'SHA256SUMS.txt',
-        description: 'Verify official release SHA-256 checksums against downloaded installers.',
-        href: SHA256SUMS_URL,
-        icon: FileCheck2,
-        accent: 'text-[var(--success)]',
-      },
-    ],
-    spotlightEyebrow: `Beta v${RELEASE_VERSION}`,
-    spotlightTitle: 'Prebuilt installers for macOS Apple Silicon & Intel, Linux, and Windows.',
-    spotlightActionLabel: 'Go to downloads',
-    spotlightTarget: 'download',
-  },
-};
-
 export { GITHUB_REPO_URL, GITHUB_RELEASE_URL };
 
-const NAV_CELLS: (
-  | { kind: 'mega'; id: MegaMenuId; label: string }
-  | { kind: 'link'; id: string; label: string }
-)[] = [
-  { kind: 'mega', id: 'systems', label: 'Systems' },
-  { kind: 'link', id: 'engines', label: 'Engines' },
-  { kind: 'link', id: 'security', label: 'Customize' },
-  { kind: 'link', id: 'pipeline', label: 'Pipeline' },
-  { kind: 'mega', id: 'resources', label: 'Resources' },
-];
-
 export function Navbar({
+  currentRoute,
   env,
+  liveRelease,
   themeId,
   resolvedScheme,
   onChangeTheme,
-  onNavigate,
+  onNavigateRoute,
 }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [openMenu, setOpenMenu] = useState<MegaMenuId | null>(null);
@@ -194,10 +67,144 @@ export function Navbar({
   const closeTimerRef = useRef<number>(0);
   const navRootRef = useRef<HTMLDivElement>(null);
 
+  const activeVersion = liveRelease?.version ?? RELEASE_VERSION;
+  const activeSumsUrl = liveRelease?.checksumsUrl ?? SHA256SUMS_URL;
+
+  const megaMenus: Record<
+    MegaMenuId,
+    {
+      col1Heading: string;
+      col1Items: MegaItem[];
+      col2Heading: string;
+      col2Items: MegaItem[];
+      spotlightEyebrow: string;
+      spotlightTitle: string;
+      spotlightActionLabel: string;
+      spotlightRoute: SiteRoute;
+    }
+  > = {
+    systems: {
+      col1Heading: 'Database Workbench',
+      col1Items: [
+        {
+          title: '11 Built-In DB Drivers',
+          description:
+            'PostgreSQL, MySQL, MariaDB, SQLite, libSQL, DuckDB, MongoDB, Redis, Valkey, ClickHouse & SQL Server.',
+          route: '/engines',
+          href: '/engines',
+          icon: Database,
+          accent: 'text-[var(--accent)]',
+        },
+        {
+          title: 'Encrypted Vault & Customize',
+          description:
+            'SHA-256-CTR + HMAC-SHA256 credential vault, DataGrid type colors, and clean UI controls.',
+          route: '/docs',
+          sectionId: 'vault',
+          href: '/docs#vault',
+          icon: Lock,
+          accent: 'text-[var(--success)]',
+        },
+        {
+          title: 'Interactive Stage Pipeline',
+          description:
+            'Walk through how wire decoders, row virtualization, GPUI shaders, and security fit together.',
+          route: '/',
+          sectionId: 'pipeline',
+          href: '/#pipeline',
+          icon: Layers,
+          accent: 'text-[var(--ink-strong)]',
+        },
+      ],
+      col2Heading: 'Engine Architecture',
+      col2Items: [
+        {
+          title: 'Native Rust + GPUI Core',
+          description:
+            'Hardware-rendered UI across Metal 3, Vulkan 1.3, and DirectX 12 with zero Electron.',
+          route: '/',
+          sectionId: 'architecture',
+          href: '/#architecture',
+          icon: Cpu,
+          accent: 'text-[var(--accent)]',
+        },
+        {
+          title: 'Runtime Comparison',
+          description:
+            'Compare Rust/GPUI native footprint against Electron and JVM database clients.',
+          route: '/',
+          sectionId: 'benchmarks',
+          href: '/#benchmarks',
+          icon: Cpu,
+          accent: 'text-[var(--success)]',
+        },
+      ],
+      spotlightEyebrow: 'Multi-Engine Rust IDE',
+      spotlightTitle:
+        'Explore relational SQL, analytical warehouses, document stores, and Redis/Valkey keyspaces in one native desktop workspace.',
+      spotlightActionLabel: 'Browse 11 engines',
+      spotlightRoute: '/engines',
+    },
+    resources: {
+      col1Heading: 'Documentation & Releases',
+      col1Items: [
+        {
+          title: 'Keyboard Shortcuts & Docs',
+          description:
+            'Command palette modes, dock navigation, credential vault, and Rhai extension scripting.',
+          route: '/docs',
+          href: '/docs',
+          icon: KeyRound,
+          accent: 'text-[var(--accent)]',
+        },
+        {
+          title: 'Release Notes & History',
+          description: `Full changelogs and downloadable asset history (latest v${activeVersion}).`,
+          route: '/releases',
+          href: '/releases',
+          icon: History,
+          accent: 'text-[var(--success)]',
+        },
+        {
+          title: 'Technical FAQ',
+          description:
+            'Answers on supported drivers, DDL synthesis, themes, and binary verification.',
+          route: '/',
+          sectionId: 'faq',
+          href: '/#faq',
+          icon: HelpCircle,
+          accent: 'text-[var(--ink-strong)]',
+        },
+      ],
+      col2Heading: 'Verification & Builds',
+      col2Items: [
+        {
+          title: 'All Platform Installers',
+          description: `Native packages for macOS Universal, Linux, and Windows (v${activeVersion}).`,
+          route: '/download',
+          href: '/download',
+          icon: ArrowDownToLine,
+          accent: 'text-[var(--accent)]',
+        },
+        {
+          title: 'SHA256SUMS.txt',
+          description:
+            'Verify official release SHA-256 checksums against downloaded installers.',
+          href: activeSumsUrl,
+          icon: FileCheck2,
+          accent: 'text-[var(--success)]',
+        },
+      ],
+      spotlightEyebrow: `Release v${activeVersion}`,
+      spotlightTitle:
+        'Prebuilt installers for macOS Apple Silicon & Intel, Linux, and Windows.',
+      spotlightActionLabel: 'Go to downloads',
+      spotlightRoute: '/download',
+    },
+  };
+
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 16);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 16);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -226,24 +233,26 @@ export function Navbar({
 
   const scheduleClose = () => {
     window.clearTimeout(closeTimerRef.current);
-    closeTimerRef.current = window.setTimeout(() => {
-      setOpenMenu(null);
-    }, 150);
+    closeTimerRef.current = window.setTimeout(() => setOpenMenu(null), 150);
   };
 
   const cancelClose = () => {
     window.clearTimeout(closeTimerRef.current);
   };
 
-  const handleNavigate = (sectionId?: string) => {
+  const go = (route: SiteRoute, sectionId?: string) => {
     setOpenMenu(null);
     setMobileOpen(false);
-    if (sectionId) {
-      onNavigate(sectionId);
-    }
+    onNavigateRoute(route, sectionId);
   };
 
-  const activeMega = openMenu ? MEGA_MENUS[openMenu] : null;
+  const activeMega = openMenu ? megaMenus[openMenu] : null;
+
+  const navLinks: { route: SiteRoute; label: string }[] = [
+    { route: '/engines', label: 'Engines' },
+    { route: '/releases', label: 'Releases' },
+    { route: '/docs', label: 'Docs' },
+  ];
 
   return (
     <div ref={navRootRef} onMouseLeave={scheduleClose} onMouseEnter={cancelClose}>
@@ -254,12 +263,11 @@ export function Navbar({
         }`}
       >
         <div className="mx-auto flex h-full max-w-[1280px] items-stretch justify-between gap-4 lg:gap-8 border-x border-[var(--hairline)]">
-          {/* Brand emblem */}
           <a
-            href="#top"
+            href="/"
             onClick={(e) => {
               e.preventDefault();
-              handleNavigate('top');
+              go('/', 'top');
             }}
             className="flex items-center gap-2.5 border-r border-[var(--hairline)] px-5 lg:px-6 font-mono text-sm font-bold tracking-[0.16em] uppercase text-[var(--ink-strong)] whitespace-nowrap shrink-0 hover:bg-[var(--surface-elevated)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
           >
@@ -267,73 +275,105 @@ export function Navbar({
             <span>KOSH</span>
           </a>
 
-          {/* Navigation links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-stretch gap-2 lg:gap-3 font-mono text-xs text-[var(--ink-muted)]"
+            className="hidden md:flex items-stretch gap-1 lg:gap-2 font-mono text-xs text-[var(--ink-muted)]"
           >
-            {NAV_CELLS.map((cell) => {
-              if (cell.kind === 'mega') {
-                const isOpen = openMenu === cell.id;
-                return (
-                  <button
-                    key={cell.id}
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-controls={`mega-${cell.id}`}
-                    onMouseEnter={() => {
-                      cancelClose();
-                      setOpenMenu(cell.id);
-                    }}
-                    onClick={() => setOpenMenu(isOpen ? null : cell.id)}
-                    className={`group flex h-full items-center px-2.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] ${
-                      isOpen
-                        ? 'text-[var(--ink-strong)]'
-                        : 'text-[var(--ink-muted)] hover:text-[var(--ink-strong)]'
-                    }`}
-                  >
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 transition-colors ${
-                        isOpen
-                          ? 'bg-[var(--cta-bg)] text-[var(--cta-ink)] font-semibold'
-                          : 'group-hover:bg-[var(--cta-bg)] group-hover:text-[var(--cta-ink)]'
-                      }`}
-                    >
-                      <span>{cell.label}</span>
-                      <ChevronDown
-                        aria-hidden="true"
-                        className={`h-3 w-3 transition-transform duration-150 ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </span>
-                  </button>
-                );
-              }
+            <button
+              type="button"
+              aria-expanded={openMenu === 'systems'}
+              aria-controls="mega-systems"
+              onMouseEnter={() => {
+                cancelClose();
+                setOpenMenu('systems');
+              }}
+              onClick={() => setOpenMenu(openMenu === 'systems' ? null : 'systems')}
+              className={`group flex h-full items-center px-2.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] ${
+                openMenu === 'systems'
+                  ? 'text-[var(--ink-strong)]'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink-strong)]'
+              }`}
+            >
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 transition-colors ${
+                  openMenu === 'systems'
+                    ? 'bg-[var(--cta-bg)] text-[var(--cta-ink)] font-semibold'
+                    : 'group-hover:bg-[var(--cta-bg)] group-hover:text-[var(--cta-ink)]'
+                }`}
+              >
+                <span>Platform</span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`h-3 w-3 transition-transform duration-150 ${
+                    openMenu === 'systems' ? 'rotate-180' : ''
+                  }`}
+                />
+              </span>
+            </button>
 
+            {navLinks.map((item) => {
+              const active = currentRoute === item.route;
               return (
                 <a
-                  key={cell.id}
-                  href={`#${cell.id}`}
+                  key={item.route}
+                  href={item.route}
+                  aria-current={active ? 'page' : undefined}
                   onMouseEnter={() => {
                     cancelClose();
                     setOpenMenu(null);
                   }}
                   onClick={(e) => {
                     e.preventDefault();
-                    handleNavigate(cell.id);
+                    go(item.route);
                   }}
                   className="group flex h-full items-center px-2.5 hover:text-[var(--ink-strong)] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
                 >
-                  <span className="px-2.5 py-1 transition-colors group-hover:bg-[var(--cta-bg)] group-hover:text-[var(--cta-ink)]">
-                    {cell.label}
+                  <span
+                    className={`px-2.5 py-1 transition-colors ${
+                      active
+                        ? 'bg-[var(--accent-soft)] text-[var(--ink-strong)] font-semibold'
+                        : 'group-hover:bg-[var(--cta-bg)] group-hover:text-[var(--cta-ink)]'
+                    }`}
+                  >
+                    {item.label}
                   </span>
                 </a>
               );
             })}
+
+            <button
+              type="button"
+              aria-expanded={openMenu === 'resources'}
+              aria-controls="mega-resources"
+              onMouseEnter={() => {
+                cancelClose();
+                setOpenMenu('resources');
+              }}
+              onClick={() => setOpenMenu(openMenu === 'resources' ? null : 'resources')}
+              className={`group flex h-full items-center px-2.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] ${
+                openMenu === 'resources'
+                  ? 'text-[var(--ink-strong)]'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink-strong)]'
+              }`}
+            >
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 transition-colors ${
+                  openMenu === 'resources'
+                    ? 'bg-[var(--cta-bg)] text-[var(--cta-ink)] font-semibold'
+                    : 'group-hover:bg-[var(--cta-bg)] group-hover:text-[var(--cta-ink)]'
+                }`}
+              >
+                <span>Resources</span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`h-3 w-3 transition-transform duration-150 ${
+                    openMenu === 'resources' ? 'rotate-180' : ''
+                  }`}
+                />
+              </span>
+            </button>
           </nav>
 
-          {/* Theme Switcher + Primary Download CTA + Mobile Drawer Trigger */}
           <div className="flex items-stretch shrink-0">
             <div className="hidden md:flex items-stretch">
               <ThemeSwitcher
@@ -344,10 +384,11 @@ export function Navbar({
             </div>
 
             <a
-              href="#download"
+              href="/download"
+              aria-current={currentRoute === '/download' ? 'page' : undefined}
               onClick={(e) => {
                 e.preventDefault();
-                handleNavigate('download');
+                go('/download');
               }}
               className="hidden md:inline-flex items-center gap-2 border-l border-[var(--hairline)] bg-[var(--cta-bg)] px-5 lg:px-6 font-mono text-xs font-semibold text-[var(--cta-ink)] transition-colors duration-150 hover:bg-[var(--cta-hover)] active:scale-[0.99] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)]"
             >
@@ -372,7 +413,6 @@ export function Navbar({
           </div>
         </div>
 
-        {/* Desktop Mega Menu */}
         <AnimatePresence>
           {openMenu && activeMega && (
             <motion.div
@@ -400,9 +440,9 @@ export function Navbar({
                             <a
                               href={item.href}
                               onClick={(e) => {
-                                if (item.sectionId) {
+                                if (item.route) {
                                   e.preventDefault();
-                                  handleNavigate(item.sectionId);
+                                  go(item.route, item.sectionId);
                                 } else {
                                   setOpenMenu(null);
                                 }
@@ -439,10 +479,12 @@ export function Navbar({
                           <li key={item.title}>
                             <a
                               href={item.href}
+                              target={!item.route ? '_blank' : undefined}
+                              rel={!item.route ? 'noopener noreferrer' : undefined}
                               onClick={(e) => {
-                                if (item.sectionId) {
+                                if (item.route) {
                                   e.preventDefault();
-                                  handleNavigate(item.sectionId);
+                                  go(item.route, item.sectionId);
                                 } else {
                                   setOpenMenu(null);
                                 }
@@ -482,14 +524,17 @@ export function Navbar({
                       <span className="font-mono text-[11px] text-[var(--ink-faint)]">
                         {env.osLabel} · {env.archLabel}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => handleNavigate(activeMega.spotlightTarget)}
+                      <a
+                        href={activeMega.spotlightRoute}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          go(activeMega.spotlightRoute);
+                        }}
                         className="inline-flex items-center gap-1.5 bg-[var(--cta-bg)] px-4 py-2 font-mono text-[11px] font-semibold text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors cursor-pointer"
                       >
                         <span>{activeMega.spotlightActionLabel}</span>
                         <ArrowRight className="h-3 w-3 text-[var(--accent)]" aria-hidden="true" />
-                      </button>
+                      </a>
                     </div>
                   </div>
                 </div>
@@ -499,7 +544,6 @@ export function Navbar({
         </AnimatePresence>
       </header>
 
-      {/* Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -524,7 +568,7 @@ export function Navbar({
             >
               <div className="space-y-5">
                 <div>
-                  <p className="hud-label text-[var(--ink-faint)] mb-2">Display Theme</p>
+                  <p className="hud-label text-[var(--ink-faint)] mb-2">Theme</p>
                   <ThemeSwitcher
                     themeId={themeId}
                     resolvedScheme={resolvedScheme}
@@ -534,45 +578,27 @@ export function Navbar({
                 </div>
 
                 <div>
-                  <p className="hud-label text-[var(--ink-faint)] mb-2">Workbench</p>
-                  <nav aria-label="Systems navigation" className="divide-y divide-[var(--hairline)]">
+                  <p className="hud-label text-[var(--ink-faint)] mb-2">Pages</p>
+                  <nav aria-label="Pages navigation" className="divide-y divide-[var(--hairline)]">
                     {[
-                      { id: 'engines', label: '11 Supported DB Engines' },
-                      { id: 'security', label: 'Customize Studio & Safety' },
-                      { id: 'architecture', label: 'Native GPUI Architecture' },
-                      { id: 'pipeline', label: 'Interactive Pipeline' },
+                      { route: '/' as SiteRoute, label: 'Overview' },
+                      { route: '/engines' as SiteRoute, label: '11 Supported DB Engines' },
+                      { route: '/releases' as SiteRoute, label: `Release Notes (v${activeVersion})` },
+                      { route: '/docs' as SiteRoute, label: 'Docs, Shortcuts & Vault' },
+                      { route: '/download' as SiteRoute, label: 'All Platform Installers' },
                     ].map((item) => (
-                      <button
-                        key={item.label}
-                        type="button"
-                        onClick={() => handleNavigate(item.id)}
-                        className="flex min-h-[44px] w-full items-center justify-between py-2.5 text-left font-mono text-sm text-[var(--ink-strong)] active:text-[var(--accent)]"
+                      <a
+                        key={item.route}
+                        href={item.route}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          go(item.route);
+                        }}
+                        className="flex min-h-[44px] w-full items-center justify-between py-2.5 text-left font-mono text-sm text-[var(--ink-strong)]"
                       >
                         <span>{item.label}</span>
                         <ArrowRight className="h-3.5 w-3.5 text-[var(--ink-faint)]" aria-hidden="true" />
-                      </button>
-                    ))}
-                  </nav>
-                </div>
-
-                <div className="border-t border-[var(--hairline)] pt-4">
-                  <p className="hud-label text-[var(--ink-faint)] mb-2">Resources</p>
-                  <nav aria-label="Resources navigation" className="divide-y divide-[var(--hairline)]">
-                    {[
-                      { id: 'crates', label: 'Workspace Crates & Rhai' },
-                      { id: 'ownership', label: 'Local Ownership' },
-                      { id: 'benchmarks', label: 'Architecture Comparison' },
-                      { id: 'faq', label: 'Technical FAQ' },
-                    ].map((item) => (
-                      <button
-                        key={item.label}
-                        type="button"
-                        onClick={() => handleNavigate(item.id)}
-                        className="flex min-h-[44px] w-full items-center justify-between py-2.5 text-left font-mono text-sm text-[var(--ink-strong)] active:text-[var(--accent)]"
-                      >
-                        <span>{item.label}</span>
-                        <ArrowRight className="h-3.5 w-3.5 text-[var(--ink-faint)]" aria-hidden="true" />
-                      </button>
+                      </a>
                     ))}
                   </nav>
                 </div>
@@ -580,12 +606,12 @@ export function Navbar({
 
               <div className="mt-5 border-t border-[var(--hairline)] pt-4">
                 <a
-                  href="#download"
+                  href="/download"
                   onClick={(e) => {
                     e.preventDefault();
-                    handleNavigate('download');
+                    go('/download');
                   }}
-                  className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-none bg-[var(--cta-bg)] px-4 py-3 font-mono text-xs font-semibold text-[var(--cta-ink)] active:scale-[0.98] transition-transform"
+                  className="flex min-h-[46px] w-full items-center justify-center gap-2 bg-[var(--cta-bg)] px-4 py-3 font-mono text-xs font-semibold text-[var(--cta-ink)] active:scale-[0.98] transition-transform"
                 >
                   <ArrowDownToLine className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
                   <span>

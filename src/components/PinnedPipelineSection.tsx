@@ -212,10 +212,6 @@ export function PinnedPipelineSection() {
 
           <div className="lg:col-span-7 lg:sticky lg:top-[104px] z-20">
             <div className="relative border border-[var(--hairline-strong)] bg-[var(--canvas)]">
-              <span aria-hidden="true" className="grid-crosshair -top-[4px] -left-[4px]" />
-              <span aria-hidden="true" className="grid-crosshair -top-[4px] -right-[4px]" />
-              <span aria-hidden="true" className="grid-crosshair -bottom-[4px] -left-[4px]" />
-              <span aria-hidden="true" className="grid-crosshair -bottom-[4px] -right-[4px]" />
 
               <div className="webgl-hud-surface flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 border-x-0 border-t-0 border-b border-[var(--hairline)] px-3 py-2.5">
                 <div

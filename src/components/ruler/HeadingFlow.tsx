@@ -33,25 +33,38 @@ function measureLabels(labels: string[]): Record<string, WordMetrics> {
   const probe = document.createElement('div');
   probe.className = 'font-display font-semibold';
   probe.style.cssText =
-    'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;font-size:100px;line-height:1;letter-spacing:-0.02em;';
+    'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;font-size:100px;line-height:1;letter-spacing:-0.015em;';
   document.body.appendChild(probe);
 
   const out: Record<string, WordMetrics> = {};
   for (const label of labels) {
-    probe.textContent = '';
-    const spans = label.split('').map((ch) => {
-      const span = document.createElement('span');
-      span.textContent = ch;
-      probe.appendChild(span);
-      return span;
-    });
-    const adv = spans.map((sp) => Math.max(0.24, sp.getBoundingClientRect().width / 100));
-    const cum: number[] = [];
-    let total = 0;
-    for (const a of adv) {
-      cum.push(total);
-      total += a;
+    probe.textContent = label;
+    const textNode = probe.firstChild;
+    const range = document.createRange();
+    const cum: number[] = [0];
+    const adv: number[] = [];
+
+    if (textNode) {
+      const originX = probe.getBoundingClientRect().left;
+      let prevRight = originX;
+      for (let i = 0; i < label.length; i++) {
+        range.setStart(textNode, 0);
+        range.setEnd(textNode, i + 1);
+        const right = range.getBoundingClientRect().right;
+        const w = Math.max(0.22, (right - prevRight) / 100);
+        adv.push(w);
+        cum.push((cum[i] ?? 0) + w);
+        prevRight = right;
+      }
+      cum.pop();
+    } else {
+      for (let i = 0; i < label.length; i++) {
+        cum.push(i * 0.56);
+        adv.push(0.56);
+      }
     }
+
+    const total = cum.length > 0 ? cum[cum.length - 1] + adv[adv.length - 1] : 0;
     out[label] = { adv, cum, total };
   }
   probe.remove();
@@ -101,13 +114,16 @@ export function HeadingFlow({
       if (cancelled) return;
       setMetrics(measureLabels(sections.map((s) => s.label)));
     };
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(run).catch(run);
+    const fonts = document.fonts;
+    if (fonts?.ready) {
+      fonts.ready.then(run).catch(run);
+      fonts.addEventListener?.('loadingdone', run);
     } else {
       run();
     }
     return () => {
       cancelled = true;
+      fonts?.removeEventListener?.('loadingdone', run);
     };
   }, [mode, labelsKey, sections]);
 
@@ -166,11 +182,8 @@ export function HeadingFlow({
         };
       });
 
-      const stackedCount = phases.filter((p) => p.flipP >= 1).length;
-      const flipShift =
-        stackedCount < phases.length ? clamp01(phases[stackedCount]?.flipP ?? 0) : 0;
-
-      // Queue positions stacked cleanly upward from viewport bottom
+      // Continuous smooth demotion based strictly on the next section's flip progress
+      // (eliminates discrete integer jumps when crossing flipP == 1.0)
       let qSlot = 0;
       for (let wi = phases.length - 1; wi >= 0; wi--) {
         if (phases[wi].detachP >= 1) continue;
@@ -225,6 +238,11 @@ export function HeadingFlow({
 
         const { v, rideLen, flipP, detachP, yq } = phases[wi];
         const n = m.adv.length;
+        const nextFlip = wi + 1 < phases.length ? easeInOutCubic(phases[wi + 1].flipP) : 0;
+
+        const yStacked = yTopLine + wi * layout.queueSlot + layout.currentGap * (1 - nextFlip);
+        const sStacked = 1 - (1 - qs) * nextFlip;
+        const aStacked = 1 - (1 - queueAlpha) * nextFlip;
 
         let p: number;
         let from: (i: number) => LetterPose;
@@ -232,35 +250,28 @@ export function HeadingFlow({
         let reverseStagger = false;
 
         if (s.isHero) {
-          const demote = wi === stackedCount - 1 ? flipShift : 1;
-          const y = yTopLine + wi * layout.queueSlot + layout.currentGap * (1 - demote);
-          const scale = 1 - (1 - qs) * demote;
-          const alpha = flipP > 0.05 ? clamp01((flipP - 0.05) / 0.3) * (1 - (1 - queueAlpha) * demote) : 0;
+          const alpha = flipP > 0.05 ? clamp01((flipP - 0.05) / 0.3) * aStacked : 0;
           p = 1;
-          from = (i) => horizPose(m, i, y, scale, alpha);
+          from = (i) => horizPose(m, i, yStacked, sStacked, alpha);
           to = from;
         } else if (flipP > 0) {
           p = flipP;
           reverseStagger = true;
           from = (i) => ridePose(m, i, v);
-          if (flipP >= 1) {
-            const demote = wi === stackedCount - 1 ? flipShift : 1;
-            const y = yTopLine + wi * layout.queueSlot + layout.currentGap * (1 - demote);
-            const scale = 1 - (1 - qs) * demote;
-            const alpha = 1 - (1 - queueAlpha) * demote;
-            to = (i) => horizPose(m, i, y, scale, alpha);
-          } else {
-            to = (i) => horizPose(m, i, yTopLine + wi * layout.queueSlot + layout.currentGap, 1, 1);
-          }
-        } else if (detachP < 1) {
+          to = (i) => horizPose(m, i, yStacked, sStacked, aStacked);
+        } else if (detachP > 0 && detachP < 1) {
           p = detachP;
           reverseStagger = true;
           const vForm = yq - rideLen;
-          to = (i) => ridePose(m, i, vForm);
           from = (i) => horizPose(m, i, yq, qs, queueAlpha);
-        } else {
+          to = (i) => ridePose(m, i, vForm);
+        } else if (detachP >= 1) {
           p = 1;
           from = (i) => ridePose(m, i, v);
+          to = from;
+        } else {
+          p = 0;
+          from = (i) => horizPose(m, i, yq, qs, queueAlpha);
           to = from;
         }
 
@@ -280,18 +291,20 @@ export function HeadingFlow({
           if (!el) continue;
 
           const basePose =
-            from === to
-              ? from(i)
-              : interpolateLetterPose({
-                  from: from(i),
-                  to: to(i),
-                  progress: p,
-                  letterIndex: i,
-                  letterCount: n,
-                  reverseStagger,
-                  stagger: motion.stagger,
-                  inwardArcPx: -motion.arc,
-                });
+            from === to || p >= 0.999
+              ? to(i)
+              : p <= 0.001
+                ? from(i)
+                : interpolateLetterPose({
+                    from: from(i),
+                    to: to(i),
+                    progress: p,
+                    letterIndex: i,
+                    letterCount: n,
+                    reverseStagger,
+                    stagger: motion.stagger,
+                    inwardArcPx: -motion.arc,
+                  });
 
           let { x, y, rot, scale, alpha } = basePose;
 
@@ -457,7 +470,7 @@ export function HeadingFlow({
                     fontSize: layout.headingPx,
                     lineHeight: 1,
                     opacity: 0,
-                    letterSpacing: '-0.02em',
+                    letterSpacing: '-0.015em',
                     willChange: 'transform, opacity',
                     textShadow: '0 0 6px var(--canvas)',
                   }}

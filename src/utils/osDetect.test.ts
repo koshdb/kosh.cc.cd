@@ -66,7 +66,7 @@ test('resolves primary artifact and orders matching architecture first', () => {
 test('generates verifiable SHA-256 checksums and platform-specific install scripts', () => {
   const sums = buildChecksumsText();
   assert.match(sums, new RegExp(`Kosh ${RELEASE_VERSION}`));
-  assert.match(sums, /Kosh-0\.2\.0-beta\.1-universal\.dmg/);
+  assert.match(sums, new RegExp(`Kosh-${RELEASE_VERSION.replace(/\./g, '\\.')}-universal\\.dmg`));
 
   const psScript = buildInstallScript('windows', 'x64');
   assert.match(psScript, /winget install cd\.cc\.kosh\.Kosh/);

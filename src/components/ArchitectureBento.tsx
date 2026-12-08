@@ -213,7 +213,7 @@ export function ArchitectureBento() {
   };
 
   return (
-    <SectionShell id="architecture" rulerLabel="SYSTEMS" className="arch-grid-bg">
+    <SectionShell id="architecture" rulerLabel="SYSTEMS">
       <SectionEyebrow
         index="03"
         label="Core Architecture"

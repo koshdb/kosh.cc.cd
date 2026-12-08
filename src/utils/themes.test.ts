@@ -7,31 +7,25 @@ import {
   resolveEffectiveScheme,
 } from './themes';
 
-test('theme catalog covers dark, OLED, high-contrast, light, daylight glare-cut, and warm paper presets', () => {
-  const ids = SITE_THEMES.map((t) => t.id);
-  for (const required of [
-    'system',
-    'oled',
-    'modern-dark',
-    'warm-night',
-    'hc-dark',
-    'modern-light',
-    'daylight',
-    'paper',
-    'hc-light',
-  ] as const) {
-    assert.ok(ids.includes(required), `Missing theme preset: ${required}`);
-  }
+test('theme system exposes strictly minimalist dark and light themes', () => {
+  assert.equal(SITE_THEMES.length, 2);
+  assert.deepEqual(
+    SITE_THEMES.map((t) => t.id),
+    ['dark', 'light'],
+  );
+  assert.equal(getThemeOption('dark').swatches[0], '#050608');
+  assert.equal(getThemeOption('light').swatches[0], '#FFFFFF');
 });
 
-test('normalizeThemeId falls back safely to system and resolves scheme correctly', () => {
-  assert.equal(normalizeThemeId(null), 'system');
-  assert.equal(normalizeThemeId('unknown-theme'), 'system');
-  assert.equal(normalizeThemeId('oled'), 'oled');
-  assert.equal(getThemeOption('oled').swatches[0], '#000000');
+test('normalizeThemeId maps legacy presets cleanly onto dark or light', () => {
+  assert.equal(normalizeThemeId(null), 'dark');
+  assert.equal(normalizeThemeId('unknown'), 'dark');
+  assert.equal(normalizeThemeId('oled'), 'dark');
+  assert.equal(normalizeThemeId('modern-dark'), 'dark');
+  assert.equal(normalizeThemeId('paper'), 'light');
+  assert.equal(normalizeThemeId('daylight'), 'light');
+  assert.equal(normalizeThemeId('light'), 'light');
 
-  assert.equal(resolveEffectiveScheme('system', true), 'dark');
-  assert.equal(resolveEffectiveScheme('system', false), 'light');
-  assert.equal(resolveEffectiveScheme('oled', false), 'dark');
-  assert.equal(resolveEffectiveScheme('paper', true), 'light');
+  assert.equal(resolveEffectiveScheme('dark', false), 'dark');
+  assert.equal(resolveEffectiveScheme('light', true), 'light');
 });

@@ -12,6 +12,7 @@ import {
   getPrimaryArtifact,
   type DetectedEnvironment,
 } from '../utils/osDetect';
+import type { LiveGitHubRelease } from '../utils/githubReleases';
 import { prefersReducedMotion } from '../utils/webglDetect';
 import { DatabaseEngineIcon } from './DatabaseIcons';
 import { HeroShaderCanvas } from './HeroShaderCanvas';
@@ -19,12 +20,14 @@ import { HeroWordmark } from './HeroWordmark';
 
 interface HeroSectionProps {
   env: DetectedEnvironment;
+  liveRelease?: LiveGitHubRelease;
   onJumpToDownload: () => void;
   onSelectEngine?: (engineId: EngineId) => void;
 }
 
 export function HeroSection({
   env,
+  liveRelease,
   onJumpToDownload,
   onSelectEngine,
 }: HeroSectionProps) {
@@ -32,7 +35,18 @@ export function HeroSection({
   const [featuredEngineId, setFeaturedEngineId] = useState<EngineId>('postgresql');
   const reducedMotion = prefersReducedMotion();
 
-  const primaryArtifact = getPrimaryArtifact(env.os, env.arch);
+  const activeVersion = liveRelease?.version ?? RELEASE_VERSION;
+  const basePrimary = getPrimaryArtifact(env.os, env.arch);
+  const updatedPrimaryName = basePrimary.filename.replace(RELEASE_VERSION, activeVersion);
+  const livePrimaryAsset = liveRelease?.assets.find((a) => a.name === updatedPrimaryName);
+  const primaryArtifact = livePrimaryAsset
+    ? {
+        ...basePrimary,
+        filename: livePrimaryAsset.name,
+        sizeMb: livePrimaryAsset.sizeMb,
+        downloadPath: livePrimaryAsset.downloadUrl,
+      }
+    : basePrimary;
   const primaryCommand = RELEASE_CATALOG[env.os].packageManagers[0];
   const featuredEngine = getDatabaseEngineById(featuredEngineId);
 
@@ -73,7 +87,7 @@ export function HeroSection({
       >
         <span className="h-12 w-px bg-[var(--hairline)]" />
         <span className="vertical-rail-text-cw">
-          11 ENGINES · <span className="text-[var(--success)]">v{RELEASE_VERSION}</span>
+          11 ENGINES · <span className="text-[var(--success)]">v{activeVersion}</span>
         </span>
         <span className="h-12 w-px bg-[var(--hairline)]" />
       </div>
@@ -300,7 +314,7 @@ export function HeroSection({
               data-reveal
               className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-mono text-[11px] text-[var(--ink-muted)]"
             >
-              <span className="tabular-nums text-[var(--ink-strong)]">v{RELEASE_VERSION} Beta</span>
+              <span className="tabular-nums text-[var(--ink-strong)]">v{activeVersion} Beta</span>
               <span aria-hidden="true">·</span>
               <span>Rust + GPUI native</span>
               <span aria-hidden="true">·</span>

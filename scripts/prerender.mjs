@@ -7,15 +7,25 @@ const distDir = path.join(rootDir, 'dist');
 const ssrEntry = pathToFileURL(path.join(rootDir, '.ssr-tmp', 'entry-server.js')).href;
 
 const { render } = await import(ssrEntry);
-const appHtml = render();
+const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8');
 
-const indexPath = path.join(distDir, 'index.html');
-const template = fs.readFileSync(indexPath, 'utf-8');
-const rendered = template
-  .replace('<!--ssr-head-->', '')
-  .replace('<!--ssr-outlet-->', appHtml);
+const ROUTES = ['/', '/engines', '/download', '/releases', '/docs'];
 
-fs.writeFileSync(indexPath, rendered, 'utf-8');
+for (const route of ROUTES) {
+  const { html, head } = render(route);
+  const outputHtml = template
+    .replace('<!--ssr-head-->', head)
+    .replace('<!--ssr-outlet-->', html);
+
+  const outPath =
+    route === '/'
+      ? path.join(distDir, 'index.html')
+      : path.join(distDir, route.slice(1), 'index.html');
+
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, outputHtml, 'utf-8');
+  console.log(`Pre-rendered static ${path.relative(rootDir, outPath)} for route ${route}`);
+}
 
 const manifestPath = path.join(distDir, 'release-manifest.json');
 if (!fs.existsSync(manifestPath)) {
@@ -24,5 +34,3 @@ if (!fs.existsSync(manifestPath)) {
     fs.copyFileSync(pubManifest, manifestPath);
   }
 }
-
-console.log('Pre-rendered static dist/index.html for Kosh.');

@@ -1,0 +1,16 @@
+# Kosh
+
+> Kosh is an open-source, GPU-accelerated native desktop multi-database IDE written in Rust with GPUI (`https://github.com/koshdb/kosh`, web `https://kosh.cc.cd`).
+
+Kosh compiles native wire drivers directly into a single Apache-2.0 binary across macOS (Metal 3), Linux (Vulkan 1.3), and Windows (DirectX 12) without Electron, Chromium, or JVM overhead.
+
+## Pages
+- [Home Overview](https://kosh.cc.cd/): Product showcase, 3D architecture pipeline, benchmarks, and downloads.
+- [11 Supported Database Engines](https://kosh.cc.cd/engines): Native Rust drivers for PostgreSQL, MySQL, MariaDB, SQLite, libSQL/Turso, DuckDB, MongoDB, Redis, Valkey, ClickHouse, and Microsoft SQL Server.
+- [Download Installers & Checksums](https://kosh.cc.cd/download): macOS Universal DMG/PKG/tar.gz, Linux AppImage/DEB/RPM/tar.gz, Windows MSI/EXE/ZIP, and SHA256SUMS verification.
+- [Releases & Changelogs](https://kosh.cc.cd/releases): Live release archive, version highlights, and GitHub Releases integration.
+- [Documentation, Vault Security & Shortcuts](https://kosh.cc.cd/docs): Keyboard navigation, encrypted `credentials.vault`, Pure-Rust Rhai extensions, and auto-update internals.
+
+## Machine-Readable Endpoints
+- [Release Manifest JSON](https://kosh.cc.cd/release-manifest.json): Desktop auto-updater fallback manifest and verified SHA-256 digests.
+- [Full Documentation Context](https://kosh.cc.cd/llms-full.txt): Extended technical specification for AI assistants and agents.
