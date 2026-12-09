@@ -1,52 +1,52 @@
 {
-  "version": "0.2.0-beta.4",
-  "tag": "v0.2.0-beta.4",
+  "version": "0.2.0-beta.5",
+  "tag": "v0.2.0-beta.5",
   "prerelease": true,
-  "releaseUrl": "https://github.com/koshdb/kosh/releases/tag/v0.2.0-beta.4",
-  "checksumsUrl": "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.4/SHA256SUMS.txt",
-  "notes": "## Kosh v0.2.0-beta.4\n- **< 100 MB Memory & Near-Zero Idle CPU**: `Arc<CatalogSnapshot>` sharing, per-connection `catalog_cache/<id>.json`, lazy bundled font loading, `opt-level = \"s\"` symbol-stripped builds, and zero-clone Explorer rendering (`95.4 MB` physical footprint, `0.0%` idle CPU).\n- **Flattened Native UI**: Eliminated nested card-in-card chrome across Appearance, Grid, Fonts, Shortcuts, Themes, and DataGrid toolbars.\n- **Complete Keyboard (`Tab` / `Shift+Tab`) & Autoscroll Navigation**: Full focus flow across every modal, setting, slider, switch, color swatch, theme row, and toolbar action with automatic scroll-into-view and top-layer focus rings.\n- **Clean Engine-Aware Startup & Zero Warnings**: Avoids running SQL against MongoDB/Redis on launch, fixes embedded `kosh-app-icon.png` loading, and passes `rustc 1.100.1` Clippy `-D warnings` cleanly.",
+  "releaseUrl": "https://github.com/koshdb/kosh/releases/tag/v0.2.0-beta.5",
+  "checksumsUrl": "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.5/SHA256SUMS.txt",
+  "notes": "## Kosh v0.2.0-beta.5\n- **Workspace Window & Layout Memory (`workspace_layout.json`)**: Automatically remembers window position, size, maximized/fullscreen state, split sizes, dock open/collapsed states, and active panel tabs across restarts.\n- **Saved Queries Library (`saved_queries.json`)**: Save (`Cmd/Ctrl+S` / `Cmd/Ctrl+Shift+S`), organize by folder, browse in Explorer & Search Everywhere, and reopen with dirty-tab `•` tracking.\n- **Native Windows & Linux Desktop Fixes**: Eliminates extra Windows console window (`windows_subsystem = \"windows\"`), removes duplicate Linux titlebar controls via native OS server decorations, and bundles AppStream metadata for zero-warning AppImages.\n- **Scroll-Synced DataGrid & Crisp Scrollbars**: Locks header horizontal scroll and pinned `#` column 100% with grid body, moves row/col/latency stats to StatusBar, keeps high-contrast scrollbars on top everywhere, and adds Auto-Detecting Micro-Tools + horizontal scrollable Scope/DDL/Plan/Diff views.",
   "sha256": {
-    "Kosh-0.2.0-beta.4-macos-universal.tar.gz": "911a54dcdb14f754f0224ee6690b32cd509bcb089602288159a7cf7dafae0e41",
-    "Kosh-0.2.0-beta.4-universal.dmg": "2c6d55ba9948cf7bbe408c182ff430a7c8ce73548f5aab55d5e4a7043a40ed4d",
-    "Kosh-0.2.0-beta.4-universal.pkg": "32c3bf55b043cbb58f5d38e0770a109eec076d14c9f820dce3e76dc27f23aaca",
-    "Kosh-0.2.0-beta.4-aarch64-apple-darwin.tar.gz": "0eafbe97a091dccfbe3d41b9065c7a29bbd4328dde103c25e3463006ea6a2e0f",
-    "Kosh-0.2.0-beta.4-x86_64-apple-darwin.tar.gz": "26433c3589bcd731b8ed9fa8de748bbb28cee9e1408967d01be01a3ab1ea6e69",
-    "Kosh-0.2.0-beta.4-x86_64-windows.zip": "9d3ecdbc3baae8373fb7309a6d694d8bf4ea220e995e37fa558a10ccd20c2b59",
-    "Kosh-0.2.0-beta.4-aarch64-windows.zip": "c7f3c4dcf5f8043295594a5a2b851f1fe847ae032007ea6d99ed3811331a42b3",
-    "Kosh-0.2.0-beta.4-x86_64-setup.exe": "b9270ac6fbe9dd41193c7048cc7f03367a3ab894a9b75bec781d6fe8ac22fd64",
-    "Kosh-0.2.0-beta.4-x86_64.msi": "7e7ac1a0ee6fd16ada4767bd485eec893d1466ded2d22d1977d6fc303752fe78",
-    "Kosh-0.2.0-beta.4-aarch64.msi": "4e69313b4f82d13dc5ce06905e09f746d84501a384d2399b400db8a07aaf1668",
-    "Kosh-0.2.0-beta.4-x86_64.AppImage": "d8becfcf719f3e7f44b73a2188f540094301cf28179a2d5a17effeb23b1f3cff",
-    "Kosh-0.2.0-beta.4-aarch64.AppImage": "267b842f12a44a7621d4757f78681419d84501a384d2399b400db8a07aaf1668",
-    "Kosh-0.2.0-beta.4-amd64.deb": "c2dbbfd621dcadde2772c0b7e0030ce925ac3c7b48e66f91ceecdecd3fcb78a4",
-    "Kosh-0.2.0-beta.4-arm64.deb": "153556a7f44d899017c5d722393865c270d86bc7f4cd62fb956d510604d15271",
-    "Kosh-0.2.0-beta.4-x86_64.rpm": "0b7b15f438b88c605ee38255a06ceed4e085002fe15cd9c3bc2ed8146c8e40d0",
-    "Kosh-0.2.0-beta.4-aarch64.rpm": "405a15ceb991ede2221d4936a5f49830698af87ddb3b1b16f8d589c744a594a9"
+    "Kosh-0.2.0-beta.5-macos-universal.tar.gz": "a2acea3ba94df4f9017dd99de01cae1eac5a5400ef7fcc790db4af98027004f9",
+    "Kosh-0.2.0-beta.5-universal.dmg": "b9dc0040530dac4fb0fc2519e2d1002e58081be14a11659800b5400641e2d09e",
+    "Kosh-0.2.0-beta.5-universal.pkg": "f3e19061c7c2cad1005052c49549028945bb2c5891f9a77d8cd4348d7f11b3f7",
+    "Kosh-0.2.0-beta.5-aarch64-apple-darwin.tar.gz": "2082b86518dad217b8a5ef9604797a2e25bab15993110997375164e1f2e292a6",
+    "Kosh-0.2.0-beta.5-x86_64-apple-darwin.tar.gz": "fd69e98c110f3a5a982268247c144a13bf7e7097303c0940af14f0816554854c",
+    "Kosh-0.2.0-beta.5-x86_64-windows.zip": "cf1a3c41a992b45927b955b7f1cc21fc4dd12756316da95ca68d2602f7d86899",
+    "Kosh-0.2.0-beta.5-aarch64-windows.zip": "44dfa205db05d9215e74bdee71cb0cea88c114cd076e661aa48a06bba2391dde",
+    "Kosh-0.2.0-beta.5-x86_64-setup.exe": "865d62344ff5f40f2424e493666c406eee2645203935da1fd1b2a384e1d938652",
+    "Kosh-0.2.0-beta.5-x86_64.msi": "3be6289c5051b985cf52ccf835b4f8b1d1dae20c13b9b73685aeeb46e74fc489",
+    "Kosh-0.2.0-beta.5-aarch64.msi": "12cf11d6fe296fe9da0ebb6a366605165f1a86f147699abf69368782d0c9256a",
+    "Kosh-0.2.0-beta.5-x86_64.AppImage": "c88f18063d1dfd7889ea85310b84ad2723e24b2599cbcbfa34bc60c4067351f4",
+    "Kosh-0.2.0-beta.5-aarch64.AppImage": "85266e44e78c16fca660c162216f60dd92418d7a25a47080dd844d5bf3e9e6ee",
+    "Kosh-0.2.0-beta.5-amd64.deb": "908649b7c6090fa11dcdd5b4b066f8ae1f98c1ce15566bae7a191d6f836b582b",
+    "Kosh-0.2.0-beta.5-arm64.deb": "86aae0e14711b7084f4fe991176b3a392afbeeb06b3c159e2161f42e9e1cbadc",
+    "Kosh-0.2.0-beta.5-x86_64.rpm": "6aaa208e5282dc58e8c0b3b92a5b8f93ea892aa6940b032d6fd3e606448d69f3",
+    "Kosh-0.2.0-beta.5-aarch64.rpm": "8a33c0e0f200c19a0dc808c8f7e75af734327ab7924f9f4964bf4fc2192f0b17"
   },
   "artifacts": {
     "macos": [
-      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.4/Kosh-0.2.0-beta.4-macos-universal.tar.gz",
-      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.4/Kosh-0.2.0-beta.4-universal.dmg",
-      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.4/Kosh-0.2.0-beta.4-universal.pkg",
-      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.4/Kosh-0.2.0-beta.4-aarch64-apple-darwin.tar.gz",
-      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.4/Kosh-0.2.0-beta.4-x86_64-apple-darwin.tar.gz"
+      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.5/Kosh-0.2.0-beta.5-macos-universal.tar.gz",
+      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.5/Kosh-0.2.0-beta.5-universal.dmg",
+      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.5/Kosh-0.2.0-beta.5-universal.pkg",
+      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.5/Kosh-0.2.0-beta.5-aarch64-apple-darwin.tar.gz",
+      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.5/Kosh-0.2.0-beta.5-x86_64-apple-darwin.tar.gz"
     ],
     "windows": [
-      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.4/Kosh-0.2.0-beta.4-x86_64-windows.zip",
-      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.4/Kosh-0.2.0-beta.4-x86_64-setup.exe",
-      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.4/Kosh-0.2.0-beta.4-x86_64.msi",
-      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.4/Kosh-0.2.0-beta.4-aarch64-windows.zip",
-      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.4/Kosh-0.2.0-beta.4-aarch64.msi"
+      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.5/Kosh-0.2.0-beta.5-x86_64-windows.zip",
+      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.5/Kosh-0.2.0-beta.5-x86_64-setup.exe",
+      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.5/Kosh-0.2.0-beta.5-x86_64.msi",
+      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.5/Kosh-0.2.0-beta.5-aarch64-windows.zip",
+      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.5/Kosh-0.2.0-beta.5-aarch64.msi"
     ],
     "linux": [
-      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.4/Kosh-0.2.0-beta.4-x86_64.AppImage",
-      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.4/Kosh-0.2.0-beta.4-aarch64.AppImage",
-      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.4/Kosh-0.2.0-beta.4-amd64.deb",
-      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.4/Kosh-0.2.0-beta.4-arm64.deb",
-      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.4/Kosh-0.2.0-beta.4-x86_64.rpm",
-      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.4/Kosh-0.2.0-beta.4-aarch64.rpm",
-      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.4/Kosh-0.2.0-beta.4-x86_64-unknown-linux-gnu.tar.gz",
-      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.4/Kosh-0.2.0-beta.4-aarch64-unknown-linux-gnu.tar.gz"
+      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.5/Kosh-0.2.0-beta.5-x86_64.AppImage",
+      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.5/Kosh-0.2.0-beta.5-aarch64.AppImage",
+      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.5/Kosh-0.2.0-beta.5-amd64.deb",
+      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.5/Kosh-0.2.0-beta.5-arm64.deb",
+      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.5/Kosh-0.2.0-beta.5-x86_64.rpm",
+      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.5/Kosh-0.2.0-beta.5-aarch64.rpm",
+      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.5/Kosh-0.2.0-beta.5-x86_64-unknown-linux-gnu.tar.gz",
+      "https://github.com/koshdb/kosh/releases/download/v0.2.0-beta.5/Kosh-0.2.0-beta.5-aarch64-unknown-linux-gnu.tar.gz"
     ]
   }
 }
