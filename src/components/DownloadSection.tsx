@@ -56,6 +56,7 @@ export function DownloadSection({ env, liveRelease, onNavigateReleases }: Downlo
   }, [inspectArtifact]);
 
   const activeVersion = liveRelease?.version ?? RELEASE_VERSION;
+  const isPrerelease = liveRelease?.prerelease ?? false;
   const activeReleaseUrl = liveRelease?.htmlUrl ?? GITHUB_RELEASE_URL;
   const activeSumsUrl = liveRelease?.checksumsUrl ?? SHA256SUMS_URL;
 
@@ -105,12 +106,14 @@ export function DownloadSection({ env, liveRelease, onNavigateReleases }: Downlo
       <SectionEyebrow
         index="09"
         label="Available Everywhere"
-        annotation={`Beta v${activeVersion} · macOS, Linux & Windows installers`}
+        annotation={`${isPrerelease ? 'Beta ' : ''}v${activeVersion} · macOS, Linux & Windows installers`}
       />
 
       <div className="border-b border-[var(--hairline)] bg-[var(--surface-sunken)]/85 px-6 pt-16 pb-14 text-center sm:px-10 md:pt-20 md:pb-16 lg:px-12">
         <KoshAppIcon className="mx-auto mb-5 h-16 w-16 drop-shadow-[0_14px_30px_rgba(11,18,32,0.45)]" />
-        <p className="hud-label text-[var(--ink-faint)]">Open source · Apache-2.0 · Beta Release</p>
+        <p className="hud-label text-[var(--ink-faint)]">
+          Open source · Apache-2.0 · {isPrerelease ? 'Beta Release' : 'Stable Release'}
+        </p>
         <h2
           data-reveal
           className="mx-auto mt-5 max-w-4xl font-display text-4xl font-semibold leading-[1.02] tracking-[-0.04em] text-[var(--ink-strong)] sm:text-5xl md:text-6xl"

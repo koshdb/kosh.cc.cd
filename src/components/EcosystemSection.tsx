@@ -304,7 +304,7 @@ export function EcosystemSection({ onJumpToDownload }: EcosystemSectionProps) {
                 onClick={onJumpToDownload}
                 className="inline-flex items-center gap-2 bg-[var(--cta-bg)] px-4 py-2.5 font-mono text-xs font-semibold text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <span>Get Kosh Beta</span>
+                <span>Get Kosh</span>
                 <ArrowRight className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
               </button>
             </div>

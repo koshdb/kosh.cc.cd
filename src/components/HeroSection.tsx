@@ -314,7 +314,9 @@ export function HeroSection({
               data-reveal
               className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-mono text-[11px] text-[var(--ink-muted)]"
             >
-              <span className="tabular-nums text-[var(--ink-strong)]">v{activeVersion} Beta</span>
+              <span className="tabular-nums text-[var(--ink-strong)]">
+                {liveRelease?.prerelease ? `v${activeVersion} Beta` : `v${activeVersion}`}
+              </span>
               <span aria-hidden="true">·</span>
               <span>Rust + GPUI native</span>
               <span aria-hidden="true">·</span>

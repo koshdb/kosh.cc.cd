@@ -65,7 +65,7 @@ export function OwnershipSection({ onJumpToDownload }: OwnershipSectionProps) {
               className="inline-flex min-h-[44px] items-center gap-2 bg-[var(--cta-bg)] px-5 py-2.5 font-mono text-xs font-semibold text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] active:scale-[0.985] transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               <ArrowDownToLine className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-              <span>Download beta</span>
+              <span>Download Kosh</span>
             </button>
             <a
               href="/release-manifest.json"
