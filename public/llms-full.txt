@@ -19,12 +19,12 @@ Author: Amit Anand (Unstring)
 11. Microsoft SQL Server (`tiberius` TDS 7.4/8.0 pure-Rust driver + `rustls`)
 
 ## Workspace Architecture (`crates/`)
-- `kosh-core`: Canonical `Value` data model, connection validation, `sqlparser` syntax diagnostics, and engine-specific SQL / MongoDB / Redis DDL synthesis.
-- `kosh-driver-sdk`: Unified async `DatabaseSession` contract implemented across all SQL, analytical, document, and key-value backends.
-- `kosh-drivers`: All 11 built-in database sessions with bounded pools, configurable timeouts, and pure-Rust TLS.
-- `kosh-extensions`: Preferences, UI scales, per-type DataGrid color/alignment rules, custom themes, 1-click extension generator, and bounded Pure-Rust Rhai VM (`100_000` operations limit).
-- `kosh-ui`: Custom GPU-accelerated UI component toolkit built on `gpui` (dockable `TabPanel` workspace, top-layer focus ring overlay, keyboard-accessible sliders & switches, virtualized editor & inputs, crisp flared tab bars).
-- `kosh-app`: Desktop application shell integrating Explorer, SQL Console, virtualized Data Grid (with opaque pinned `#` gutter, inline editing, staged transaction diff preview, FK navigation), Inspector, DDL viewer, Auto-Updater with SHA-256 verification, Encrypted Vault (`credentials.vault` using SHA-256-CTR + HMAC-SHA256), and local Crash Diagnostics.
+- `database-domain`: Canonical `Value` data model, connection validation, `sqlparser` syntax diagnostics, and engine-specific SQL / MongoDB / Redis DDL synthesis.
+- `driver-plugin-sdk`: Unified async `DatabaseSession` contract implemented across all SQL, analytical, document, and key-value backends.
+- `database-drivers`: All 11 built-in database sessions with single-connection pools, configurable timeouts, and pure-Rust TLS.
+- `extension-runtime`: Preferences, UI scales, per-type DataGrid color/alignment rules, custom themes, 1-click extension generator, and bounded Pure-Rust Rhai VM (`100_000` operations limit).
+- `user-interface/components` & `user-interface/assets`: Custom GPU-accelerated UI component toolkit built on `gpui` (dockable `TabPanel` workspace, top-layer focus ring overlay, keyboard-accessible controls, virtualized editor & inputs, crisp flared tab bars).
+- `desktop-application` (`kosh` binary): Desktop application shell integrating Explorer, SQL Console, virtualized Data Grid (with opaque pinned `#` gutter, inline editing, staged transaction diff preview, Cmd+Click / F4 relation navigation), Inspector, DDL viewer, Auto-Updater with SHA-256 verification, Encrypted Vault (`credentials.vault` using SHA-256-CTR + HMAC-SHA256), and local Crash Diagnostics.
 
 ## Verification & Releases
 Every release tag (`v*`) compiles reproducible multi-architecture artifacts via GitHub Actions and publishes cryptographic `SHA256SUMS.txt` along with `https://kosh.cc.cd/release-manifest.json`.

@@ -60,7 +60,7 @@ const COMPARISON_SUITES: ComparisonSuite[] = [
       'No separate JRE, ODBC driver manager, or OpenSSL system package required at runtime.',
     rows: [
       {
-        runtime: 'Kosh (`kosh-drivers`)',
+        runtime: 'Kosh (`database-drivers`)',
         metric: '11 built-in',
         barPercent: 100,
         note: 'PostgreSQL, MySQL, MariaDB, SQLite, libSQL, DuckDB, MongoDB, Redis, Valkey, ClickHouse, MSSQL',

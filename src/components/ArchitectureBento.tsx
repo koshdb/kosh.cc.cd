@@ -14,7 +14,7 @@ const CODE_SNIPPETS: Record<
   { filename: string; description: string; raw: string; lines: CodeTokenLine[] }
 > = {
   view: {
-    filename: 'crates/kosh-app/src/data_grid.rs',
+    filename: 'crates/desktop-application/src/data_grid/mod.rs',
     description: 'Uniform-list virtualized table grid with per-type styling and inline FK links.',
     raw: `pub struct DataGridView {
   row_height: f32,
@@ -67,7 +67,7 @@ const CODE_SNIPPETS: Record<
     ],
   },
   ddl: {
-    filename: 'crates/kosh-core/src/ddl.rs',
+    filename: 'crates/database-domain/src/ddl.rs',
     description: 'Engine-aware DDL synthesis generating SQL or MongoDB $jsonSchema specs.',
     raw: `pub fn synthesize_table_ddl(engine: &EngineKind, table: &TableInfo) -> String {
   if matches!(engine, EngineKind::MongoDb) || table.kind == TableKind::Collection {
@@ -125,23 +125,23 @@ const CODE_SNIPPETS: Record<
     description: 'Seven modular workspace crates with pure-Rust TLS (rustls) across network drivers.',
     raw: `[workspace]
 members = [
-  "crates/kosh-core",
-  "crates/kosh-driver-sdk",
-  "crates/kosh-drivers",
-  "crates/kosh-extensions",
-  "crates/kosh-ui",
-  "crates/kosh-ui-assets",
-  "crates/kosh-app",
+  "crates/database-domain",
+  "crates/driver-plugin-sdk",
+  "crates/database-drivers",
+  "crates/extension-runtime",
+  "crates/user-interface/components",
+  "crates/user-interface/assets",
+  "crates/desktop-application",
 ]`,
     lines: [
       { num: '01', parts: [{ text: '[workspace]', tone: 'kw' }] },
       { num: '02', parts: [{ text: 'members = [' }] },
-      { num: '03', parts: [{ text: '  "crates/kosh-core"', tone: 'str' }, { text: ',' }] },
-      { num: '04', parts: [{ text: '  "crates/kosh-driver-sdk"', tone: 'str' }, { text: ',' }] },
-      { num: '05', parts: [{ text: '  "crates/kosh-drivers"', tone: 'str' }, { text: ',' }] },
-      { num: '06', parts: [{ text: '  "crates/kosh-extensions"', tone: 'str' }, { text: ',' }] },
-      { num: '07', parts: [{ text: '  "crates/kosh-ui"', tone: 'str' }, { text: ',' }] },
-      { num: '08', parts: [{ text: '  "crates/kosh-app"', tone: 'str' }, { text: ',' }] },
+      { num: '03', parts: [{ text: '  "crates/database-domain"', tone: 'str' }, { text: ',' }] },
+      { num: '04', parts: [{ text: '  "crates/driver-plugin-sdk"', tone: 'str' }, { text: ',' }] },
+      { num: '05', parts: [{ text: '  "crates/database-drivers"', tone: 'str' }, { text: ',' }] },
+      { num: '06', parts: [{ text: '  "crates/extension-runtime"', tone: 'str' }, { text: ',' }] },
+      { num: '07', parts: [{ text: '  "crates/user-interface/components"', tone: 'str' }, { text: ',' }] },
+      { num: '08', parts: [{ text: '  "crates/desktop-application"', tone: 'str' }, { text: ',' }] },
       { num: '09', parts: [{ text: ']' }] },
     ],
   },
@@ -168,7 +168,7 @@ const STACK_NOTES = [
   {
     index: '[02]',
     name: 'Async Rust Driver Pool',
-    role: 'tokio + rustls network sessions cleanly separated behind kosh-driver-sdk.',
+    role: 'tokio + rustls network sessions cleanly separated behind driver-plugin-sdk.',
     icon: TerminalSquare,
     iconColor: 'text-[var(--success)]',
   },
@@ -252,11 +252,11 @@ export function ArchitectureBento() {
                 <div className="grid grid-cols-12 divide-x divide-[var(--hairline)] font-mono text-xs">
                   <div className="col-span-5 sm:col-span-4 p-4 space-y-2 text-[var(--ink-faint)]">
                     <div className="text-[var(--ink-strong)]">crates/</div>
-                    <div className="pl-3 text-[var(--accent)]">kosh-core/</div>
-                    <div className="pl-3 text-[var(--success)]">kosh-drivers/</div>
-                    <div className="pl-3">kosh-extensions/</div>
-                    <div className="pl-3">kosh-ui/</div>
-                    <div className="pl-3">kosh-app/</div>
+                    <div className="pl-3 text-[var(--accent)]">database-domain/</div>
+                    <div className="pl-3 text-[var(--success)]">database-drivers/</div>
+                    <div className="pl-3">extension-runtime/</div>
+                    <div className="pl-3">user-interface/</div>
+                    <div className="pl-3">desktop-application/</div>
                   </div>
                   <div className="col-span-7 sm:col-span-8 p-4 space-y-2 text-[11px] sm:text-xs">
                     <div className="flex items-center justify-between text-[var(--ink-faint)]">

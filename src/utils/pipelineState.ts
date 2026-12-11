@@ -28,7 +28,7 @@ export const PIPELINE_CHAPTERS: PipelineChapter[] = [
     detail:
       'PostgreSQL (tokio-postgres), MySQL/MariaDB (mysql_async), MongoDB, ClickHouse, DuckDB, SQLite, libSQL, Redis/Valkey, and SQL Server (tiberius) all share one async session abstraction using pure-Rust TLS (rustls).',
     shaderMode: 'parse-helix',
-    gpuBackendLabel: 'kosh-drivers · rustls',
+    gpuBackendLabel: 'database-drivers · rustls',
     frameBudgetMs: 1.2,
     memoryFootprintMb: 42,
     drawCalls: 11,
