@@ -39,8 +39,8 @@ export interface PlatformRelease {
   packageManagers: PackageCommand[];
 }
 
-export const RELEASE_TAG = 'v0.2.1';
-export const RELEASE_VERSION = '0.2.1';
+export const RELEASE_TAG = 'v0.3.1';
+export const RELEASE_VERSION = '0.3.1';
 export const GITHUB_REPO_URL = 'https://github.com/koshdb/kosh';
 export const GITHUB_RELEASE_URL = `${GITHUB_REPO_URL}/releases/tag/${RELEASE_TAG}`;
 export const RELEASE_BASE_URL = `${GITHUB_REPO_URL}/releases/download/${RELEASE_TAG}`;
@@ -62,7 +62,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         sizeMb: '54.1 MB',
         gpuBackend: 'Metal 3',
         minOsVersion: 'macOS 11.0+ (M1–M4 & Intel)',
-        sha256: '0a9f60c0639533cfb697036004b2fc23c07fd6af314c731c3e6e7f797b9ac8a2',
+        sha256: 'd35703bc4b4930251806e3ed6f5cc5b24244c132f3135b923ecbed250110c4de',
         downloadPath: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-universal.dmg`,
         primary: true,
       },
@@ -75,7 +75,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         sizeMb: '48.3 MB',
         gpuBackend: 'Metal 2.4 / Metal 3',
         minOsVersion: 'macOS 11.0+ (Intel x86_64 & Apple Silicon)',
-        sha256: '580d8d304df12af9b8db32c8ec7dd913971de5787759f9e243424bc496eb923c',
+        sha256: '54ffb50e1fef943b036b864dfab2f3b381fed62a3ead3a37e16f404339c7a6d0',
         downloadPath: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-universal.pkg`,
         primary: true,
       },
@@ -88,7 +88,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         sizeMb: '48.3 MB',
         gpuBackend: 'Metal 3',
         minOsVersion: 'macOS 11.0+',
-        sha256: '99bb9c1354a3fd5ac5efda8962d146cbd1c72158ec06773601f12ab47f2eb873',
+        sha256: 'b7345b510bdb5d90fbb0b3be66111a3e3c069dd1f10640c6fcd376d2d4e3d192',
         downloadPath: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-macos-universal.tar.gz`,
         primary: false,
       },
@@ -129,7 +129,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         sizeMb: '25.9 MB',
         gpuBackend: 'Vulkan 1.3',
         minOsVersion: 'glibc 2.31+ · Wayland / X11',
-        sha256: '7d8dd2e18e5a8818bb7e4083ffd2dc275658722faf8f49e1c8641c6b2329ae42',
+        sha256: '7c71ac7f824a4a71e7f666b8272cd61c51c53f5161ee6c5059e0d914b8114f44',
         downloadPath: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-x86_64.AppImage`,
         primary: true,
       },
@@ -142,7 +142,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         sizeMb: '25.3 MB',
         gpuBackend: 'Vulkan 1.3',
         minOsVersion: 'glibc 2.31+ · Wayland / X11',
-        sha256: 'b31d4318ca2572a4eb8b5f58e28a8c70e94294e1302ca69faecfbff443fb7b7c',
+        sha256: '69f8c59afbff44bef7456483348cdbf06a03fe69fb8b114cd95a30c6c9069f56',
         downloadPath: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-aarch64.AppImage`,
         primary: true,
       },
@@ -155,7 +155,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         sizeMb: '19.3 MB',
         gpuBackend: 'Vulkan 1.3',
         minOsVersion: 'Ubuntu 22.04+ / Debian 12+',
-        sha256: '1616b35c0917f2f847dddb6db12b90835e43bb27980b7e6ad8cd88688b64c51d',
+        sha256: '0d88cda967a74dfe323225959951e29f3099d66e874ef373d01b22f5fed9e9ff',
         downloadPath: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-amd64.deb`,
         primary: false,
       },
@@ -196,7 +196,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         sizeMb: '20.4 MB',
         gpuBackend: 'DirectX 12',
         minOsVersion: 'Windows 10 21H2+ / 11',
-        sha256: '6785e7f432d99342dee92e352f828c21c377e6d1e36c3989e5e9f2cc0071bdfa',
+        sha256: '7dd1b331c2bee0586d55ecc836c051dd3f47a30c39d145f5e9b2f9d318fc32a2',
         downloadPath: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-x86_64.msi`,
         primary: true,
       },
@@ -209,7 +209,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         sizeMb: '19.7 MB',
         gpuBackend: 'DirectX 12',
         minOsVersion: 'Windows 11 ARM64',
-        sha256: '62b5027cb2db9d2d57d7ebc65a6d086703d2ded3f94d290c8fdb082da24dd4b1',
+        sha256: '2941e47831331fbdb71f66ea8339026084b4472705a3595fdf4f92c828886b39',
         downloadPath: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-aarch64.msi`,
         primary: true,
       },
@@ -222,7 +222,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         sizeMb: '24.7 MB',
         gpuBackend: 'DirectX 12',
         minOsVersion: 'Windows 10+ (No Admin)',
-        sha256: 'b7333c46ee5182695c765e424d84b374839074287a86b7db46b5a87680651cda',
+        sha256: '5770ff08d5cdd1852bf74c0eefb0a9b31cedc0fde78281605500166f2e42a935',
         downloadPath: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-x86_64-windows.zip`,
         primary: false,
       },
