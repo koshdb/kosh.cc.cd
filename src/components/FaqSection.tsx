@@ -18,9 +18,9 @@ const FAQ_ITEMS: FaqItem[] = [
       'Yes. Both the desktop IDE and this website include monitor-calibrated Dark, Light, and True Black (OLED) themes, plus Zed’s crisp IBM Plex Sans and Lilex fonts with Cmd/Ctrl + =/-/0 UI zoom for low-DPI monitors.',
   },
   {
-    question: 'Can I customize Data Grid type colors and hide column data types?',
+    question: 'Can I customize Data Grid type colors, transpose rows, and filter large tables?',
     answer:
-      'Yes. In the Data Grid toolbar and the Grid & Types Customize subtab, you can toggle column type badges in headers (just like pinning the # serial column), set left/center/right alignment, and pick distinct colors per data category.',
+      'Yes. In the Data Grid toolbar and the 3-layer Customize Studio, you can toggle Transpose view (Cmd/Ctrl+Shift+T), filter directly with the top SQL WHERE bar (Cmd/Ctrl+Shift+W), jump across wide tables via Column Search (Cmd/Ctrl+Shift+L), stream progressive scroll batches without blocking SQL Console queries, and configure per-type colors, alignment, pinned #, and type header badges.',
   },
   {
     question: 'How does the Explorer handle non-SQL engines like MongoDB and Redis?',

@@ -9,9 +9,13 @@ interface DocsPageProps {
 const KEYBOARD_SHORTCUTS = [
   { key: 'Cmd/Ctrl + K', action: 'Search Everywhere', desc: 'Commands, tables, query console tabs, themes, and dock panels' },
   { key: 'Cmd/Ctrl + P', action: 'Quick Open', desc: 'Filter tables, collections, views, stored routines, and files' },
+  { key: 'Cmd/Ctrl + F', action: 'Find / Filter in Active Tab', desc: 'Focus inline find or local filter input inside any workspace panel' },
   { key: 'Cmd/Ctrl + Shift + P', action: 'Switch Dock Panel Tabs', desc: 'Focus Explorer, Console, Data Grid, Inspector, DDL, Themes, or Tools' },
   { key: 'Cmd/Ctrl + Enter', action: 'Run Query', desc: 'Execute statement at cursor or active query tab' },
   { key: 'Cmd/Ctrl + T / W', action: 'New / Close Console Tab', desc: 'Open a fresh SQL/Mongo/Redis console tab or close current' },
+  { key: 'Cmd/Ctrl + Shift + T', action: 'Transpose Data Grid', desc: 'Toggle rows and columns axis cleanly while editing or inspecting' },
+  { key: 'Cmd/Ctrl + Shift + L', action: 'Jump Grid Columns', desc: 'Search wide tables by column name and data type' },
+  { key: 'Cmd/Ctrl + Shift + W', action: 'Focus Top WHERE Bar', desc: 'Filter active database tables natively with SQL WHERE clauses' },
   { key: 'Cmd/Ctrl + Shift + F', action: 'Format SQL / JSON', desc: 'Prettify query text in-place cleanly' },
   { key: 'Cmd/Ctrl + B / J / I', action: 'Toggle Docks', desc: 'Focus Left Explorer, Bottom Data Grid, or Right Inspector dock' },
   { key: 'Cmd/Ctrl + = / - / 0', action: 'UI Zoom Scale', desc: 'Adjust workspace scale smoothly for low-DPI and Retina screens' },
@@ -119,8 +123,9 @@ export function DocsPage({ onJumpToDownload }: DocsPageProps) {
               <span>Workspace Accessibility &amp; Controls</span>
             </div>
             <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-muted)]">
-              Every Slider, Switch, Button, Input, and Dock Panel supports full keyboard Tab order,
-              Arrow / Home / End adjustments, unobstructed top-layer active focus outlines, and crisp
+              Every Slider, Switch, Button, Input, Tab Icon Shelf entry, and 3-layer Settings Tree
+              node supports full keyboard Tab order, Arrow / Home / End adjustments, unobstructed
+              top-layer active focus outlines, panel and query tab minimize/restore, and crisp
               bundled IBM Plex Sans + Lilex typography at any zoom level.
             </p>
           </div>

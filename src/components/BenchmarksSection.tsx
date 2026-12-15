@@ -85,9 +85,9 @@ const COMPARISON_SUITES: ComparisonSuite[] = [
   {
     id: 'rendering',
     label: 'Grid & Scrolling',
-    headline: 'Virtualized uniform-list Data Grid with live type colors and inline staging.',
+    headline: 'Virtualized progressive Data Grid with Transpose view, WHERE bar & column search.',
     detail:
-      'Renders only visible table rows into GPUI while keeping multi-cell edits & FK navigation synchronized.',
+      'Renders only visible columns and rows into GPUI while streaming progressive batches, flipping rows/columns cleanly, and keeping filtered selection & FK navigation synchronized.',
     rows: [
       {
         runtime: 'Kosh DataGridView',
