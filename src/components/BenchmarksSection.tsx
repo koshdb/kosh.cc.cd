@@ -85,9 +85,9 @@ const COMPARISON_SUITES: ComparisonSuite[] = [
   {
     id: 'rendering',
     label: 'Grid & Scrolling',
-    headline: 'Virtualized progressive Data Grid with Transpose view, WHERE bar & column search.',
+    headline: 'Virtualized Data Grid with Presets, Schema WHERE Assist, Frozen Columns & Custom Transpose.',
     detail:
-      'Renders only visible columns and rows into GPUI while streaming progressive batches, flipping rows/columns cleanly, and keeping filtered selection & FK navigation synchronized.',
+      'Renders only visible columns and rows into GPUI while offering Kosh/DBeaver/DataGrip presets, checkbox Booleans, 1-6 frozen columns, Ctrl+Space WHERE suggestions, draggable transposed sizing, and live selection aggregates.',
     rows: [
       {
         runtime: 'Kosh DataGridView',

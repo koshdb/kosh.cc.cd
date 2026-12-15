@@ -18,9 +18,9 @@ const FAQ_ITEMS: FaqItem[] = [
       'Yes. Both the desktop IDE and this website include monitor-calibrated Dark, Light, and True Black (OLED) themes, plus Zed’s crisp IBM Plex Sans and Lilex fonts with Cmd/Ctrl + =/-/0 UI zoom for low-DPI monitors.',
   },
   {
-    question: 'Can I customize Data Grid type colors, transpose rows, and filter large tables?',
+    question: 'Can I customize Data Grid presets, column freezing, WHERE filters, and transpose sizes?',
     answer:
-      'Yes. In the Data Grid toolbar and the 3-layer Customize Studio, you can toggle Transpose view (Cmd/Ctrl+Shift+T), filter directly with the top SQL WHERE bar (Cmd/Ctrl+Shift+W), jump across wide tables via Column Search (Cmd/Ctrl+Shift+L), stream progressive scroll batches without blocking SQL Console queries, and configure per-type colors, alignment, pinned #, and type header badges.',
+      'Yes. Choose between Kosh Modern, Kosh Classic, DBeaver, and DataGrip table presets in one click, freeze 1–6 leading columns, style Booleans as checkboxes or pills, customize NULL placeholders and grid rules, use schema-aware Ctrl+Space WHERE filter suggestions, drag Field/Record borders or adjust row heights in Transpose view (Cmd/Ctrl+Shift+T), and view live Sum/Avg/Min..Max aggregates in the status bar.',
   },
   {
     question: 'How does the Explorer handle non-SQL engines like MongoDB and Redis?',

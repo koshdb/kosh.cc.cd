@@ -123,10 +123,11 @@ export function DocsPage({ onJumpToDownload }: DocsPageProps) {
               <span>Workspace Accessibility &amp; Controls</span>
             </div>
             <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-muted)]">
-              Every Slider, Switch, Button, Input, Tab Icon Shelf entry, and 3-layer Settings Tree
-              node supports full keyboard Tab order, Arrow / Home / End adjustments, unobstructed
-              top-layer active focus outlines, panel and query tab minimize/restore, and crisp
-              bundled IBM Plex Sans + Lilex typography at any zoom level.
+              Every Slider, Switch, Button, Input, Tab Icon Shelf entry, Slim Single-Tab Header,
+              Destructive SQL guard modal, and 3-layer Settings Tree node supports full keyboard
+              Tab order, Arrow / Home / End adjustments, active-only panel linking (never yanking
+              your custom layout), unobstructed top-layer active focus outlines, and crisp bundled
+              IBM Plex Sans + Lilex typography at any zoom level.
             </p>
           </div>
         </div>
