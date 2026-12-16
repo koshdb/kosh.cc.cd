@@ -35,6 +35,7 @@ export interface LiveGitHubRelease {
 
 export function formatBytesMb(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '—';
+  if (bytes < 1024 * 100) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 

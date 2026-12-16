@@ -387,6 +387,7 @@ html[data-ruler="on"]::-webkit-scrollbar {
   }
 
   .registry-table tbody td {
+    text-align: left;
     border-block-end: 1px solid var(--hairline);
   }
 

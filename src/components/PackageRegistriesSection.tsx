@@ -121,7 +121,7 @@ export function PackageRegistriesSection({
       />
 
       <div className="px-6 py-16 sm:px-10 md:py-20 lg:px-12">
-        <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="mb-8 flex flex-col gap-5">
           <div>
             <div className="inline-flex items-center gap-2 font-mono text-xs text-[var(--accent)]">
               <Package className="h-3.5 w-3.5" aria-hidden="true" />
@@ -130,41 +130,48 @@ export function PackageRegistriesSection({
             <h2 className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em] text-[var(--ink-strong)] sm:text-3xl">
               Every official tap, bucket, package repository &amp; upstream submission.
             </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--ink-muted)]">
-              Install immediately via our live Homebrew tap, Scoop bucket, Nix flake, or `.deb`/`.rpm`/`.AppImage`/`.msix`
-              releases—or follow upstream PRs and verified in-repo recipes across Windows and Linux stores.
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--ink-muted)]">
+              Install immediately via our live Homebrew tap, Scoop bucket, Nix flake, or{' '}
+              <code className="font-mono text-xs text-[var(--ink)]">.deb</code> /{' '}
+              <code className="font-mono text-xs text-[var(--ink)]">.rpm</code> /{' '}
+              <code className="font-mono text-xs text-[var(--ink)]">.AppImage</code> /{' '}
+              <code className="font-mono text-xs text-[var(--ink)]">.msix</code> releases—or
+              follow upstream pull requests and verified in-repo recipes across Windows and Linux
+              repositories.
             </p>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Filter registries by operating system or status"
-            className="flex max-w-full overflow-x-auto border border-[var(--hairline-strong)] bg-[var(--canvas)]"
-          >
-            {FILTER_TABS.map((tab, idx) => {
-              const selected = filter === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  ref={(el) => {
-                    tabRefs.current[idx] = el;
-                  }}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  tabIndex={selected ? 0 : -1}
-                  onClick={() => handleSelectFilter(tab.id, idx)}
-                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                  className={`kosh-tab min-h-[40px] px-3.5 py-2 font-mono text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer border-r last:border-r-0 border-[var(--hairline)] ${
-                    selected
-                      ? 'bg-[var(--surface-elevated)] text-[var(--ink-strong)] font-semibold'
-                      : 'text-[var(--ink-muted)] hover:text-[var(--ink-strong)]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+          <div className="flex">
+            <div
+              role="tablist"
+              aria-label="Filter registries by operating system or status"
+              className="inline-flex max-w-full overflow-x-auto border border-[var(--hairline-strong)] bg-[var(--canvas)]"
+            >
+              {FILTER_TABS.map((tab, idx) => {
+                const selected = filter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    ref={(el) => {
+                      tabRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    tabIndex={selected ? 0 : -1}
+                    onClick={() => handleSelectFilter(tab.id, idx)}
+                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                    className={`kosh-tab min-h-[40px] px-4 py-2 font-mono text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer border-r last:border-r-0 border-[var(--hairline)] ${
+                      selected
+                        ? 'bg-[var(--surface-elevated)] text-[var(--ink-strong)] font-semibold'
+                        : 'text-[var(--ink-muted)] hover:text-[var(--ink-strong)]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
@@ -178,32 +185,26 @@ export function PackageRegistriesSection({
           aria-labelledby="registries-table-caption"
           className="registry-table-wrap border border-[var(--hairline)] bg-[var(--surface)]"
         >
-          <table className="registry-table text-xs">
+          <table className="registry-table text-xs md:table-fixed">
             <caption id="registries-table-caption" className="sr-only">
               Kosh Package Registries, Live Commands, Status, and Upstream Links
             </caption>
             <thead>
               <tr className="border-b border-[var(--hairline)] font-mono text-[11px] text-[var(--ink-faint)] uppercase">
-                <th scope="col" className="border-b border-[var(--hairline)] px-4 py-3.5 font-medium">
-                  Registry / Channel
+                <th scope="col" className="w-[30%] border-b border-[var(--hairline)] px-4 py-3.5 font-medium">
+                  Registry &amp; Package ID
                 </th>
-                <th scope="col" className="border-b border-[var(--hairline)] px-4 py-3.5 font-medium">
-                  Platform
-                </th>
-                <th scope="col" className="border-b border-[var(--hairline)] px-4 py-3.5 font-medium">
-                  Package ID
-                </th>
-                <th scope="col" className="border-b border-[var(--hairline)] px-4 py-3.5 font-medium">
+                <th scope="col" className="w-[15%] border-b border-[var(--hairline)] px-3 py-3.5 font-medium">
                   Status
                 </th>
-                <th scope="col" className="border-b border-[var(--hairline)] px-4 py-3.5 font-medium">
+                <th scope="col" className="w-[33%] border-b border-[var(--hairline)] px-3 py-3.5 font-medium">
                   Install / Build Command
                 </th>
                 <th
                   scope="col"
-                  className="border-b border-[var(--hairline)] px-4 py-3.5 font-medium text-right"
+                  className="w-[22%] border-b border-[var(--hairline)] px-4 py-3.5 font-medium text-right"
                 >
-                  Links
+                  Official Links
                 </th>
               </tr>
             </thead>
@@ -216,7 +217,7 @@ export function PackageRegistriesSection({
                       scope="row"
                       className="border-b border-[var(--hairline)] px-4 py-4 align-top font-normal"
                     >
-                      <div className="min-w-[190px]">
+                      <div className="flex flex-wrap items-center gap-2">
                         <a
                           href={entry.primaryUrl}
                           target="_blank"
@@ -226,41 +227,33 @@ export function PackageRegistriesSection({
                           <span>{entry.name}</span>
                           <ExternalLink className="h-3 w-3 shrink-0 opacity-75" aria-hidden="true" />
                         </a>
-                        <p className="mt-1 text-xs leading-relaxed text-[var(--ink-muted)]">
-                          {entry.notes}
-                        </p>
                       </div>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                        <span className="border border-[var(--hairline)] bg-[var(--canvas)] px-1.5 py-0.5 text-[var(--ink-muted)]">
+                          {entry.platform}
+                        </span>
+                        <code className="border border-[var(--hairline)] bg-[var(--code-bg)] px-1.5 py-0.5 text-[var(--ink-strong)]">
+                          {entry.packageId}
+                        </code>
+                      </div>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-muted)]">
+                        {entry.notes}
+                      </p>
                     </th>
 
                     <td
-                      data-label="Platform"
-                      className="border-b border-[var(--hairline)] px-4 py-4 align-top font-mono text-[var(--ink)] whitespace-nowrap"
-                    >
-                      {entry.platform}
-                    </td>
-
-                    <td
-                      data-label="Package ID"
-                      className="border-b border-[var(--hairline)] px-4 py-4 align-top font-mono text-[var(--ink-strong)] whitespace-nowrap"
-                    >
-                      <code className="bg-[var(--code-bg)] px-2 py-0.5 border border-[var(--hairline)]">
-                        {entry.packageId}
-                      </code>
-                    </td>
-
-                    <td
                       data-label="Status"
-                      className="border-b border-[var(--hairline)] px-4 py-4 align-top"
+                      className="border-b border-[var(--hairline)] px-3 py-4 align-top"
                     >
                       <StatusPill status={entry.status} label={entry.statusLabel} />
                     </td>
 
                     <td
                       data-label="Install Command"
-                      className="border-b border-[var(--hairline)] px-4 py-4 align-top"
+                      className="border-b border-[var(--hairline)] px-3 py-4 align-top"
                     >
-                      <div className="flex min-w-[240px] max-w-[380px] items-center justify-between gap-2 border border-[var(--hairline)] bg-[var(--code-bg)] px-2.5 py-1.5">
-                        <code className="overflow-x-auto font-mono text-[11px] text-[var(--ink-strong)] select-all whitespace-nowrap">
+                      <div className="flex w-full items-center justify-between gap-2 border border-[var(--hairline)] bg-[var(--code-bg)] px-2.5 py-1.5">
+                        <code className="min-w-0 flex-1 overflow-x-auto font-mono text-[11px] text-[var(--ink-strong)] select-all whitespace-nowrap">
                           {entry.command}
                         </code>
                         <button
@@ -285,15 +278,15 @@ export function PackageRegistriesSection({
                     </td>
 
                     <td
-                      data-label="Links"
+                      data-label="Official Links"
                       className="border-b border-[var(--hairline)] px-4 py-4 align-top text-right"
                     >
-                      <div className="flex flex-wrap justify-start gap-2 md:justify-end">
+                      <div className="flex flex-wrap justify-start gap-1.5 md:justify-end">
                         <a
                           href={entry.primaryUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-[32px] items-center gap-1 border border-[var(--hairline-strong)] bg-[var(--canvas)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-strong)] hover:border-[var(--accent)] transition-colors whitespace-nowrap"
+                          className="inline-flex min-h-[30px] items-center gap-1 border border-[var(--hairline-strong)] bg-[var(--canvas)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-strong)] hover:border-[var(--accent)] transition-colors whitespace-nowrap"
                         >
                           <span>{entry.primaryLinkLabel}</span>
                           <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -304,7 +297,7 @@ export function PackageRegistriesSection({
                             href={sec.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex min-h-[32px] items-center gap-1 border border-[var(--hairline)] bg-[var(--canvas)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-muted)] hover:text-[var(--ink-strong)] hover:border-[var(--hairline-strong)] transition-colors whitespace-nowrap"
+                            className="inline-flex min-h-[30px] items-center gap-1 border border-[var(--hairline)] bg-[var(--canvas)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-muted)] hover:text-[var(--ink-strong)] hover:border-[var(--hairline-strong)] transition-colors whitespace-nowrap"
                           >
                             <span>{sec.label}</span>
                             <ExternalLink className="h-3 w-3" aria-hidden="true" />

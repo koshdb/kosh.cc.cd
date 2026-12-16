@@ -103,9 +103,9 @@ export function DownloadPage({
               tabIndex={0}
               role="region"
               aria-labelledby="asset-matrix-caption"
-              className="overflow-x-auto border border-[var(--hairline)] bg-[var(--surface)]"
+              className="registry-table-wrap border border-[var(--hairline)] bg-[var(--surface)]"
             >
-              <table className="w-full min-w-[780px] border-collapse text-left text-xs">
+              <table className="registry-table text-xs md:min-w-[740px]">
                 <caption id="asset-matrix-caption" className="sr-only">
                   Complete list of v{version} installers, archives, byte sizes, and SHA-256 digests
                 </caption>
@@ -119,7 +119,7 @@ export function DownloadPage({
                     <th scope="col" className="px-4 py-3 font-medium text-right">Download</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--hairline)]">
+                <tbody>
                   {latestRelease.assets.map((asset) => (
                     <tr
                       key={asset.name}
@@ -127,20 +127,32 @@ export function DownloadPage({
                     >
                       <th
                         scope="row"
-                        className="px-4 py-3.5 font-mono font-medium text-[var(--ink-strong)]"
+                        className="border-b border-[var(--hairline)] px-4 py-3.5 font-mono font-medium text-[var(--ink-strong)]"
                       >
                         {asset.name}
                       </th>
-                      <td className="px-4 py-3.5 font-mono uppercase text-[var(--ink-muted)]">
+                      <td
+                        data-label="Platform"
+                        className="border-b border-[var(--hairline)] px-4 py-3.5 font-mono uppercase text-[var(--ink-muted)]"
+                      >
                         {asset.platform}
                       </td>
-                      <td className="px-4 py-3.5 font-mono uppercase text-[var(--ink-muted)]">
+                      <td
+                        data-label="Arch"
+                        className="border-b border-[var(--hairline)] px-4 py-3.5 font-mono uppercase text-[var(--ink-muted)]"
+                      >
                         {asset.arch}
                       </td>
-                      <td className="px-4 py-3.5 font-mono tabular-nums text-[var(--ink)]">
+                      <td
+                        data-label="Size"
+                        className="border-b border-[var(--hairline)] px-4 py-3.5 font-mono tabular-nums text-[var(--ink)]"
+                      >
                         {asset.sizeMb}
                       </td>
-                      <td className="px-4 py-3.5 font-mono text-[11px] text-[var(--ink-faint)]">
+                      <td
+                        data-label="SHA-256 Digest"
+                        className="border-b border-[var(--hairline)] px-4 py-3.5 font-mono text-[11px] text-[var(--ink-faint)]"
+                      >
                         {asset.sha256 ? (
                           <div className="inline-flex items-center gap-2">
                             <span title={asset.sha256}>{`${asset.sha256.slice(0, 16)}…`}</span>
@@ -161,7 +173,10 @@ export function DownloadPage({
                           'See SHA256SUMS.txt'
                         )}
                       </td>
-                      <td className="px-4 py-3.5 text-right">
+                      <td
+                        data-label="Download"
+                        className="border-b border-[var(--hairline)] px-4 py-3.5 text-right"
+                      >
                         <a
                           href={asset.downloadUrl}
                           target="_blank"

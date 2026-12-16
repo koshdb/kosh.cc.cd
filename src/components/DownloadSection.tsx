@@ -474,14 +474,14 @@ export function DownloadSection({
               )}
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {PACKAGE_REGISTRIES.map((reg) => (
                 <a
                   key={reg.id}
                   href={reg.primaryUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[34px] items-center gap-1.5 border border-[var(--hairline)] bg-[var(--canvas)] px-3 py-1.5 font-mono text-xs text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--ink-strong)] transition-colors"
+                  className="inline-flex min-h-[34px] max-w-full items-center gap-1.5 border border-[var(--hairline)] bg-[var(--canvas)] px-3 py-1.5 font-mono text-xs text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--ink-strong)] transition-colors sm:whitespace-nowrap"
                 >
                   <span className="font-semibold text-[var(--ink-strong)]">{reg.name}</span>
                   <span className="text-[var(--ink-faint)]">·</span>
