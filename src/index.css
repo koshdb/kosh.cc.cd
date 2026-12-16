@@ -309,3 +309,99 @@ html[data-ruler="on"]::-webkit-scrollbar {
     transition: none;
   }
 }
+
+/* Single-row accessible tab active indicator (shape + color per WCAG 1.4.1) */
+.kosh-tab {
+  position: relative;
+  flex: none;
+}
+
+.kosh-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2px solid var(--accent);
+  pointer-events: none;
+}
+
+/* Responsive registry table: sticky headers on wide screens, stacked cards on narrow containers */
+.registry-table-wrap {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.registry-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+}
+
+.registry-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--surface-sunken);
+}
+
+.registry-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--surface);
+}
+
+.registry-table tbody tr:hover th,
+.registry-table tbody tr:hover td {
+  background: var(--surface-elevated);
+}
+
+@container (width < 700px) {
+  .registry-table,
+  .registry-table thead,
+  .registry-table tbody,
+  .registry-table tr,
+  .registry-table th,
+  .registry-table td {
+    display: block;
+  }
+
+  .registry-table thead {
+    display: none;
+  }
+
+  .registry-table tbody tr {
+    margin-block-end: 0.75rem;
+    border: 1px solid var(--hairline);
+    background: var(--surface);
+  }
+
+  .registry-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    inset-inline-start: auto;
+    z-index: 2;
+    border-block-end: 1px solid var(--hairline);
+    background: var(--surface-elevated);
+  }
+
+  .registry-table tbody td {
+    border-block-end: 1px solid var(--hairline);
+  }
+
+  .registry-table tbody td:last-child {
+    border-block-end: 0;
+  }
+
+  .registry-table tbody td::before {
+    display: block;
+    margin-block-end: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    content: attr(data-label) ": ";
+  }
+}

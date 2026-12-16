@@ -79,6 +79,14 @@
               "@type": "Answer",
               "text": "Kosh encrypts connection secrets locally in credentials.vault with SHA-256-CTR + HMAC-SHA256, checks GitHub Releases automatically, verifies SHA-256 checksums, swaps bundles atomically, and displays post-update release notes."
             }
+          },
+          {
+            "@type": "Question",
+            "name": "Which package managers and app registries distribute Kosh?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Kosh installs via its official Homebrew tap (brew install --cask koshdb/tap/kosh), Scoop bucket (scoop bucket add koshdb https://github.com/koshdb/scoop-bucket && scoop install kosh), Nix Flake (nix run github:koshdb/kosh), Cargo, or GitHub Releases (.dmg, .pkg, .deb, .rpm, .AppImage, .msi, .msix), with manifests submitted across Chocolatey, Winget (microsoft/winget-pkgs#508348), AppImageHub, Arch AUR, Flathub, and Snapcraft."
+            }
           }
         ]
       }

@@ -7,7 +7,7 @@ Kosh compiles native wire drivers directly into a single Apache-2.0 binary acros
 ## Pages
 - [Home Overview](https://kosh.cc.cd/): Product showcase, 3D architecture pipeline, benchmarks, and downloads.
 - [11 Supported Database Engines](https://kosh.cc.cd/engines): Native Rust drivers for PostgreSQL, MySQL, MariaDB, SQLite, libSQL/Turso, DuckDB, MongoDB, Redis, Valkey, ClickHouse, and Microsoft SQL Server.
-- [Download Installers & Checksums](https://kosh.cc.cd/download): macOS Universal DMG/PKG/tar.gz, Linux AppImage/DEB/RPM/tar.gz, Windows MSI/EXE/ZIP, and SHA256SUMS verification.
+- [Download Installers, Registries & Checksums](https://kosh.cc.cd/download): macOS Universal DMG/PKG/tar.gz, Linux AppImage/DEB/RPM/tar.gz, Windows MSI/MSIX/EXE/ZIP, live Homebrew tap (`koshdb/homebrew-tap`), Scoop bucket (`koshdb/scoop-bucket`), Nix Flake, Chocolatey, Winget PR `#508348`, AppImageHub PR `#13787`, Arch AUR recipes, and `SHA256SUMS.txt` verification.
 - [Releases & Changelogs](https://kosh.cc.cd/releases): Live release archive, version highlights, and GitHub Releases integration.
 - [Documentation, Vault Security & Shortcuts](https://kosh.cc.cd/docs): Keyboard navigation, encrypted `credentials.vault`, Pure-Rust Rhai extensions, and auto-update internals.
 

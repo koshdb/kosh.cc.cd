@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   GITHUB_RELEASE_URL,
   GITHUB_REPO_URL,
+  RELEASE_BASE_URL,
   RELEASE_TAG,
   RELEASE_VERSION,
   SHA256SUMS_URL,
@@ -172,6 +173,50 @@ export function parseGitHubReleases(rawList: unknown): LiveGitHubRelease[] {
   return releases;
 }
 
+function makeFallbackAsset(
+  name: string,
+  size: number,
+  sha256?: string,
+): GitHubReleaseAsset {
+  const meta = classifyReleaseAsset(name);
+  return {
+    name,
+    size,
+    sizeMb: formatBytesMb(size),
+    downloadCount: 0,
+    downloadUrl: `${RELEASE_BASE_URL}/${name}`,
+    sha256,
+    ...meta,
+  };
+}
+
+export const STATIC_FALLBACK_ASSETS_V054: GitHubReleaseAsset[] = [
+  makeFallbackAsset('Kosh-0.5.4-universal.dmg', 56446189, '2249a9509deb447e4e9c3e60ec8cdf1a9a6329d24bbaeb87bdf0677eb949d3b4'),
+  makeFallbackAsset('Kosh-0.5.4-universal.pkg', 50923092, '23f5f115fed689b3e27a86fbc04137168e726c694fb242bbc69b63aa8dfc75b4'),
+  makeFallbackAsset('Kosh-0.5.4-macos-universal.tar.gz', 50922132, '3516807967bac5a5cad2d5951c2fe79e5bf5ba53d357f5dd0bba5914f438217c'),
+  makeFallbackAsset('Kosh-0.5.4-aarch64-apple-darwin.tar.gz', 24219823, 'c817f43a9cd88e4324c39726e492846e66bf5d4f59292620c6eea872d4d59ed1'),
+  makeFallbackAsset('Kosh-0.5.4-x86_64-apple-darwin.tar.gz', 25284306, 'a7449b7f0ea1e060a5b6623ce703de3b22a5d0b3928772988b2841677486dc96'),
+  makeFallbackAsset('Kosh-0.5.4-x86_64.msi', 21463040, '456c744e0f7a6c654c0cfbec1397299ed2d910aeecb45cb668a03ac3ad218971'),
+  makeFallbackAsset('Kosh-0.5.4-aarch64.msi', 20762624, '17cd6f950634deccc518cdc72f682f5b9b71a432db2a2c88265b80b2656dcfaf'),
+  makeFallbackAsset('Kosh-0.5.4-x86_64.msix', 26266491, '4deb649c6b2bc35fb5b6d6135a624053587846effb17b97efb5fa172621ee860'),
+  makeFallbackAsset('Kosh-0.5.4-aarch64.msix', 25816695, 'e04db107604a6619260aba7005f5afc45d8019e6c3bc9eec50f6ce76b496e703'),
+  makeFallbackAsset('Kosh-0.5.4-x86_64-setup.exe', 25867905, '59cb858735dcd27e5fa8e47b436b97cf5d9a509c7a7f3d1b1eb533c3a223bac3'),
+  makeFallbackAsset('Kosh-0.5.4-x86_64-windows.zip', 26065476, 'e8993b57a0467b21ccbf21ff4b68e778f2fb24f84d644461a7ace377a7e6e1ce'),
+  makeFallbackAsset('Kosh-0.5.4-aarch64-windows.zip', 25712413, '42a600feb9ed5747d471790e0066919c8325a3db034a5839cba0ab1895b54c29'),
+  makeFallbackAsset('kosh.0.5.4.nupkg', 3472, '65e5d281aff3c432607703f2412a715e8896932e76583f5874a75a98f0752bde'),
+  makeFallbackAsset('Kosh-0.5.4-x86_64.AppImage', 27064824, '738b67fd0c3041540ccb1ccc8559bb2afdc019789306759894e90117f3e71a61'),
+  makeFallbackAsset('Kosh-0.5.4-aarch64.AppImage', 26491400, 'e8af4e356273fa440ee9a25f1dc784d63c80f620909de38ced2827b2876c18b5'),
+  makeFallbackAsset('Kosh-0.5.4-amd64.deb', 20179316, '79bded6491b68675b0f1ae8b0a417f8e5932864e63a306761ac47e2712b1febf'),
+  makeFallbackAsset('Kosh-0.5.4-arm64.deb', 18951548, 'fed84d37939c554264c5e9ebad2be903b119b7c17a626ec32d504b9f0fbcdef7'),
+  makeFallbackAsset('Kosh-0.5.4-x86_64.rpm', 21751201, '91ebc569c85cb8ac59734b81d18580507032a6c2f986ebaa3715fe5583aa08b6'),
+  makeFallbackAsset('Kosh-0.5.4-aarch64.rpm', 21944241, '2c6eaf76e55ccbd5a19357fd143a8dac62c74e5c279c0c53bbdf8589fc3d4002'),
+  makeFallbackAsset('Kosh-0.5.4-x86_64-unknown-linux-gnu.tar.gz', 28922347, '9348d18a49691090b12193f4b1a9fac43bff6d6f7b22a9e18cb4f1f1ac8e8f9e'),
+  makeFallbackAsset('Kosh-0.5.4-aarch64-unknown-linux-gnu.tar.gz', 28214008, '75c1da6ecee4c7645ed0616619a2a807acc25a8e2ba540710c7fc3ff139d6c07'),
+  makeFallbackAsset('Kosh-0.5.4-source.tar.gz', 5850268, '13ec4ee5601ef02f116a704deb92acbe9ae3c9d7ad608f84717261204c93ed09'),
+  makeFallbackAsset('Kosh-0.5.4-source.zip', 6123015, 'fda956be227acf5d8fe9657ff7e2ffc996cdbda675bea60bfe4ac920a141e491'),
+  makeFallbackAsset('SHA256SUMS.txt', 2153),
+];
+
 export const STATIC_FALLBACK_RELEASES: LiveGitHubRelease[] = [
   {
     tagName: RELEASE_TAG,
@@ -193,7 +238,7 @@ export const STATIC_FALLBACK_RELEASES: LiveGitHubRelease[] = [
       'Ubuntu 22.04+ Linux Compatibility & AppStream: Built x86_64 & aarch64 DEB/RPM/AppImage packages targeting glibc 2.35+ with validated AppStream metainfo.',
       'macOS Universal DMG & Auto-Updater Parity: Reliable Universal DMG sizing alongside PKG and per-arch macOS archives with SHA256SUMS verification.',
     ],
-    assets: [],
+    assets: STATIC_FALLBACK_ASSETS_V054,
     checksumsUrl: SHA256SUMS_URL,
     totalDownloads: 0,
   },

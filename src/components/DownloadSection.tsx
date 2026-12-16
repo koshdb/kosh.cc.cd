@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
-import { ArrowDownToLine, Check, Copy, ShieldCheck, Terminal, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, Check, Copy, ExternalLink, ShieldCheck, Terminal, X } from 'lucide-react';
 import {
   RELEASE_CATALOG,
   RELEASE_VERSION,
@@ -12,6 +12,7 @@ import {
   type TargetArch,
   type TargetOS,
 } from '../utils/osDetect';
+import { PACKAGE_REGISTRIES } from '../utils/registries';
 import type { LiveGitHubRelease } from '../utils/githubReleases';
 import { KoshAppIcon } from './KoshBrand';
 import { SectionEyebrow, SectionShell } from './SectionShell';
@@ -20,6 +21,7 @@ interface DownloadSectionProps {
   env: DetectedEnvironment;
   liveRelease?: LiveGitHubRelease;
   onNavigateReleases?: () => void;
+  onNavigateRegistries?: () => void;
 }
 
 const OS_TABS: { id: TargetOS; label: string }[] = [
@@ -28,16 +30,24 @@ const OS_TABS: { id: TargetOS; label: string }[] = [
   { id: 'windows', label: 'Windows' },
 ];
 
-export function DownloadSection({ env, liveRelease, onNavigateReleases }: DownloadSectionProps) {
+export function DownloadSection({
+  env,
+  liveRelease,
+  onNavigateReleases,
+  onNavigateRegistries,
+}: DownloadSectionProps) {
   const [selectedOs, setSelectedOs] = useState<TargetOS>(env.os);
   const [selectedArch, setSelectedArch] = useState<TargetArch>(env.arch);
   const [selectedPmIndex, setSelectedPmIndex] = useState(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [liveAnnouncement, setLiveAnnouncement] = useState('');
   const [inspectArtifact, setInspectArtifact] = useState<DownloadArtifact | null>(null);
   const [userOverrodeOs, setUserOverrodeOs] = useState(false);
 
   const [artifactListRef] = useAutoAnimate<HTMLDivElement>({ duration: 220 });
   const [pmBoxRef] = useAutoAnimate<HTMLDivElement>({ duration: 180 });
+  const osTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const pmTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
     if (!userOverrodeOs) {
@@ -83,11 +93,38 @@ export function DownloadSection({ env, liveRelease, onNavigateReleases }: Downlo
     setSelectedArch(os === 'macos' ? 'arm64' : 'x64');
   };
 
-  const handleCopy = async (text: string, key: string) => {
+  const handleOsKeyDown = (e: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
+    let nextIdx = -1;
+    if (e.key === 'ArrowRight') nextIdx = (index + 1) % OS_TABS.length;
+    else if (e.key === 'ArrowLeft') nextIdx = (index - 1 + OS_TABS.length) % OS_TABS.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = OS_TABS.length - 1;
+    if (nextIdx === -1) return;
+    e.preventDefault();
+    handleSelectOs(OS_TABS[nextIdx].id);
+    osTabRefs.current[nextIdx]?.focus();
+  };
+
+  const handlePmKeyDown = (e: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
+    const count = platform.packageManagers.length;
+    if (count === 0) return;
+    let nextIdx = -1;
+    if (e.key === 'ArrowRight') nextIdx = (index + 1) % count;
+    else if (e.key === 'ArrowLeft') nextIdx = (index - 1 + count) % count;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = count - 1;
+    if (nextIdx === -1) return;
+    e.preventDefault();
+    setSelectedPmIndex(nextIdx);
+    pmTabRefs.current[nextIdx]?.focus();
+  };
+
+  const handleCopy = async (text: string, key: string, label: string) => {
     try {
       await navigator.clipboard.writeText(text);
+      setLiveAnnouncement(`Copied ${label} to clipboard.`);
     } catch {
-      // Clipboard fallback
+      setLiveAnnouncement(`Selected ${label}.`);
     }
     setCopiedId(key);
     window.setTimeout(() => {
@@ -135,16 +172,21 @@ export function DownloadSection({ env, liveRelease, onNavigateReleases }: Downlo
               role="tablist"
               aria-label="Target operating system"
             >
-              {OS_TABS.map((tab) => {
+              {OS_TABS.map((tab, idx) => {
                 const selected = selectedOs === tab.id;
                 return (
                   <button
                     key={tab.id}
+                    ref={(el) => {
+                      osTabRefs.current[idx] = el;
+                    }}
                     type="button"
                     role="tab"
                     aria-selected={selected}
+                    tabIndex={selected ? 0 : -1}
                     onClick={() => handleSelectOs(tab.id)}
-                    className={`px-4 py-2 font-mono text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer border-r last:border-r-0 border-[var(--hairline)] ${
+                    onKeyDown={(e) => handleOsKeyDown(e, idx)}
+                    className={`kosh-tab px-4 py-2 font-mono text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer border-r last:border-r-0 border-[var(--hairline)] ${
                       selected
                         ? 'bg-[var(--cta-bg)] text-[var(--cta-ink)] font-semibold'
                         : 'text-[var(--ink-muted)] hover:text-[var(--ink-strong)]'
@@ -312,17 +354,41 @@ export function DownloadSection({ env, liveRelease, onNavigateReleases }: Downlo
           })}
         </div>
 
+        <p className="sr-only" aria-live="polite">
+          {liveAnnouncement}
+        </p>
+
         <div className="mt-10 border border-[var(--hairline)] bg-[var(--surface)] p-7 sm:p-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h3 className="text-base font-semibold text-[var(--ink-strong)]">
-                Install via CLI or Cargo ({platform.name})
-              </h3>
-              <p className="mt-1 text-xs text-[var(--ink-muted)]">{activePm.note}</p>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h3 className="text-base font-semibold text-[var(--ink-strong)]">
+                  Install via CLI or Cargo ({platform.name})
+                </h3>
+                {activePm.status && (
+                  <span className="border border-[var(--hairline-strong)] bg-[var(--canvas)] px-2 py-0.5 font-mono text-[10px] text-[var(--accent)]">
+                    {activePm.status}
+                  </span>
+                )}
+              </div>
+              <p className="mt-1 text-xs text-[var(--ink-muted)]">
+                {activePm.note}{' '}
+                {activePm.registryUrl && (
+                  <a
+                    href={activePm.registryUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-mono text-[var(--accent)] hover:text-[var(--ink-strong)] underline"
+                  >
+                    <span>{activePm.registryLabel ?? 'Open Registry'}</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                )}
+              </p>
             </div>
 
             <div
-              className="inline-flex items-center border border-[var(--hairline)] bg-[var(--canvas)]"
+              className="flex max-w-full overflow-x-auto items-center border border-[var(--hairline)] bg-[var(--canvas)]"
               role="tablist"
               aria-label="Package managers"
             >
@@ -331,11 +397,16 @@ export function DownloadSection({ env, liveRelease, onNavigateReleases }: Downlo
                 return (
                   <button
                     key={pm.id}
+                    ref={(el) => {
+                      pmTabRefs.current[idx] = el;
+                    }}
                     type="button"
                     role="tab"
                     aria-selected={selected}
+                    tabIndex={selected ? 0 : -1}
                     onClick={() => setSelectedPmIndex(idx)}
-                    className={`px-3.5 py-2 font-mono text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer border-r last:border-r-0 border-[var(--hairline)] ${
+                    onKeyDown={(e) => handlePmKeyDown(e, idx)}
+                    className={`kosh-tab px-3.5 py-2 font-mono text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer border-r last:border-r-0 border-[var(--hairline)] ${
                       selected
                         ? 'bg-[var(--cta-bg)] text-[var(--cta-ink)] font-semibold'
                         : 'text-[var(--ink-muted)] hover:text-[var(--ink-strong)]'
@@ -365,7 +436,7 @@ export function DownloadSection({ env, liveRelease, onNavigateReleases }: Downlo
 
             <button
               type="button"
-              onClick={() => handleCopy(activePm.command, activePm.id)}
+              onClick={() => handleCopy(activePm.command, activePm.id, `${activePm.label} command`)}
               aria-label={`Copy ${activePm.label} command`}
               className="inline-flex min-h-[38px] items-center justify-center gap-1.5 border border-[var(--hairline)] bg-[var(--surface)] px-3.5 py-2 font-mono text-xs font-medium text-[var(--ink-strong)] hover:border-[var(--hairline-strong)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
@@ -381,6 +452,54 @@ export function DownloadSection({ env, liveRelease, onNavigateReleases }: Downlo
                 </>
               )}
             </button>
+          </div>
+
+          <div className="mt-6 border-t border-[var(--hairline)] pt-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <p className="hud-label text-[var(--ink-faint)]">
+                Official Package Registries &amp; Repositories ({PACKAGE_REGISTRIES.length})
+              </p>
+              {onNavigateRegistries && (
+                <a
+                  href="/download#registries"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateRegistries();
+                  }}
+                  className="inline-flex items-center gap-1 font-mono text-xs text-[var(--accent)] hover:text-[var(--ink-strong)] transition-colors"
+                >
+                  <span>Full registry matrix &amp; package IDs</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {PACKAGE_REGISTRIES.map((reg) => (
+                <a
+                  key={reg.id}
+                  href={reg.primaryUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[34px] items-center gap-1.5 border border-[var(--hairline)] bg-[var(--canvas)] px-3 py-1.5 font-mono text-xs text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--ink-strong)] transition-colors"
+                >
+                  <span className="font-semibold text-[var(--ink-strong)]">{reg.name}</span>
+                  <span className="text-[var(--ink-faint)]">·</span>
+                  <span
+                    className={
+                      reg.status === 'live'
+                        ? 'text-[var(--success)]'
+                        : reg.status === 'pr-open'
+                          ? 'text-[var(--accent)]'
+                          : 'text-[var(--ink-muted)]'
+                    }
+                  >
+                    {reg.statusLabel}
+                  </span>
+                  <ExternalLink className="h-3 w-3 shrink-0 opacity-75" aria-hidden="true" />
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -437,7 +556,7 @@ export function DownloadSection({ env, liveRelease, onNavigateReleases }: Downlo
                   </code>
                   <button
                     type="button"
-                    onClick={() => handleCopy(verifyCmd, 'verify-cmd')}
+                    onClick={() => handleCopy(verifyCmd, 'verify-cmd', 'SHA-256 verification command')}
                     className="inline-flex items-center gap-1 border border-[var(--hairline)] bg-[var(--surface)] px-2.5 py-1 font-mono text-xs text-[var(--ink-strong)] hover:border-[var(--hairline-strong)] whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     {copiedId === 'verify-cmd' ? 'Copied' : 'Copy'}

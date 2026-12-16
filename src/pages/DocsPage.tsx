@@ -1,6 +1,7 @@
-import { Box, KeyRound, Lock, RefreshCw } from 'lucide-react';
+import { Box, ExternalLink, KeyRound, Lock, Package, RefreshCw } from 'lucide-react';
 import { OwnershipSection } from '../components/OwnershipSection';
 import { SectionEyebrow, SectionShell } from '../components/SectionShell';
+import { PACKAGE_REGISTRIES } from '../utils/registries';
 
 interface DocsPageProps {
   onJumpToDownload: () => void;
@@ -129,6 +130,104 @@ export function DocsPage({ onJumpToDownload }: DocsPageProps) {
               your custom layout), unobstructed top-layer active focus outlines, and crisp bundled
               IBM Plex Sans + Lilex typography at any zoom level.
             </p>
+          </div>
+        </div>
+      </SectionShell>
+
+      <SectionShell id="packaging" rulerLabel="PACKAGING">
+        <SectionEyebrow
+          index="03"
+          label="Distribution & Package Registries"
+          annotation="Taps, buckets, Store MSIX & SHA-256 verification"
+        />
+        <div className="px-6 py-16 sm:px-10 md:py-20 lg:px-12">
+          <div className="grid gap-6 md:grid-cols-2">
+            <article className="border border-[var(--hairline)] bg-[var(--surface)] p-7">
+              <div className="flex items-center gap-2 font-mono text-xs text-[var(--accent)]">
+                <Package className="h-4 w-4" aria-hidden="true" />
+                <span>Canonical Identifiers &amp; Taps</span>
+              </div>
+              <h2 className="mt-3 font-display text-xl font-semibold text-[var(--ink-strong)]">
+                App IDs &amp; Official Package Feeds
+              </h2>
+              <ul className="mt-4 space-y-2 text-xs text-[var(--ink-muted)] font-mono">
+                <li>
+                  Reverse-DNS ID / Winget / Flatpak:{' '}
+                  <code className="text-[var(--ink-strong)]">cd.cc.kosh.Kosh</code>
+                </li>
+                <li>
+                  Homebrew Cask:{' '}
+                  <a
+                    href="https://github.com/koshdb/homebrew-tap"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[var(--accent)] hover:text-[var(--ink-strong)] underline"
+                  >
+                    koshdb/tap/kosh
+                  </a>
+                </li>
+                <li>
+                  Scoop Bucket:{' '}
+                  <a
+                    href="https://github.com/koshdb/scoop-bucket"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[var(--accent)] hover:text-[var(--ink-strong)] underline"
+                  >
+                    koshdb/scoop-bucket
+                  </a>
+                </li>
+                <li>
+                  Chocolatey / AUR / Snap:{' '}
+                  <code className="text-[var(--ink-strong)]">kosh</code> &amp;{' '}
+                  <code className="text-[var(--ink-strong)]">kosh-bin</code>
+                </li>
+                <li>
+                  Nix Flake:{' '}
+                  <code className="text-[var(--ink-strong)]">github:koshdb/kosh</code>
+                </li>
+              </ul>
+            </article>
+
+            <article className="border border-[var(--hairline)] bg-[var(--surface)] p-7">
+              <h2 className="font-display text-xl font-semibold text-[var(--ink-strong)]">
+                Store Signing, Flathub &amp; Checksum Verification
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)]">
+                Windows <code className="font-mono text-xs">.msix</code> Store builds support Partner
+                Center identity overrides via{' '}
+                <code className="font-mono text-xs text-[var(--ink-strong)]">
+                  KOSH_MSIX_IDENTITY_NAME
+                </code>{' '}
+                and{' '}
+                <code className="font-mono text-xs text-[var(--ink-strong)]">
+                  KOSH_MSIX_PUBLISHER
+                </code>
+                . Flathub ownership proofs are served under{' '}
+                <code className="font-mono text-xs">
+                  /.well-known/org.flathub.VerifiedApps.txt
+                </code>
+                . Verify any release archive against{' '}
+                <code className="font-mono text-xs">SHA256SUMS.txt</code> via{' '}
+                <code className="font-mono text-xs">shasum -a 256</code> (macOS/Linux) or{' '}
+                <code className="font-mono text-xs">Get-FileHash -Algorithm SHA256</code> (Windows).
+              </p>
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                {PACKAGE_REGISTRIES.slice(0, 6).map((reg) => (
+                  <a
+                    key={reg.id}
+                    href={reg.primaryUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 border border-[var(--hairline)] bg-[var(--canvas)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink)] hover:border-[var(--accent)]"
+                  >
+                    <span>{reg.primaryLinkLabel}</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            </article>
           </div>
         </div>
       </SectionShell>

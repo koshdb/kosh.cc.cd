@@ -252,6 +252,7 @@ export default function App({ initialRoute }: AppProps) {
               env={env}
               liveRelease={latest}
               onNavigateReleases={() => handleNavigateRoute('/releases')}
+              onNavigateRegistries={() => handleNavigateRoute('/download', 'registries')}
             />
           </>
         )}

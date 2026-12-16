@@ -50,9 +50,9 @@ export function getRouteSeoMeta(route: SiteRoute): RouteSeoMeta {
       return {
         route,
         label: 'Download',
-        title: `Download Kosh v${RELEASE_VERSION} — macOS, Linux & Windows Installers`,
+        title: `Download Kosh v${RELEASE_VERSION} — Installers & Package Registries`,
         description:
-          'Download signed native Kosh binaries for macOS Apple Silicon/Intel (.dmg, .pkg), Linux (.AppImage, .deb, .rpm), and Windows (.msi, .exe, .zip) with live SHA-256 verification.',
+          'Download signed native Kosh binaries (.dmg, .pkg, .AppImage, .deb, .rpm, .msi, .msix) or install via Homebrew tap, Scoop bucket, Chocolatey, Winget, Nix, AUR, and SHA-256 verification.',
         canonical: `${origin}/download`,
         jsonLd: baseBreadcrumb('Download Kosh', '/download'),
       };
@@ -72,7 +72,7 @@ export function getRouteSeoMeta(route: SiteRoute): RouteSeoMeta {
         label: 'Docs',
         title: 'Documentation, Keyboard Shortcuts & Credential Vault — Kosh IDE',
         description:
-          'Learn Kosh keyboard shortcuts, encrypted credentials.vault security architecture, Pure-Rust Rhai extension scripting, auto-updates, and diagnostics.',
+          'Learn Kosh keyboard shortcuts, encrypted credentials.vault security architecture, Pure-Rust Rhai extension scripting, cross-platform package registries, auto-updates, and diagnostics.',
         canonical: `${origin}/docs`,
         jsonLd: baseBreadcrumb('Documentation', '/docs'),
       };

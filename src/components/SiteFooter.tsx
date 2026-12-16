@@ -50,18 +50,21 @@ export function SiteFooter({ liveRelease, onNavigateRoute }: SiteFooterProps) {
       heading: 'Downloads',
       links: [
         { label: 'All Platforms', href: '/download', route: '/download' },
-        { label: 'macOS Universal', href: '/download', route: '/download' },
-        { label: 'Linux Packages', href: '/download', route: '/download' },
-        { label: 'Windows MSI & ZIP', href: '/download', route: '/download' },
+        { label: 'Package Registries', href: '/download#registries', route: '/download', sectionId: 'registries' },
+        { label: 'Complete Asset Matrix', href: '/download#all-release-assets', route: '/download', sectionId: 'all-release-assets' },
+        { label: 'Nix Flake', href: `${GITHUB_REPO_URL}/blob/main/flake.nix`, external: true },
       ],
     },
     {
-      heading: 'Verification',
+      heading: 'Registries & Trust',
       links: [
-        { label: 'GitHub Repository', href: GITHUB_REPO_URL, external: true },
+        { label: 'Homebrew Tap', href: 'https://github.com/koshdb/homebrew-tap', external: true },
+        { label: 'Scoop Bucket', href: 'https://github.com/koshdb/scoop-bucket', external: true },
+        { label: 'Chocolatey', href: 'https://community.chocolatey.org/packages/kosh', external: true },
+        { label: 'Winget PR #508348', href: 'https://github.com/microsoft/winget-pkgs/pull/508348', external: true },
+        { label: 'AppImageHub PR #13787', href: 'https://github.com/AppImage/appimage.github.io/pull/13787', external: true },
         { label: `Latest Release (v${activeVersion})`, href: activeReleaseUrl, external: true },
         { label: 'SHA256SUMS.txt', href: activeSumsUrl, external: true },
-        { label: 'Manifest JSON', href: '/release-manifest.json', external: true },
       ],
     },
   ];
