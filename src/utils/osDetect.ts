@@ -39,8 +39,8 @@ export interface PlatformRelease {
   packageManagers: PackageCommand[];
 }
 
-export const RELEASE_TAG = 'v0.5.3';
-export const RELEASE_VERSION = '0.5.3';
+export const RELEASE_TAG = 'v0.5.4';
+export const RELEASE_VERSION = '0.5.4';
 export const GITHUB_REPO_URL = 'https://github.com/koshdb/kosh';
 export const GITHUB_RELEASE_URL = `${GITHUB_REPO_URL}/releases/tag/${RELEASE_TAG}`;
 export const RELEASE_BASE_URL = `${GITHUB_REPO_URL}/releases/download/${RELEASE_TAG}`;
@@ -59,10 +59,10 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         arch: 'arm64',
         format: 'Universal DMG (Apple Silicon & Intel)',
         filename: `Kosh-${RELEASE_VERSION}-universal.dmg`,
-        sizeMb: '53.9 MB',
+        sizeMb: '53.8 MB',
         gpuBackend: 'Metal 3',
         minOsVersion: 'macOS 11.0+ (M1–M4 & Intel)',
-        sha256: '9d3c62aa78b4b6bd3881fbbe8036170cf7b729c49b6b42dbaf3350fd745bcfba',
+        sha256: '2249a9509deb447e4e9c3e60ec8cdf1a9a6329d24bbaeb87bdf0677eb949d3b4',
         downloadPath: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-universal.dmg`,
         primary: true,
       },
@@ -75,7 +75,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         sizeMb: '48.6 MB',
         gpuBackend: 'Metal 2.4 / Metal 3',
         minOsVersion: 'macOS 11.0+ (Intel x86_64 & Apple Silicon)',
-        sha256: 'fca3ea959e5fed4d917bb4d88fc2e7650e82e5a060b90bb63bb3430634e8e2fc',
+        sha256: '23f5f115fed689b3e27a86fbc04137168e726c694fb242bbc69b63aa8dfc75b4',
         downloadPath: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-universal.pkg`,
         primary: true,
       },
@@ -88,7 +88,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         sizeMb: '48.6 MB',
         gpuBackend: 'Metal 3',
         minOsVersion: 'macOS 11.0+',
-        sha256: 'a74ccb7d3d7bdc95f46bdaefec6a9b8ab849db6096fdf2a632f13eb89d54ec76',
+        sha256: '3516807967bac5a5cad2d5951c2fe79e5bf5ba53d357f5dd0bba5914f438217c',
         downloadPath: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-macos-universal.tar.gz`,
         primary: false,
       },
@@ -96,21 +96,21 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
     packageManagers: [
       {
         id: 'homebrew',
-        label: 'Homebrew (Manifest Ready)',
-        command: `curl -fsSLO ${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-universal.dmg`,
-        note: 'Direct Universal DMG download; Homebrew cask tap formula included in repo.',
-      },
-      {
-        id: 'cargo',
-        label: 'Cargo',
-        command: `cargo install --git ${GITHUB_REPO_URL} desktop-application --locked`,
-        note: 'Builds directly from source with Rust 1.85+ toolchain.',
+        label: 'Homebrew (Tap)',
+        command: 'brew install --cask koshdb/tap/kosh',
+        note: 'Official koshdb/homebrew-tap cask with Universal Apple Silicon & Intel bundle.',
       },
       {
         id: 'pkg',
         label: 'macOS .pkg',
         command: `curl -fsSLO ${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-universal.pkg`,
         note: 'Installs cleanly into /Applications via macOS Installer.',
+      },
+      {
+        id: 'cargo',
+        label: 'Cargo',
+        command: `cargo install --git ${GITHUB_REPO_URL} desktop-application --locked`,
+        note: 'Builds directly from source with Rust 1.85+ toolchain.',
       },
     ],
   },
@@ -126,10 +126,10 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         arch: 'x64',
         format: 'AppImage (x86_64)',
         filename: `Kosh-${RELEASE_VERSION}-x86_64.AppImage`,
-        sizeMb: '26.0 MB',
+        sizeMb: '25.8 MB',
         gpuBackend: 'Vulkan 1.3',
-        minOsVersion: 'glibc 2.31+ · Wayland / X11',
-        sha256: '886de4e1d6e44a647b9a5602b9341c2bd09c24c91e0f4476ae1678a9da8a0cb7',
+        minOsVersion: 'glibc 2.35+ · Wayland / X11',
+        sha256: '738b67fd0c3041540ccb1ccc8559bb2afdc019789306759894e90117f3e71a61',
         downloadPath: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-x86_64.AppImage`,
         primary: true,
       },
@@ -139,10 +139,10 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         arch: 'arm64',
         format: 'AppImage (ARM64)',
         filename: `Kosh-${RELEASE_VERSION}-aarch64.AppImage`,
-        sizeMb: '25.5 MB',
+        sizeMb: '25.3 MB',
         gpuBackend: 'Vulkan 1.3',
-        minOsVersion: 'glibc 2.31+ · Wayland / X11',
-        sha256: 'bccf14c765a68bf5b577f3a1d0da6d5d6c1aaeca787ba741b1deead3a86b18d9',
+        minOsVersion: 'glibc 2.35+ · Wayland / X11',
+        sha256: 'e8af4e356273fa440ee9a25f1dc784d63c80f620909de38ced2827b2876c18b5',
         downloadPath: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-aarch64.AppImage`,
         primary: true,
       },
@@ -152,10 +152,10 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         arch: 'x64',
         format: 'Debian / Ubuntu (.deb)',
         filename: `Kosh-${RELEASE_VERSION}-amd64.deb`,
-        sizeMb: '19.4 MB',
+        sizeMb: '19.2 MB',
         gpuBackend: 'Vulkan 1.3',
         minOsVersion: 'Ubuntu 22.04+ / Debian 12+',
-        sha256: 'b0cca7452e7ee4a46f656c144af3aeaa60dbb04596251a89a88cef2970b36a37',
+        sha256: '79bded6491b68675b0f1ae8b0a417f8e5932864e63a306761ac47e2712b1febf',
         downloadPath: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-amd64.deb`,
         primary: false,
       },
@@ -165,7 +165,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         id: 'deb',
         label: 'Debian / Ubuntu',
         command: `curl -fsSLO ${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-amd64.deb && sudo apt install ./Kosh-${RELEASE_VERSION}-amd64.deb`,
-        note: 'Desktop entry, MIME associations, and Vulkan runtime deps.',
+        note: 'Desktop entry, AppStream metadata, icons, and Vulkan runtime deps.',
       },
       {
         id: 'rpm',
@@ -174,10 +174,16 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         note: 'RPM package for Fedora, RHEL, and openSUSE.',
       },
       {
-        id: 'cargo',
-        label: 'Cargo',
-        command: `cargo install --git ${GITHUB_REPO_URL} desktop-application --locked`,
-        note: 'Compiles natively against local Vulkan and fontconfig headers.',
+        id: 'nix',
+        label: 'Nix Flake',
+        command: 'nix run github:koshdb/kosh',
+        note: 'Reproducible Nix flake with Vulkan, Wayland, and X11 runtime libs.',
+      },
+      {
+        id: 'flatpak',
+        label: 'Flathub (PR #11653)',
+        command: 'flatpak install flathub cd.cc.kosh.Kosh',
+        note: 'Offline Freedesktop 25.08 build submitted to Flathub (awaiting review).',
       },
     ],
   },
@@ -196,7 +202,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         sizeMb: '20.5 MB',
         gpuBackend: 'DirectX 12',
         minOsVersion: 'Windows 10 21H2+ / 11',
-        sha256: 'e02fe3520cc0f1b73a376ab32c1f3f6e7528dacc3ea141073d1aeab6b005c3f2',
+        sha256: '456c744e0f7a6c654c0cfbec1397299ed2d910aeecb45cb668a03ac3ad218971',
         downloadPath: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-x86_64.msi`,
         primary: true,
       },
@@ -209,7 +215,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         sizeMb: '19.8 MB',
         gpuBackend: 'DirectX 12',
         minOsVersion: 'Windows 11 ARM64',
-        sha256: 'c17748fc60a61bab8af33a9db59cef86dad08cb570c57e1ba055643a1b09c6bd',
+        sha256: '17cd6f950634deccc518cdc72f682f5b9b71a432db2a2c88265b80b2656dcfaf',
         downloadPath: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-aarch64.msi`,
         primary: true,
       },
@@ -222,12 +228,18 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         sizeMb: '24.9 MB',
         gpuBackend: 'DirectX 12',
         minOsVersion: 'Windows 10+ (No Admin)',
-        sha256: 'c8795994ba4b89e7ed6db03382ada500e7e0988577668e95b5a9e360c43e8b45',
+        sha256: 'e8993b57a0467b21ccbf21ff4b68e778f2fb24f84d644461a7ace377a7e6e1ce',
         downloadPath: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-x86_64-windows.zip`,
         primary: false,
       },
     ],
     packageManagers: [
+      {
+        id: 'scoop',
+        label: 'Scoop (Bucket)',
+        command: 'scoop bucket add koshdb https://github.com/koshdb/scoop-bucket && scoop install kosh',
+        note: 'Live Scoop bucket (x64 & arm64 portable build, no admin prompt required).',
+      },
       {
         id: 'msi',
         label: 'PowerShell (.msi)',
@@ -235,16 +247,16 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         note: 'Downloads the official Windows x64 MSI installer from GitHub Releases.',
       },
       {
-        id: 'exe',
-        label: 'Setup (.exe)',
-        command: `curl.exe -fsSLO ${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-x86_64-setup.exe`,
-        note: 'User-scoped NSIS installer with Start Menu & Desktop shortcuts.',
+        id: 'chocolatey',
+        label: 'Chocolatey (Submitted)',
+        command: 'choco install kosh',
+        note: 'kosh.0.5.4.nupkg pushed to community.chocolatey.org (moderation pending).',
       },
       {
-        id: 'cargo',
-        label: 'Cargo',
-        command: `cargo install --git ${GITHUB_REPO_URL} desktop-application --locked`,
-        note: 'Builds with MSVC toolchain and Windows SDK DirectX 12.',
+        id: 'winget',
+        label: 'Winget (PR #508348)',
+        command: 'winget install cd.cc.kosh.Kosh',
+        note: 'Submitted to microsoft/winget-pkgs (x64 & arm64 MSI manifests awaiting merge).',
       },
     ],
   },
@@ -396,8 +408,8 @@ export function buildInstallScript(rawOs: string, rawArch: string): string {
     `echo "Target artifact: \${ARTIFACT}"`,
     `echo "Expected SHA-256: \${EXPECTED_SHA256}"`,
     os === 'macos'
-      ? 'echo "Install via Homebrew: brew install --cask kosh"'
-      : 'echo "Install via Flatpak: flatpak install flathub cd.cc.kosh.Kosh"',
+      ? 'echo "Install via Homebrew: brew install --cask koshdb/tap/kosh"'
+      : 'echo "Install via Flatpak (PR #11653): flatpak install flathub cd.cc.kosh.Kosh"',
     '',
   ].join('\n');
 }

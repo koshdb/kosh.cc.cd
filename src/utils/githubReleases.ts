@@ -56,6 +56,8 @@ export function classifyReleaseAsset(name: string): Pick<GitHubReleaseAsset, 'pl
     platform = 'macos';
   } else if (
     lower.endsWith('.msi') ||
+    lower.endsWith('.msix') ||
+    lower.endsWith('.nupkg') ||
     lower.endsWith('.exe') ||
     lower.includes('-windows.')
   ) {
@@ -175,11 +177,35 @@ export const STATIC_FALLBACK_RELEASES: LiveGitHubRelease[] = [
     tagName: RELEASE_TAG,
     version: RELEASE_VERSION,
     name: `Kosh ${RELEASE_TAG}`,
-    publishedAt: '2026-12-16T05:51:55Z',
+    publishedAt: '2026-12-16T11:47:25Z',
     htmlUrl: GITHUB_RELEASE_URL,
     prerelease: false,
     body: [
       `## Kosh ${RELEASE_TAG}`,
+      '- **Universal Cross-Platform Distribution & Package Registries**: Published live `koshdb/homebrew-tap` (`brew install --cask koshdb/tap/kosh`) and `koshdb/scoop-bucket` (`scoop install kosh`), pushed Chocolatey `kosh.0.5.4.nupkg`, and submitted Winget (`cd.cc.kosh.Kosh` 1.10.0), Flathub (`25.08` offline Cargo build), and AppImageHub manifests alongside Arch AUR (`kosh` / `kosh-bin`), Snapcraft, and Nix Flake definitions.',
+      '- **Windows MSIX Store & Portable Packages**: Added `x64` and `arm64` MSIX packages with fixed UAP schema manifests (`makeappx.exe`), MSI `ProductCode` metadata extraction, and NSIS/ZIP archives.',
+      '- **Ubuntu 22.04+ Linux Compatibility & AppStream Metainfo**: Built Linux `x86_64` and `aarch64` `.deb`, `.rpm`, `.AppImage`, and `.tar.gz` targets on Ubuntu 22.04 (`glibc 2.35+` max) with pedantic AppStream metainfo (`cd.cc.kosh.Kosh.metainfo.xml`).',
+      '- **macOS Universal DMG & Auto-Updater Parity**: Sized Universal macOS HFS+ DMG cleanly across Apple Silicon (`arm64`) and Intel (`x86_64`) alongside `.pkg` and `.tar.gz` bundles.',
+    ].join('\n'),
+    highlights: [
+      'Cross-Platform Package Registries: Live koshdb/homebrew-tap & koshdb/scoop-bucket, Chocolatey nupkg push, plus Winget, Flathub, AppImageHub, AUR, Snapcraft & Nix support.',
+      'Windows x64 & ARM64 MSIX + MSI Metadata: Added MSIX Store bundles with valid UAP schemas and automated MSI ProductCode extraction.',
+      'Ubuntu 22.04+ Linux Compatibility & AppStream: Built x86_64 & aarch64 DEB/RPM/AppImage packages targeting glibc 2.35+ with validated AppStream metainfo.',
+      'macOS Universal DMG & Auto-Updater Parity: Reliable Universal DMG sizing alongside PKG and per-arch macOS archives with SHA256SUMS verification.',
+    ],
+    assets: [],
+    checksumsUrl: SHA256SUMS_URL,
+    totalDownloads: 0,
+  },
+  {
+    tagName: 'v0.5.3',
+    version: '0.5.3',
+    name: 'Kosh v0.5.3',
+    publishedAt: '2026-12-16T05:51:55Z',
+    htmlUrl: `${GITHUB_REPO_URL}/releases/tag/v0.5.3`,
+    prerelease: false,
+    body: [
+      '## Kosh v0.5.3',
       '- **Fixed Data Grid Row Rendering, Page Parameters & Empty-State Feedback**: Fixed flex layout collapse on the virtualized Data Grid body (`v_flex()` + `size_full()` across normal, transposed, and JSON/Text viewers) and fixed the swapped `fetch_table_page_where(offset, limit)` arguments that skipped the first 200 rows; added native `Refresh` (`Cmd/Ctrl+R`), `Server WHERE IS NULL` / `IS NOT NULL`, and clear empty-result indicators.',
       '- **Single-Tab Hidden Panel Actions & Native `WHERE` Typography**: Stabilized slim single-tab panel headers (`19px` borderless grip with non-shifting, always-clickable `Minimize`, `Fullscreen/Zoom`, and `Close` buttons); matched the `WHERE` bar font family and proportional scale natively to the rest of the IDE toolbar.',
       '- **Database-Aware Query History & Driver Reliability**: Persisted `connection_id`, `connection_name`, and `database_name` in Query History (`history.json`) with `[Connection · Database]` badges, search filtering, 1-click Re-run, and automatic connection/DB switching; fixed MySQL `Connection to the server is closed.` mid-stream reconnects and `1040` retry backoff, added relaxed JS/mongosh object parsing (`{ find: \'users\', // comments }`) for MongoDB, and added pre-flight cross-engine syntax guards.',
@@ -192,7 +218,7 @@ export const STATIC_FALLBACK_RELEASES: LiveGitHubRelease[] = [
       'Sub-100 MB Verified Memory Footprint: Measured 57 MB clean and 97 MB on a full real workspace copy with 169 passing tests and zero Clippy warnings.',
     ],
     assets: [],
-    checksumsUrl: SHA256SUMS_URL,
+    checksumsUrl: `${GITHUB_REPO_URL}/releases/download/v0.5.3/SHA256SUMS.txt`,
     totalDownloads: 0,
   },
   {
