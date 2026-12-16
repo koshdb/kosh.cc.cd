@@ -3,7 +3,7 @@
 Official landing website for **Kosh** hosted at [https://kosh.cc.cd](https://kosh.cc.cd).
 
 - **Application Repository**: [github.com/koshdb/kosh](https://github.com/koshdb/kosh)
-- **Latest Release Downloads**: [`v0.5.2`](https://github.com/koshdb/kosh/releases/tag/v0.5.2)
+- **Latest Release Downloads**: [`v0.5.3`](https://github.com/koshdb/kosh/releases/tag/v0.5.3)
 - **License**: Apache-2.0 — Copyright 2026 Amit Anand
 
 ## Development
