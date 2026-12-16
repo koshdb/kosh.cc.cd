@@ -77,7 +77,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
     statusLabel: 'Submitted',
     command: 'choco install kosh',
     primaryUrl: 'https://community.chocolatey.org/packages/kosh',
-    primaryLinkLabel: 'community.chocolatey.org/packages/kosh',
+    primaryLinkLabel: 'Chocolatey Package',
     secondaryLinks: [
       {
         label: `kosh.${RELEASE_VERSION}.nupkg`,
@@ -214,7 +214,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
         url: `${GITHUB_REPO_URL}/tree/main/packaging/linux/arch/kosh-bin`,
       },
     ],
-    notes: 'Both source (`kosh`) and .deb-backed (`kosh-bin`) PKGBUILDs + .SRCINFO are synced for v0.5.4 (ready for AUR push once SSH key is linked).',
+    notes: 'Both source (kosh) and .deb-backed (kosh-bin) PKGBUILDs + .SRCINFO are synced for v0.5.4 (ready for AUR push once SSH key is linked).',
   },
   {
     id: 'flathub',

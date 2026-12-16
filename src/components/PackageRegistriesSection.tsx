@@ -194,15 +194,15 @@ export function PackageRegistriesSection({
                 <th scope="col" className="w-[30%] border-b border-[var(--hairline)] px-4 py-3.5 font-medium">
                   Registry &amp; Package ID
                 </th>
-                <th scope="col" className="w-[15%] border-b border-[var(--hairline)] px-3 py-3.5 font-medium">
+                <th scope="col" className="w-[14%] border-b border-[var(--hairline)] px-3 py-3.5 font-medium">
                   Status
                 </th>
-                <th scope="col" className="w-[33%] border-b border-[var(--hairline)] px-3 py-3.5 font-medium">
+                <th scope="col" className="w-[31%] border-b border-[var(--hairline)] px-3 py-3.5 font-medium">
                   Install / Build Command
                 </th>
                 <th
                   scope="col"
-                  className="w-[22%] border-b border-[var(--hairline)] px-4 py-3.5 font-medium text-right"
+                  className="w-[25%] border-b border-[var(--hairline)] px-4 py-3.5 font-medium text-right"
                 >
                   Official Links
                 </th>
@@ -279,17 +279,17 @@ export function PackageRegistriesSection({
 
                     <td
                       data-label="Official Links"
-                      className="border-b border-[var(--hairline)] px-4 py-4 align-top text-right"
+                      className="overflow-hidden border-b border-[var(--hairline)] px-4 py-4 align-top text-right"
                     >
                       <div className="flex flex-wrap justify-start gap-1.5 md:justify-end">
                         <a
                           href={entry.primaryUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-[30px] items-center gap-1 border border-[var(--hairline-strong)] bg-[var(--canvas)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-strong)] hover:border-[var(--accent)] transition-colors whitespace-nowrap"
+                          className="inline-flex min-h-[30px] max-w-full items-center gap-1 border border-[var(--hairline-strong)] bg-[var(--canvas)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-strong)] hover:border-[var(--accent)] transition-colors"
                         >
-                          <span>{entry.primaryLinkLabel}</span>
-                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                          <span className="truncate">{entry.primaryLinkLabel}</span>
+                          <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
                         </a>
                         {entry.secondaryLinks.map((sec) => (
                           <a
@@ -297,10 +297,10 @@ export function PackageRegistriesSection({
                             href={sec.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex min-h-[30px] items-center gap-1 border border-[var(--hairline)] bg-[var(--canvas)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-muted)] hover:text-[var(--ink-strong)] hover:border-[var(--hairline-strong)] transition-colors whitespace-nowrap"
+                            className="inline-flex min-h-[30px] max-w-full items-center gap-1 border border-[var(--hairline)] bg-[var(--canvas)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-muted)] hover:text-[var(--ink-strong)] hover:border-[var(--hairline-strong)] transition-colors"
                           >
-                            <span>{sec.label}</span>
-                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                            <span className="truncate">{sec.label}</span>
+                            <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
                           </a>
                         ))}
                       </div>
