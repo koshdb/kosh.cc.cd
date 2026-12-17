@@ -8,7 +8,7 @@ import {
 import { createDbSpriteTexture } from '../utils/dbSpriteTextures';
 import { INTRO_TIMING, introClock } from '../utils/introClock';
 import { createKoshArchGeometry, sampleKoshArchPoints } from '../utils/koshArch3d';
-import { detectSoftwareGl, prefersReducedMotion, scheduleAfterDraw } from '../utils/webglDetect';
+import { detectSoftwareGl, prefersReducedMotion, observeFrames } from '../utils/webglDetect';
 
 const GRID_MATRIX_VERTEX = /* glsl */ `
   varying vec2 vUv;
@@ -149,12 +149,20 @@ export function HeroShaderCanvas({ className = '' }: HeroShaderCanvasProps) {
 
     let width = container.clientWidth || window.innerWidth;
     let height = container.clientHeight || window.innerHeight;
-    const pixelRatio = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2);
+    const pixelRatio = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 1.5);
 
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('webgl2', {
+      antialias: !isSoftwareGl,
+      powerPreference: 'low-power',
+    });
+    if (!context) return;
     const renderer = new THREE.WebGLRenderer({
+      canvas,
+      context,
       antialias: !isSoftwareGl,
       alpha: false,
-      powerPreference: 'high-performance',
+      powerPreference: 'low-power',
     });
     renderer.setSize(width, height, false);
     renderer.setPixelRatio(pixelRatio);
@@ -333,11 +341,7 @@ export function HeroShaderCanvas({ className = '' }: HeroShaderCanvasProps) {
     const pointerTarget = new THREE.Vector2(0.5, 0.5);
     const pointerSmooth = new THREE.Vector2(0.5, 0.5);
     let scrollNorm = 0;
-    let isVisible = true;
     let isDisposed = false;
-    let rafId = 0;
-    let timerId = 0;
-    let lastTime = performance.now();
     let elapsed = 0;
 
     const handlePointerMove = (e: PointerEvent) => {
@@ -381,20 +385,6 @@ export function HeroShaderCanvas({ className = '' }: HeroShaderCanvasProps) {
       rigGroup.position.set(0, 0.04, -0.35);
     };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const nextVisible = Boolean(entries[0]?.isIntersecting);
-        if (nextVisible && !isVisible && !isDisposed) {
-          isVisible = true;
-          lastTime = performance.now();
-          scheduleNext();
-        } else {
-          isVisible = nextVisible;
-        }
-      },
-      { threshold: 0.02 },
-    );
-    observer.observe(container);
 
     const syncHeroTheme = () => {
       const root = document.documentElement;
@@ -469,38 +459,10 @@ export function HeroShaderCanvas({ className = '' }: HeroShaderCanvasProps) {
       renderer.render(scene, camera);
     }
 
-    function scheduleNext() {
-      if (isDisposed || !isVisible) return;
-      if (isSoftwareGl) {
-        scheduleAfterDraw(renderer, tick, (id) => {
-          timerId = id;
-        });
-      } else {
-        rafId = window.requestAnimationFrame(tick);
-      }
-    }
-
-    function tick() {
-      if (isDisposed || !isVisible) return;
-      const now = performance.now();
-      const dt = Math.min((now - lastTime) / 1000, 0.08);
-      lastTime = now;
-      renderFrame(dt);
-      if (!reducedMotion) {
-        scheduleNext();
-      }
-    }
-
-    renderFrame(0.016);
-    if (!reducedMotion) {
-      scheduleNext();
-    }
-
+    const stopFrames = observeFrames(container, renderFrame, isSoftwareGl, reducedMotion);
     return () => {
       isDisposed = true;
-      window.cancelAnimationFrame(rafId);
-      window.clearTimeout(timerId);
-      observer.disconnect();
+      stopFrames();
       themeObserver.disconnect();
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('scroll', handleScroll);
