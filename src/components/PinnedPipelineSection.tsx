@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Pause, Play, RotateCcw } from 'lucide-react';
@@ -9,7 +9,7 @@ import {
   getSnapProgressForChapter,
   type InterpolatedPipelineState,
 } from '../utils/pipelineState';
-import { PipelineStageCanvas, type ShaderInspectorPreset } from './PipelineStageCanvas';
+import type { ShaderInspectorPreset } from './PipelineStageCanvas';
 import { SectionEyebrow, SectionShell } from './SectionShell';
 
 const SHADER_PRESETS: { id: ShaderInspectorPreset; label: string }[] = [
@@ -18,7 +18,24 @@ const SHADER_PRESETS: { id: ShaderInspectorPreset; label: string }[] = [
   { id: 'wire-lattice', label: 'Wire Lattice' },
 ];
 
+const PipelineStageCanvas = lazy(() =>
+  import('./PipelineStageCanvas').then(m => ({ default: m.PipelineStageCanvas }))
+);
+
 export function PinnedPipelineSection() {
+  const [loadStage, setLoadStage] = useState(false);
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setLoadStage(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '400px' });
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
   const sectionRef = useRef<HTMLDivElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const manualOverrideRef = useRef<boolean>(false);
@@ -265,6 +282,7 @@ export function PinnedPipelineSection() {
               </div>
 
               <div className="relative h-[380px] sm:h-[420px]">
+                {loadStage && <Suspense fallback={null}>
                 <PipelineStageCanvas
                   pipelineStateRef={pipelineStateRef}
                   shaderPreset={shaderPreset}
@@ -272,6 +290,7 @@ export function PinnedPipelineSection() {
                   autoOrbit={autoOrbit}
                   resetSignal={resetSignal}
                 />
+                </Suspense>}
               </div>
 
               <div className="border-t border-[var(--hairline)] bg-[var(--surface-sunken)] p-4 sm:p-5 space-y-4">

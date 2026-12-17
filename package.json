@@ -1,7 +1,7 @@
 {
   "name": "kosh-website",
   "private": true,
-  "version": "0.5.4",
+  "version": "0.5.7",
   "description": "Official landing website for Kosh — Native Rust & GPUI Multi-Database IDE.",
   "author": "Amit Anand <dropmail.amit@gmail.com>",
   "license": "Apache-2.0",
@@ -12,6 +12,7 @@
   "homepage": "https://kosh.cc.cd",
   "type": "module",
   "scripts": {
+    "release:sync": "node scripts/sync-release.mjs",
     "dev": "vite",
     "build": "vite build && vite build --ssr src/entry-server.tsx --outDir .ssr-tmp && node scripts/prerender.mjs && rm -rf .ssr-tmp",
     "preview": "vite preview",

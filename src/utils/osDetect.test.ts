@@ -69,8 +69,23 @@ test('generates verifiable SHA-256 checksums and platform-specific install scrip
   assert.match(sums, new RegExp(`Kosh-${RELEASE_VERSION.replace(/\./g, '\\.')}-universal\\.dmg`));
 
   const psScript = buildInstallScript('windows', 'x64');
-  assert.match(psScript, /winget install cd\.cc\.kosh\.Kosh/);
+  assert.match(psScript, /scoop install kosh/);
 
   const shScript = buildInstallScript('macos', 'arm64');
   assert.match(shScript, /brew install --cask kosh/);
+});
+
+test('installer metadata matches the public updater manifest', async () => {
+  const { readFileSync } = await import('node:fs');
+  const manifest = JSON.parse(readFileSync('public/release-manifest.json', 'utf8'));
+  assert.equal(manifest.version, RELEASE_VERSION);
+  const sums = buildChecksumsText();
+  for (const os of ['macos', 'windows', 'linux'] as const) {
+    for (const artifact of getArtifactsForSelection(os, 'x64')) {
+      assert.equal(manifest.sha256[artifact.filename], artifact.sha256);
+      assert.ok(manifest.artifacts[os].includes(artifact.downloadPath));
+      assert.ok(sums.includes(artifact.sha256 + '  ' + artifact.filename));
+    }
+  }
+  assert.equal(sums.trim().split('\n').length, Object.keys(manifest.sha256).length + 3);
 });
