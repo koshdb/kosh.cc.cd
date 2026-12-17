@@ -25,3 +25,11 @@
 
 /screenshots/*
   Cache-Control: public, max-age=86400
+
+/catalog.json
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=300
+
+/catalog/*
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300

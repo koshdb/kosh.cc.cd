@@ -42,3 +42,10 @@ Author: Amit Anand (Unstring)
   - Flathub / Flatpak (`cd.cc.kosh.Kosh`): `https://github.com/flathub/flathub/pull/11653` & `https://github.com/koshdb/kosh/tree/main/packaging/linux/flatpak`
   - Snapcraft: `https://github.com/koshdb/kosh/blob/main/packaging/linux/snap/snapcraft.yaml`
   - Windows Store MSIX Prep: `https://github.com/koshdb/kosh/tree/main/packaging/windows/msix` (`KOSH_MSIX_IDENTITY_NAME`, `KOSH_MSIX_PUBLISHER`)
+
+## Marketplace
+
+- [Browse](https://kosh.cc.cd/marketplace)
+- [Database drivers](https://kosh.cc.cd/drivers)
+- [Extensions and themes](https://kosh.cc.cd/extensions)
+- [Catalog JSON](https://kosh.cc.cd/catalog.json) lists driver families, theme colors and extension download hashes.

@@ -30,6 +30,7 @@ import { BenchmarksSection } from './components/BenchmarksSection';
 import { FaqSection } from './components/FaqSection';
 import { DownloadSection } from './components/DownloadSection';
 import { SiteFooter } from './components/SiteFooter';
+import { MarketplacePage } from './pages/MarketplacePage';
 import { EnginesPage } from './pages/EnginesPage';
 import { DownloadPage } from './pages/DownloadPage';
 import { ReleasesPage } from './pages/ReleasesPage';
@@ -255,6 +256,10 @@ export default function App({ initialRoute }: AppProps) {
               onNavigateRegistries={() => handleNavigateRoute('/download', 'registries')}
             />
           </>
+        )}
+
+        {(route === '/marketplace' || route === '/drivers' || route === '/extensions') && (
+          <MarketplacePage key={route} route={route} />
         )}
 
         {route === '/engines' && (

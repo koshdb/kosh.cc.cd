@@ -1,0 +1,292 @@
+{
+  "schemaVersion": 1,
+  "drivers": [
+    {
+      "id": "mysql",
+      "name": "MySQL",
+      "icon": "mysql",
+      "family": "mysql"
+    },
+    {
+      "id": "postgresql",
+      "name": "PostgreSQL",
+      "icon": "postgresql",
+      "family": "postgresql"
+    },
+    {
+      "id": "sqlite",
+      "name": "SQLite",
+      "icon": "sqlite",
+      "family": "sqlite"
+    },
+    {
+      "id": "mariadb",
+      "name": "MariaDB",
+      "icon": "mariadb",
+      "family": "mysql"
+    },
+    {
+      "id": "duckdb",
+      "name": "DuckDB",
+      "icon": "duckdb",
+      "family": "duckdb"
+    },
+    {
+      "id": "libsql",
+      "name": "libSQL / Turso",
+      "icon": "turso",
+      "family": "libsql"
+    },
+    {
+      "id": "mongodb",
+      "name": "MongoDB",
+      "icon": "mongodb",
+      "family": "mongodb"
+    },
+    {
+      "id": "redis",
+      "name": "Redis",
+      "icon": "redis",
+      "family": "redis"
+    },
+    {
+      "id": "valkey",
+      "name": "Valkey",
+      "icon": "valkey",
+      "family": "redis"
+    },
+    {
+      "id": "clickhouse",
+      "name": "ClickHouse",
+      "icon": "clickhouse",
+      "family": "clickhouse"
+    },
+    {
+      "id": "sqlserver",
+      "name": "SQL Server",
+      "icon": "mssql",
+      "family": "sqlserver"
+    }
+  ],
+  "themes": [
+    {
+      "id": "modern-dark",
+      "name": "Modern Dark",
+      "mode": "dark",
+      "swatches": [
+        "#1E1F24",
+        "#3B82F6",
+        "#3FB950",
+        "#ECEFF4"
+      ]
+    },
+    {
+      "id": "true-black-oled",
+      "name": "True Black (OLED)",
+      "mode": "dark",
+      "swatches": [
+        "#000000",
+        "#4EA1FF",
+        "#34D399",
+        "#F4F7FC"
+      ]
+    },
+    {
+      "id": "obsidian-dim",
+      "name": "Obsidian Dim Room",
+      "mode": "dark",
+      "swatches": [
+        "#0D0F14",
+        "#5B9CFF",
+        "#4ADE80",
+        "#DEE4EF"
+      ]
+    },
+    {
+      "id": "darcula",
+      "name": "Darcula Dark",
+      "mode": "dark",
+      "swatches": [
+        "#1E1F22",
+        "#3574F0",
+        "#57965C",
+        "#DFE1E5"
+      ]
+    },
+    {
+      "id": "midnight-slate",
+      "name": "Midnight Slate",
+      "mode": "dark",
+      "swatches": [
+        "#14161A",
+        "#4C8DF6",
+        "#4ADE80",
+        "#E6E8EC"
+      ]
+    },
+    {
+      "id": "one-dark",
+      "name": "One Dark",
+      "mode": "dark",
+      "swatches": [
+        "#282C34",
+        "#61AFEF",
+        "#98C379",
+        "#DCDFE4"
+      ]
+    },
+    {
+      "id": "dracula",
+      "name": "Dracula",
+      "mode": "dark",
+      "swatches": [
+        "#282A36",
+        "#BD93F9",
+        "#50FA7B",
+        "#F8F8F2"
+      ]
+    },
+    {
+      "id": "tokyo-night",
+      "name": "Tokyo Night",
+      "mode": "dark",
+      "swatches": [
+        "#1A1B26",
+        "#7AA2F7",
+        "#9ECE6A",
+        "#C8D3F5"
+      ]
+    },
+    {
+      "id": "catppuccin-mocha",
+      "name": "Catppuccin Mocha",
+      "mode": "dark",
+      "swatches": [
+        "#1E1E2E",
+        "#89B4FA",
+        "#A6E3A1",
+        "#CDD6F4"
+      ]
+    },
+    {
+      "id": "nord",
+      "name": "Nord Arctic",
+      "mode": "dark",
+      "swatches": [
+        "#2E3440",
+        "#88C0D0",
+        "#A3BE8C",
+        "#ECEFF4"
+      ]
+    },
+    {
+      "id": "warm-amber-night",
+      "name": "Warm Night (Low Blue)",
+      "mode": "dark",
+      "swatches": [
+        "#100D09",
+        "#FFA928",
+        "#8BD450",
+        "#F5E7CE"
+      ]
+    },
+    {
+      "id": "high-contrast-dark",
+      "name": "High Contrast Dark",
+      "mode": "dark",
+      "swatches": [
+        "#050608",
+        "#38BDF8",
+        "#4ADE80",
+        "#FFFFFF"
+      ]
+    },
+    {
+      "id": "modern-light",
+      "name": "Modern Light",
+      "mode": "light",
+      "swatches": [
+        "#FFFFFF",
+        "#005FB8",
+        "#16825D",
+        "#1B1F24"
+      ]
+    },
+    {
+      "id": "daylight-crisp",
+      "name": "Daylight Glare-Cut",
+      "mode": "light",
+      "swatches": [
+        "#FFFFFF",
+        "#1D4ED8",
+        "#15803D",
+        "#0F172A"
+      ]
+    },
+    {
+      "id": "paper-soft",
+      "name": "Soft Paper (Warm)",
+      "mode": "light",
+      "swatches": [
+        "#F5F1E6",
+        "#9A4D14",
+        "#2B7A4B",
+        "#26221C"
+      ]
+    },
+    {
+      "id": "studio-neutral-light",
+      "name": "Studio Neutral Light",
+      "mode": "light",
+      "swatches": [
+        "#F3F5F8",
+        "#2563EB",
+        "#198754",
+        "#1E242E"
+      ]
+    },
+    {
+      "id": "solarized-light",
+      "name": "Solarized Light",
+      "mode": "light",
+      "swatches": [
+        "#FDF6E3",
+        "#268BD2",
+        "#2AA198",
+        "#073642"
+      ]
+    },
+    {
+      "id": "catppuccin-latte",
+      "name": "Catppuccin Latte",
+      "mode": "light",
+      "swatches": [
+        "#EFF1F5",
+        "#1E66F5",
+        "#40A02B",
+        "#4C4F69"
+      ]
+    },
+    {
+      "id": "high-contrast-light",
+      "name": "High Contrast Light",
+      "mode": "light",
+      "swatches": [
+        "#FFFFFF",
+        "#0044CC",
+        "#166534",
+        "#000000"
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "sql-essentials",
+      "name": "SQL Essentials",
+      "version": "1.0.0",
+      "description": "Preview rows, group counts and find duplicates with three editable SQL snippets.",
+      "path": "/catalog/sql-essentials/extension.toml",
+      "sha256": "62308690b9f5dbb071b745202db344e1f9631402850c46c269b11acafd75c2fe"
+    }
+  ]
+}

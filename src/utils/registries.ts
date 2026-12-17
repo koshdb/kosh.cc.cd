@@ -176,7 +176,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
         url: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-aarch64.AppImage`,
       },
     ],
-    notes: 'The x86_64 and ARM64 downloads include XKB libraries. AppImageHub review is pending.',
+    notes: 'AppImageHub reported a blank window during the offline Linux test. The listing awaits a corrected build and retest.',
   },
   {
     id: 'nix-flake',

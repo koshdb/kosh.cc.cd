@@ -9,7 +9,7 @@ const ssrEntry = pathToFileURL(path.join(rootDir, '.ssr-tmp', 'entry-server.js')
 const { render } = await import(ssrEntry);
 const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8');
 
-const ROUTES = ['/', '/engines', '/download', '/releases', '/docs'];
+const ROUTES = ['/', '/marketplace', '/drivers', '/extensions', '/engines', '/download', '/releases', '/docs'];
 
 for (const route of ROUTES) {
   const { html, head } = render(route);
@@ -26,6 +26,8 @@ for (const route of ROUTES) {
   fs.writeFileSync(outPath, outputHtml, 'utf-8');
   console.log(`Pre-rendered static ${path.relative(rootDir, outPath)} for route ${route}`);
 }
+
+fs.copyFileSync(path.join(rootDir, 'src/utils/catalog.json'), path.join(distDir, 'catalog.json'));
 
 const manifestPath = path.join(distDir, 'release-manifest.json');
 if (!fs.existsSync(manifestPath)) {

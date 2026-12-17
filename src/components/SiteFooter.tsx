@@ -32,6 +32,9 @@ export function SiteFooter({ liveRelease, onNavigateRoute }: SiteFooterProps) {
       heading: 'Product',
       links: [
         { label: 'Overview', href: '/', route: '/' },
+        { label: 'Marketplace', href: '/marketplace', route: '/marketplace' },
+        { label: 'Drivers', href: '/drivers', route: '/drivers' },
+        { label: 'Extensions and themes', href: '/extensions', route: '/extensions' },
         { label: '11 Supported Engines', href: '/engines', route: '/engines' },
         { label: 'Customize & Security Vault', href: '/docs', route: '/docs', sectionId: 'vault' },
         { label: 'GPU & Driver Pipeline', href: '/', route: '/', sectionId: 'pipeline' },
