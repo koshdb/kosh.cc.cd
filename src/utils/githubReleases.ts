@@ -42,6 +42,9 @@ export function formatBytesMb(bytes: number): string {
 
 export function classifyReleaseAsset(name: string): Pick<GitHubReleaseAsset, 'platform' | 'arch'> {
   const lower = name.toLowerCase();
+  if (/^kosh-drivers?-/.test(lower)) {
+    return { platform: 'other', arch: 'any' };
+  }
   if (lower === 'sha256sums.txt') {
     return { platform: 'checksums', arch: 'any' };
   }
@@ -135,6 +138,7 @@ export function parseGitHubReleases(rawList: unknown): LiveGitHubRelease[] {
 
     for (const rawAsset of item.assets ?? []) {
       if (!rawAsset?.name || !rawAsset.browser_download_url) continue;
+      if (/^kosh-drivers?-/i.test(rawAsset.name)) continue;
       const meta = classifyReleaseAsset(rawAsset.name);
       const dl = Number(rawAsset.download_count ?? 0);
       totalDownloads += dl;

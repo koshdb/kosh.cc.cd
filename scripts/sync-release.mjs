@@ -23,6 +23,8 @@ for (const line of sums.trim().split(/\r?\n/)) {
   const asset = data.assets.find(a => a.name === file);
   assert.equal(asset?.digest, 'sha256:' + hash, file);
   sha256[file] = hash;
+  // Verify the complete release, but only list app downloads on the downloads page.
+  if (/^kosh-drivers?-/i.test(file)) continue;
   sizes[file] = asset.size;
   const url = base + '/' + file;
   if (/apple-darwin|macos|\.dmg$|\.pkg$/.test(file)) artifacts.macos.push(url);
