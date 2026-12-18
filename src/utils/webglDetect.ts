@@ -1,31 +1,38 @@
-import type * as THREE from 'three';
+type WebGLMode = 'unavailable' | 'software' | 'hardware';
+let cachedMode: WebGLMode | undefined;
 
-let cachedSoftwareGl: boolean | null = null;
+// Both scenes need WebGL 2. Probe once before importing the renderer.
+function webGLMode(): WebGLMode {
+  if (typeof document === 'undefined') return 'unavailable';
+  if (cachedMode) return cachedMode;
 
-export function detectSoftwareGl(): boolean {
-  if (typeof window === 'undefined' || typeof document === 'undefined') {
-    return true;
-  }
-  if (cachedSoftwareGl !== null) {
-    return cachedSoftwareGl;
-  }
+  let gl: WebGL2RenderingContext | null = null;
   try {
-    const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    gl = document.createElement('canvas').getContext('webgl2');
     if (!gl) {
-      cachedSoftwareGl = true;
-      return true;
+      cachedMode = 'unavailable';
+      return cachedMode;
     }
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
     const gpu = String(gl.getParameter(param) || '');
+    cachedMode = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu)
+      ? 'software'
+      : 'hardware';
     gl.getExtension('WEBGL_lose_context')?.loseContext();
-    cachedSoftwareGl = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-    return cachedSoftwareGl;
   } catch {
-    cachedSoftwareGl = true;
-    return true;
+    // A privacy setting may block renderer metadata even with a usable context.
+    cachedMode = gl ? 'software' : 'unavailable';
   }
+  return cachedMode;
+}
+
+export function supportsWebGL2(): boolean {
+  return webGLMode() !== 'unavailable';
+}
+
+export function detectSoftwareGl(): boolean {
+  return webGLMode() !== 'hardware';
 }
 
 export function prefersReducedMotion(): boolean {

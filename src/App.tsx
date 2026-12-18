@@ -1,7 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
+import { lazy, startTransition, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import type Lenis from 'lenis';
 import {
   getRouteSeoMeta,
   normalizeRoute,
@@ -16,26 +14,15 @@ import { useGitHubReleases } from './utils/githubReleases';
 import { useSiteTheme } from './utils/themes';
 import { prefersReducedMotion } from './utils/webglDetect';
 import { Navbar } from './components/Navbar';
-import { IntroConductor } from './components/IntroConductor';
-import { RevealManager } from './components/RevealManager';
-import { ScrollRuler } from './components/ruler/ScrollRuler';
-import { HeroSection } from './components/HeroSection';
-import { DatabasesSection } from './components/DatabasesSection';
-import { CustomizationSecuritySection } from './components/CustomizationSecuritySection';
-import { ArchitectureBento } from './components/ArchitectureBento';
-import { PinnedPipelineSection } from './components/PinnedPipelineSection';
-import { EcosystemSection } from './components/EcosystemSection';
-import { OwnershipSection } from './components/OwnershipSection';
-import { BenchmarksSection } from './components/BenchmarksSection';
-import { FaqSection } from './components/FaqSection';
-import { DownloadSection } from './components/DownloadSection';
 import { SiteFooter } from './components/SiteFooter';
-import { MarketplacePage } from './pages/MarketplacePage';
-import { EnginesPage } from './pages/EnginesPage';
-import { DownloadPage } from './pages/DownloadPage';
-import { ReleasesPage } from './pages/ReleasesPage';
-import { DocsPage } from './pages/DocsPage';
 import type { EngineId } from './utils/databaseEngines';
+
+const HomePage = lazy(() => import('./pages/HomePage').then(m => ({ default: m.HomePage })));
+const MarketplacePage = lazy(() => import('./pages/MarketplacePage').then(m => ({ default: m.MarketplacePage })));
+const EnginesPage = lazy(() => import('./pages/EnginesPage').then(m => ({ default: m.EnginesPage })));
+const DownloadPage = lazy(() => import('./pages/DownloadPage').then(m => ({ default: m.DownloadPage })));
+const ReleasesPage = lazy(() => import('./pages/ReleasesPage').then(m => ({ default: m.ReleasesPage })));
+const DocsPage = lazy(() => import('./pages/DocsPage').then(m => ({ default: m.DocsPage })));
 
 const SSR_DEFAULT_ENV: DetectedEnvironment = formatDetectedEnvironment('macos', 'arm64', false);
 
@@ -64,6 +51,7 @@ export default function App({ initialRoute }: AppProps) {
   const { themeId, resolvedScheme, setThemeId } = useSiteTheme();
   const { releases, latest, loading: releasesLoading, isLive } = useGitHubReleases();
   const lenisRef = useRef<Lenis | null>(null);
+  const pendingSection = useRef<string | null>(null);
 
   useEffect(() => {
     const nav = window.navigator as NavigatorWithUAData;
@@ -96,7 +84,8 @@ export default function App({ initialRoute }: AppProps) {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const onPopState = () => {
-      setRoute(normalizeRoute(window.location.pathname));
+      pendingSection.current = window.location.hash.slice(1) || null;
+      startTransition(() => setRoute(normalizeRoute(window.location.pathname)));
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -111,32 +100,6 @@ export default function App({ initialRoute }: AppProps) {
     const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (canonicalEl) canonicalEl.href = meta.canonical;
   }, [route]);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || prefersReducedMotion()) return;
-    gsap.registerPlugin(ScrollTrigger);
-
-    const lenis = new Lenis({
-      duration: 1.0,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      touchMultiplier: 1.4,
-    });
-    lenisRef.current = lenis;
-
-    lenis.on('scroll', ScrollTrigger.update);
-    const tick = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
-
-    return () => {
-      gsap.ticker.remove(tick);
-      lenis.destroy();
-      lenisRef.current = null;
-    };
-  }, []);
 
   const scrollToElement = useCallback((sectionId?: string) => {
     if (typeof window === 'undefined') return;
@@ -155,11 +118,18 @@ export default function App({ initialRoute }: AppProps) {
       if (lenisRef.current) {
         lenisRef.current.scrollTo(el, { offset: -56 });
       } else {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'smooth', block: 'start' });
       }
     };
     window.requestAnimationFrame(attempt);
   }, []);
+
+  // Anchor targets only exist after the lazy route has committed.
+  useEffect(() => {
+    if (pendingSection.current === null) return;
+    scrollToElement(pendingSection.current);
+    pendingSection.current = null;
+  }, [route, scrollToElement]);
 
   const handleNavigateRoute = useCallback(
     (nextRoute: SiteRoute, sectionId?: string) => {
@@ -169,50 +139,19 @@ export default function App({ initialRoute }: AppProps) {
       if (normalizeRoute(window.location.pathname) !== nextRoute || window.location.hash !== (sectionId ? `#${sectionId}` : '')) {
         window.history.pushState({}, '', targetUrl);
       }
-      setRoute(nextRoute);
-      scrollToElement(sectionId);
+      startTransition(() => setRoute(nextRoute));
+      if (nextRoute === route) {
+        pendingSection.current = null;
+        scrollToElement(sectionId);
+      } else {
+        pendingSection.current = sectionId || 'top';
+      }
     },
-    [scrollToElement],
-  );
-
-  const handleNavigateSection = useCallback(
-    (sectionId: string) => {
-      scrollToElement(sectionId);
-    },
-    [scrollToElement],
-  );
-
-  const handleScrubPercent = useCallback((pct: number) => {
-    if (typeof window === 'undefined') return;
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const targetY = pct * maxScroll;
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(targetY, { lerp: 0.22 });
-    } else {
-      window.scrollTo({ top: targetY, behavior: 'auto' });
-    }
-  }, []);
-
-  const jumpToDownload = useCallback(() => {
-    if (route === '/') {
-      scrollToElement('download');
-    } else {
-      handleNavigateRoute('/download');
-    }
-  }, [route, scrollToElement, handleNavigateRoute]);
-
-  const handleSelectEngineFromHero = useCallback(
-    (engineId: EngineId) => {
-      setSelectedEngineId(engineId);
-      scrollToElement('engines');
-    },
-    [scrollToElement],
+    [route, scrollToElement],
   );
 
   return (
     <div className="min-h-screen bg-[var(--canvas)] text-[var(--ink)] transition-colors duration-200">
-      <IntroConductor />
-      <RevealManager />
       <Navbar
         currentRoute={route}
         env={env}
@@ -222,75 +161,55 @@ export default function App({ initialRoute }: AppProps) {
         onChangeTheme={setThemeId}
         onNavigateRoute={handleNavigateRoute}
       />
-      {route === '/' && (
-        <ScrollRuler
-          onJumpToSection={handleNavigateSection}
-          onScrubPercent={handleScrubPercent}
-        />
-      )}
 
       <main id="main">
-        {route === '/' && (
-          <>
-            <HeroSection
+        <Suspense fallback={<p role="status" className="px-6 py-20">Loading page…</p>}>
+          {route === '/' && (
+            <HomePage
               env={env}
               liveRelease={latest}
-              onJumpToDownload={jumpToDownload}
-              onSelectEngine={handleSelectEngineFromHero}
-            />
-            <DatabasesSection
               selectedEngineId={selectedEngineId}
               onSelectEngineId={setSelectedEngineId}
+              onNavigateRoute={handleNavigateRoute}
+              scrollToElement={scrollToElement}
+              lenisRef={lenisRef}
             />
-            <CustomizationSecuritySection />
-            <ArchitectureBento />
-            <PinnedPipelineSection />
-            <EcosystemSection onJumpToDownload={jumpToDownload} />
-            <OwnershipSection onJumpToDownload={jumpToDownload} />
-            <BenchmarksSection />
-            <FaqSection />
-            <DownloadSection
+          )}
+
+          {(route === '/marketplace' || route === '/drivers' || route === '/extensions') && (
+            <MarketplacePage key={route} route={route} />
+          )}
+
+          {route === '/engines' && (
+            <EnginesPage
+              selectedEngineId={selectedEngineId}
+              onSelectEngineId={setSelectedEngineId}
+              onDownload={() => handleNavigateRoute('/download')}
+            />
+          )}
+
+          {route === '/download' && (
+            <DownloadPage
               env={env}
-              liveRelease={latest}
+              latestRelease={latest}
+              isLive={isLive}
               onNavigateReleases={() => handleNavigateRoute('/releases')}
-              onNavigateRegistries={() => handleNavigateRoute('/download', 'registries')}
             />
-          </>
-        )}
+          )}
 
-        {(route === '/marketplace' || route === '/drivers' || route === '/extensions') && (
-          <MarketplacePage key={route} route={route} />
-        )}
+          {route === '/releases' && (
+            <ReleasesPage
+              releases={releases}
+              loading={releasesLoading}
+              isLive={isLive}
+              onNavigateDownload={() => handleNavigateRoute('/download')}
+            />
+          )}
 
-        {route === '/engines' && (
-          <EnginesPage
-            selectedEngineId={selectedEngineId}
-            onSelectEngineId={setSelectedEngineId}
-            onDownload={() => handleNavigateRoute('/download')}
-          />
-        )}
-
-        {route === '/download' && (
-          <DownloadPage
-            env={env}
-            latestRelease={latest}
-            isLive={isLive}
-            onNavigateReleases={() => handleNavigateRoute('/releases')}
-          />
-        )}
-
-        {route === '/releases' && (
-          <ReleasesPage
-            releases={releases}
-            loading={releasesLoading}
-            isLive={isLive}
-            onNavigateDownload={() => handleNavigateRoute('/download')}
-          />
-        )}
-
-        {route === '/docs' && (
-          <DocsPage onJumpToDownload={() => handleNavigateRoute('/download')} />
-        )}
+          {route === '/docs' && (
+            <DocsPage onJumpToDownload={() => handleNavigateRoute('/download')} />
+          )}
+        </Suspense>
       </main>
 
       <SiteFooter liveRelease={latest} onNavigateRoute={handleNavigateRoute} />

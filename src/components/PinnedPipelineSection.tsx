@@ -9,6 +9,7 @@ import {
   getSnapProgressForChapter,
   type InterpolatedPipelineState,
 } from '../utils/pipelineState';
+import { supportsWebGL2 } from '../utils/webglDetect';
 import type { ShaderInspectorPreset } from './PipelineStageCanvas';
 import { SectionEyebrow, SectionShell } from './SectionShell';
 
@@ -29,7 +30,7 @@ export function PinnedPipelineSection() {
     if (!section) return;
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
-        setLoadStage(true);
+        setLoadStage(supportsWebGL2());
         observer.disconnect();
       }
     }, { rootMargin: '400px' });

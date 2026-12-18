@@ -12,7 +12,11 @@ const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8');
 const ROUTES = ['/', '/marketplace', '/drivers', '/extensions', '/engines', '/download', '/releases', '/docs'];
 
 for (const route of ROUTES) {
-  const { html, head } = render(route);
+  const { html, head } = await render(route);
+  // Incomplete React Suspense boundaries require JavaScript to reveal the page.
+  if (html.includes('<!--$?-->') || html.includes('<!--$!-->')) {
+    throw new Error(`Unresolved page content while prerendering ${route}`);
+  }
   const outputHtml = template
     .replace('<!--ssr-head-->', head)
     .replace('<!--ssr-outlet-->', html);
