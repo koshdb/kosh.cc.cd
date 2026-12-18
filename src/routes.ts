@@ -41,7 +41,7 @@ export function getRouteSeoMeta(route: SiteRoute): RouteSeoMeta {
     case '/drivers':
     case '/extensions': {
       const [label, description] = {
-        '/marketplace': ['Marketplace', 'Browse Kosh database drivers, SQL snippets and native editor themes. Search the catalog or read the open JSON manifest.'],
+        '/marketplace': ['Marketplace', 'Browse Kosh drivers, SQL snippets and themes. Check source revisions and permissions or register a driver, plugin or package.'],
         '/drivers': ['Database drivers', 'Find the Kosh driver for your database, check the protocol and see how to connect from the desktop app.'],
         '/extensions': ['Extensions and themes', 'Preview light and dark Kosh themes. Download the open SQL Essentials extension and check its SHA-256 digest.'],
       }[route];

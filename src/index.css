@@ -406,3 +406,14 @@ html[data-ruler="on"]::-webkit-scrollbar {
     content: attr(data-label) ": ";
   }
 }
+
+.market :is(a, button, summary, input):focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 3px;
+}
+
+.market button:disabled {
+  color: var(--ink-muted);
+  cursor: default;
+  text-decoration: none;
+}

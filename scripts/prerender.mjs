@@ -27,7 +27,9 @@ for (const route of ROUTES) {
   console.log(`Pre-rendered static ${path.relative(rootDir, outPath)} for route ${route}`);
 }
 
-fs.copyFileSync(path.join(rootDir, 'src/utils/catalog.json'), path.join(distDir, 'catalog.json'));
+for (const file of ['catalog.json', 'registry.json']) {
+  fs.copyFileSync(path.join(rootDir, 'src/utils', file), path.join(distDir, file));
+}
 
 const manifestPath = path.join(distDir, 'release-manifest.json');
 if (!fs.existsSync(manifestPath)) {

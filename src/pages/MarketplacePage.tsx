@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowDownToLine, ArrowUpRight, ChevronDown, CodeXml, Search, X } from 'lucide-react';
 import { DatabaseEngineIcon } from '../components/DatabaseIcons';
+import { SourceRegistry } from '../components/SourceRegistry';
 import catalog from '../utils/catalog.json';
 import { DATABASE_ENGINES } from '../utils/databaseEngines';
 import { RELEASE_VERSION } from '../utils/osDetect';
@@ -24,8 +25,11 @@ export function MarketplacePage({ route }: { route: Route }) {
   return (
     <article className="market mx-auto max-w-6xl px-5 pt-28 pb-28 md:px-10 md:pt-36">
       <div className="flex flex-wrap justify-between gap-3 items-center text-sm">
-        <p className="font-mono text-xs tracking-widest text-[var(--accent-bright)]">KOSH / CATALOG</p>
-        <a href="/catalog.json" className="inline-flex gap-2 items-center hover:underline">JSON manifest <ArrowUpRight size={15} /></a>
+        <p className="hidden sm:block font-mono text-xs tracking-widest text-[var(--accent-bright)]">KOSH / CATALOG</p>
+        <div className="flex flex-wrap items-center gap-x-4">
+          <a href="/catalog.json" className="inline-flex min-h-9 items-center gap-1 hover:underline">Catalog JSON <ArrowUpRight size={15} aria-hidden="true" /></a>
+          <a href="/registry.json" download="registry.json" className="inline-flex min-h-9 items-center gap-1 hover:underline">Registry JSON <ArrowDownToLine size={15} aria-hidden="true" /></a>
+        </div>
       </div>
       <h1 className="mt-5 font-display text-4xl font-semibold tracking-[-0.045em] sm:text-6xl">{title}</h1>
       <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--ink-muted)]">
@@ -33,7 +37,8 @@ export function MarketplacePage({ route }: { route: Route }) {
           route === '/extensions' ? 'Add reusable SQL snippets or choose a color scheme for your editor.' :
             'Find a driver, add SQL snippets or change your editor colors.'}
       </p>
-      <div className="mt-10 flex flex-col gap-5 border-b border-[var(--hairline)] sm:flex-row-reverse sm:items-center sm:justify-between">
+      <SourceRegistry />
+      <div className="mt-4 flex flex-col gap-5 border-b border-[var(--hairline)] sm:flex-row-reverse sm:items-center sm:justify-between">
         <label className="flex items-center gap-3 rounded-md border border-[var(--hairline-strong)] bg-[var(--surface)] px-3 focus-within:border-[var(--accent-bright)] sm:mb-3 sm:w-[18rem]">
           <Search size={17} className="text-[var(--ink-muted)]" />
           <input type="search" value={query} onChange={e => setQuery(e.target.value)} className="w-full py-3 text-sm outline-none" placeholder="Search the catalog" aria-label="Search the catalog" />

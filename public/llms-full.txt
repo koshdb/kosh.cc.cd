@@ -49,3 +49,5 @@ Author: Amit Anand (Unstring)
 - [Database drivers](https://kosh.cc.cd/drivers)
 - [Extensions and themes](https://kosh.cc.cd/extensions)
 - [Catalog JSON](https://kosh.cc.cd/catalog.json) lists driver families, theme colors and extension download hashes.
+- [Source registry JSON](https://kosh.cc.cd/registry.json) lists namespaces, pinned GitHub revisions and declared permissions. Registration grants no installation permissions.
+- [Register a driver, plugin or package](https://github.com/koshdb/registry/blob/main/CONTRIBUTING.md)

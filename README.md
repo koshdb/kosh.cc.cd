@@ -78,3 +78,11 @@ The script checks each entry in SHA256SUMS.txt against its GitHub asset digest, 
 the updater manifest, download metadata, package version and documentation. Run
 `npm run lint && npm test && npm run build` before deploying. Check registry review
 statuses independently because a GitHub release does not imply registry approval.
+
+## Marketplace sources
+
+The [marketplace](https://kosh.cc.cd/marketplace) keeps the [catalog](https://kosh.cc.cd/catalog.json) separate from the [registry](https://kosh.cc.cd/registry.json). The catalog lists desktop driver families, theme previews and data packs. The registry links to pinned revisions under each publisher's namespace. A registration grants no permissions and does not install code.
+
+Read the [registration guide](https://github.com/koshdb/registry/blob/main/CONTRIBUTING.md) before submitting a driver, plugin or package.
+
+For a snapshot update, review the upstream [registry](https://github.com/koshdb/registry) commit, write its full 40-character lowercase revision to `registry.lock` on one line and copy that revision's `index.json` to `src/utils/registry.json` byte for byte. Run `node scripts/check-registry.mjs` to compare the snapshot with the pinned upstream Git blob. This is the only registry check that requires network access. Run `npm run lint`, `npm test` and `npm run build` before submitting both files together.

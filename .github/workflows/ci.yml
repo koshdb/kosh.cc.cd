@@ -15,10 +15,14 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
+      - name: Verify pinned registry snapshot
+        run: node scripts/check-registry.mjs
       - run: npm ci
       - run: npm run lint
       - run: npm test
