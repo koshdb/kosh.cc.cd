@@ -20,12 +20,31 @@ try {
     maxBuffer: 32 * 1024 * 1024,
   });
   git('init', '--quiet', '--bare');
-  git('-c', 'http.followRedirects=false', 'fetch', '--quiet', '--depth=1', '--no-tags',
-    '--no-recurse-submodules', 'https://github.com/koshdb/registry.git', revision);
-  assert.equal(git('rev-parse', 'FETCH_HEAD^{commit}').toString().trim(), revision);
-  const upstream = git('cat-file', 'blob', revision + ':index.json');
+  function readSource(repo, commit, file) {
+    assert.match(commit, /^(?!0{40})[0-9a-f]{40}$/);
+    git('-c', 'http.followRedirects=false', 'fetch', '--quiet', '--depth=1', '--no-tags',
+      '--no-recurse-submodules', 'https://github.com/koshdb/' + repo + '.git', commit);
+    assert.equal(git('rev-parse', 'FETCH_HEAD^{commit}').toString().trim(), commit);
+    return git('cat-file', 'blob', commit + ':' + file);
+  }
+
+  const upstream = readSource('registry', revision, 'index.json');
   assert.ok(snapshot.equals(upstream), 'Website registry snapshot differs from the pinned upstream index');
-  console.log('Verified registry snapshot at', revision);
+  const { entries } = JSON.parse(upstream.toString());
+  // Only read fixed official repositories and paths. Community entries are links.
+  function officialFile(id, repo, path) {
+    const listing = entries.find(entry => entry.id === 'koshdb/' + id);
+    assert.equal(listing?.ownerId, 366121442, 'Missing or unexpected owner for ' + id);
+    assert.equal(listing.repository, 'https://github.com/koshdb/' + repo);
+    return readSource(repo, listing.revision, path);
+  }
+  const snippets = officialFile('sql-essentials', 'plugins', 'plugins/sql-essentials/extension.toml');
+  assert.ok(readFileSync(join(root, 'public/catalog/sql-essentials/extension.toml')).equals(snippets),
+    'SQL Essentials differs from the registered plugin');
+  const themes = officialFile('themes', 'packages', 'catalog/themes.json');
+  const catalog = JSON.parse(readFileSync(join(root, 'src/utils/catalog.json'), 'utf8'));
+  assert.deepEqual(catalog.themes, JSON.parse(themes.toString()), 'Theme previews differ from the registered package');
+  console.log('Verified registry, SQL Essentials and theme catalog at', revision);
 } finally {
   rmSync(dir, { recursive: true });
 }
