@@ -58,3 +58,21 @@ test('classifyReleaseAsset and extractReleaseHighlights normalize metadata safel
   });
   assert.equal(extractReleaseHighlights('').length, 0);
 });
+
+test('native drivers and their indexes stay out of installer links and download counts', () => {
+  const files = [
+    'kosh-driver-postgresql-0.6.0-x86_64-pc-windows-msvc.exe',
+    'kosh-driver-sqlite-0.6.0-x86_64-unknown-linux-gnu',
+    'kosh-drivers-0.6.0-aarch64-apple-darwin.json',
+    'Kosh-0.6.0-x86_64-setup.exe',
+  ];
+  for (const file of files.slice(0, 3)) {
+    assert.equal(classifyReleaseAsset(file).platform, 'other');
+  }
+  const [release] = parseGitHubReleases([{
+    tag_name: 'v0.6.0',
+    assets: files.map(name => ({ name, browser_download_url: 'https://example.com/' + name, download_count: 1 })),
+  }]);
+  assert.deepEqual(release.assets.map(asset => asset.name), [files[3]]);
+  assert.equal(release.totalDownloads, 1);
+});

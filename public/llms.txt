@@ -14,3 +14,12 @@ Kosh compiles native wire drivers directly into a single Apache-2.0 binary acros
 ## Machine-Readable Endpoints
 - [Release Manifest JSON](https://kosh.cc.cd/release-manifest.json): Desktop auto-updater fallback manifest and verified SHA-256 digests.
 - [Full Documentation Context](https://kosh.cc.cd/llms-full.txt): Extended technical specification for AI assistants and agents.
+
+## Marketplace
+
+- [Browse](https://kosh.cc.cd/marketplace)
+- [Database drivers](https://kosh.cc.cd/drivers)
+- [Extensions and themes](https://kosh.cc.cd/extensions)
+- [Catalog JSON](https://kosh.cc.cd/catalog.json) lists driver families, theme colors and extension download hashes.
+- [Source registry JSON](https://kosh.cc.cd/registry.json) lists namespaces, pinned GitHub revisions and declared permissions. Registration grants no installation permissions.
+- [Register a driver, plugin or package](https://github.com/koshdb/registry/blob/main/CONTRIBUTING.md)

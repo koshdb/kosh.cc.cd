@@ -80,7 +80,8 @@ export function DownloadSection({
       ...artifact,
       filename: liveMatch.name,
       sizeMb: liveMatch.sizeMb,
-      sha256: liveMatch.sha256 ?? artifact.sha256,
+      sha256: liveMatch.sha256 ?? (liveMatch.name === artifact.filename
+        ? artifact.sha256 : 'See SHA256SUMS.txt for this release'),
       downloadPath: liveMatch.downloadUrl,
     };
   });

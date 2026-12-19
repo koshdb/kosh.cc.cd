@@ -29,11 +29,18 @@ export function DocsPage({ onJumpToDownload }: DocsPageProps) {
         <div className="px-6 py-16 sm:px-10 md:py-20 lg:px-12">
           <p className="hud-label text-[var(--accent)]">Documentation &amp; Architecture</p>
           <h1 className="mt-4 max-w-4xl font-display text-4xl font-semibold tracking-[-0.035em] text-[var(--ink-strong)] sm:text-5xl lg:text-6xl lg:leading-[1.05]">
-            Keyboard-first workflows, encrypted vaults, and Rust extensions.
+            Working with Kosh
           </h1>
           <p className="mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-[var(--ink-muted)]">
-            Reference guide for Kosh’s core shortcuts, local SHA-256-CTR + HMAC-SHA256 credential
-            vault, sandboxed Rhai scripting host, and automated SHA-256 updater.
+            Restoring tabs and expanding a cached schema work offline. Open a table or run a
+            query to connect. To fetch current metadata, right-click the profile in Explorer
+            and choose <strong>Connect / Refresh Schema</strong>.
+          </p>
+          <p className="mt-4 max-w-2xl leading-relaxed text-[var(--ink-muted)]">
+            MySQL and MariaDB release the connection after two idle minutes of browsing.
+            Custom SQL and filtered reads keep it open to preserve session state. Finish
+            any transaction before choosing <strong>Disconnect Session</strong>. Each saved
+            profile uses a separate session.
           </p>
         </div>
       </SectionShell>

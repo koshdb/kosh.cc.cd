@@ -9,10 +9,14 @@ const ssrEntry = pathToFileURL(path.join(rootDir, '.ssr-tmp', 'entry-server.js')
 const { render } = await import(ssrEntry);
 const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8');
 
-const ROUTES = ['/', '/engines', '/download', '/releases', '/docs'];
+const ROUTES = ['/', '/marketplace', '/drivers', '/extensions', '/engines', '/download', '/releases', '/docs'];
 
 for (const route of ROUTES) {
-  const { html, head } = render(route);
+  const { html, head } = await render(route);
+  // Incomplete React Suspense boundaries require JavaScript to reveal the page.
+  if (html.includes('<!--$?-->') || html.includes('<!--$!-->')) {
+    throw new Error(`Unresolved page content while prerendering ${route}`);
+  }
   const outputHtml = template
     .replace('<!--ssr-head-->', head)
     .replace('<!--ssr-outlet-->', html);
@@ -25,6 +29,10 @@ for (const route of ROUTES) {
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, outputHtml, 'utf-8');
   console.log(`Pre-rendered static ${path.relative(rootDir, outPath)} for route ${route}`);
+}
+
+for (const file of ['catalog.json', 'registry.json']) {
+  fs.copyFileSync(path.join(rootDir, 'src/utils', file), path.join(distDir, file));
 }
 
 const manifestPath = path.join(distDir, 'release-manifest.json');

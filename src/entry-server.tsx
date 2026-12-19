@@ -1,8 +1,8 @@
-import { renderToString } from 'react-dom/server';
+import { prerender } from 'react-dom/static';
 import App from './App';
 import { getRouteSeoMeta, type SiteRoute } from './routes';
 
-export function render(route: SiteRoute = '/'): { html: string; head: string } {
+export async function render(route: SiteRoute = '/') {
   const seo = getRouteSeoMeta(route);
   const head = [
     `<title>${seo.title}</title>`,
@@ -16,8 +16,10 @@ export function render(route: SiteRoute = '/'): { html: string; head: string } {
     `<script type="application/ld+json">${JSON.stringify(seo.jsonLd)}</script>`,
   ].join('\n    ');
 
-  return {
-    html: renderToString(<App initialRoute={route} />),
-    head,
-  };
+  const { prelude } = await prerender(<App initialRoute={route} />, {
+    // Emit even large pages inline so their content is visible without JavaScript.
+    progressiveChunkSize: Number.MAX_SAFE_INTEGER,
+    onError(error) { throw error; },
+  });
+  return { html: await new Response(prelude).text(), head };
 }
