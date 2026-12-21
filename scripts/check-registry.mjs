@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -39,7 +40,8 @@ try {
     return readSource(repo, listing.revision, path);
   }
   const snippets = officialFile('sql-essentials', 'plugins', 'plugins/sql-essentials/extension.toml');
-  assert.ok(readFileSync(join(root, 'public/catalog/sql-essentials/extension.toml')).equals(snippets),
+  const digest = createHash('sha256').update(snippets).digest('hex');
+  assert.ok(readFileSync(join(root, 'public/catalog/sql-essentials', digest, 'extension.toml')).equals(snippets),
     'SQL Essentials differs from the registered plugin');
   const themes = officialFile('themes', 'packages', 'catalog/themes.json');
   const catalog = JSON.parse(readFileSync(join(root, 'src/utils/catalog.json'), 'utf8'));

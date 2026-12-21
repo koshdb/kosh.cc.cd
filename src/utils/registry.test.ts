@@ -4,7 +4,7 @@ import test from 'node:test';
 import catalog from './catalog.json';
 import snapshot from './registry.json';
 import {
-  PERMISSION_LABELS, SOURCE_REPOSITORIES, isOfficialEntry, sourceCommit, type RegistryIndex,
+  PERMISSION_LABELS, SOURCE_REPOSITORIES, isOfficialEntry, matchesSource, sourceCommit, type RegistryIndex,
 } from './registry.ts';
 
 const index = snapshot as RegistryIndex;
@@ -50,6 +50,16 @@ test('official sources cover each catalog family and every snippet pack', () => 
   }
   const themes = official.find(entry => entry.kind === 'package' && entry.id === 'koshdb/themes');
   assert.deepEqual(themes?.permissions, []);
+});
+
+test('source searches match permission labels and keys', () => {
+  for (const [key, label] of Object.entries(PERMISSION_LABELS)) {
+    const byKey = index.entries.filter(entry => matchesSource(entry, key));
+    const byLabel = index.entries.filter(entry => matchesSource(entry, ' ' + label.toUpperCase() + ' '));
+    assert.deepEqual(byLabel, byKey);
+    if (key.includes('-')) assert.ok(byLabel.length > 0);
+  }
+  assert.equal(matchesSource(official[0], 'no-such-permission'), false);
 });
 
 test('a matching display name cannot impersonate a Kosh repository or replace a pinned commit', () => {

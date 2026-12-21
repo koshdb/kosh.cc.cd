@@ -285,7 +285,7 @@
       "name": "SQL Essentials",
       "version": "1.0.0",
       "description": "Preview rows, group counts and find duplicates with three editable SQL snippets.",
-      "path": "/catalog/sql-essentials/extension.toml",
+      "path": "/catalog/sql-essentials/62308690b9f5dbb071b745202db344e1f9631402850c46c269b11acafd75c2fe/extension.toml",
       "sha256": "62308690b9f5dbb071b745202db344e1f9631402850c46c269b11acafd75c2fe"
     }
   ]

@@ -1,3 +1,5 @@
+import { validateInstallers, installerFiles } from './installerFiles.mjs';
+import latest from './latestRelease.json';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -88,4 +90,15 @@ test('installer metadata matches the public updater manifest', async () => {
     }
   }
   assert.equal(sums.trim().split('\n').length, Object.keys(manifest.sha256).length + 3);
+});
+
+test('release sync rejects incomplete installer metadata before updating the site', () => {
+  const { version, sha256, sizes } = latest;
+  validateInstallers(version, sha256, sizes);
+  for (const name of Object.values(installerFiles(version))) {
+    assert.throws(() => validateInstallers(version, { ...sha256, [name]: undefined }, sizes));
+    for (const size of [undefined, 0, -1, 1.5]) {
+      assert.throws(() => validateInstallers(version, sha256, { ...sizes, [name]: size }));
+    }
+  }
 });

@@ -67,8 +67,8 @@ npm run lint
 npm test
 npm run build
 
-# Deploy static dist/ output to Cloudflare Pages
-npx wrangler pages deploy dist --project-name=kosh-cc-cd --branch=main
+# Verify pinned sources, type-check, test and rebuild before a direct deployment
+npm run verify && npx wrangler pages deploy dist --project-name=kosh-cc-cd --branch=main
 ```
 
 ## Updating downloads
@@ -76,10 +76,14 @@ npx wrangler pages deploy dist --project-name=kosh-cc-cd --branch=main
 After GitHub publishes a stable release, run `npm run release:sync -- vX.Y.Z` with its actual tag.
 The script checks each entry in SHA256SUMS.txt against its GitHub asset digest, then updates
 the updater manifest, download metadata, package version and documentation. Run
-`npm run lint && npm test && npm run build` before deploying. Check registry review
+`npm run verify` before deploying. Check registry review
 statuses independently because a GitHub release does not imply registry approval.
 
 ## Marketplace sources
+
+Use the same verification for previews and production. If a pinned source is unavailable, keep the last successful deployment live. A failed check stops publication. Retain previous SQL pack directories when adding a new digest so that an open page can still download the exact bytes it lists.
+
+The Cloudflare zone redirect for `extensions.kosh.cc.cd` belongs in Redirect Rules. Its target is `https://kosh.cc.cd/marketplace/`. Pages path redirects apply to all hostnames on this project.
 
 The [marketplace](https://kosh.cc.cd/marketplace) keeps the [catalog](https://kosh.cc.cd/catalog.json) separate from the [registry](https://kosh.cc.cd/registry.json). The catalog lists desktop driver families, theme previews and data packs. The registry links to pinned revisions under each publisher's namespace. A registration grants no permissions and does not install code.
 

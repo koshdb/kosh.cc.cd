@@ -38,6 +38,13 @@ export function isOfficialEntry(entry: RegistryEntry): boolean {
     entry.repository === SOURCE_REPOSITORIES[entry.kind];
 }
 
+export function matchesSource(entry: RegistryEntry, term: string): boolean {
+  const query = term.trim().toLowerCase();
+  return [entry.id, entry.kind, entry.name, entry.version, entry.revision,
+    ...entry.permissions, ...entry.permissions.map(key => PERMISSION_LABELS[key])]
+    .some(value => value.toLowerCase().includes(query));
+}
+
 // Only link to an exact GitHub commit under the registered namespace.
 export function sourceCommit(entry: RegistryEntry): string {
   const owner = entry.id.split('/')[0];

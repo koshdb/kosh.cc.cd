@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight, ChevronDown, GitCommitHorizontal, GitPullRequest } from 'lucide-react';
 import {
-  isOfficialEntry, PERMISSION_LABELS, REGISTRY_REPOSITORY, SOURCE_REPOSITORIES, sourceCommit,
+  isOfficialEntry, matchesSource, PERMISSION_LABELS, REGISTRY_REPOSITORY, SOURCE_REPOSITORIES, sourceCommit,
   type RegistryEntry, type RegistryIndex,
 } from '../utils/registry';
 import snapshot from '../utils/registry.json';
@@ -41,11 +41,7 @@ function SourceGroup({ title, items }: { title: string; items: RegistryEntry[] }
 export function SourceRegistry() {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
-  const term = query.trim().toLowerCase();
-  const matches = entries.filter(entry =>
-    [entry.id, entry.kind, entry.name, entry.version, entry.revision, ...entry.permissions]
-      .some(value => value.toLowerCase().includes(term)),
-  );
+  const matches = entries.filter(entry => matchesSource(entry, query));
   const visible = matches.slice(page * pageSize, (page + 1) * pageSize);
 
   return (

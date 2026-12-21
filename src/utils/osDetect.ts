@@ -1,3 +1,4 @@
+import { installerFiles } from './installerFiles.mjs';
 import release from './latestRelease.json';
 
 export type TargetOS = 'macos' | 'linux' | 'windows';
@@ -51,6 +52,12 @@ export const GITHUB_RELEASE_URL = `${GITHUB_REPO_URL}/releases/tag/${RELEASE_TAG
 export const RELEASE_BASE_URL = `${GITHUB_REPO_URL}/releases/download/${RELEASE_TAG}`;
 export const SHA256SUMS_URL = `${RELEASE_BASE_URL}/SHA256SUMS.txt`;
 
+const files = installerFiles(RELEASE_VERSION);
+export const FLATPAK_RECIPE = {
+  version: '0.5.7',
+  url: GITHUB_REPO_URL + '/tree/67078a356ed6fac62578855a322e29e75863ed0a/packaging/linux/flatpak',
+};
+
 function artifactDetails(filename: string) {
   const size = (release.sizes as Record<string, number>)[filename];
   const sha256 = (release.sha256 as Record<string, string>)[filename];
@@ -74,7 +81,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         os: 'macos',
         arch: 'arm64',
         format: 'Universal DMG (Apple Silicon & Intel)',
-        ...artifactDetails(`Kosh-${RELEASE_VERSION}-universal.dmg`),
+        ...artifactDetails(files.dmg),
         gpuBackend: 'Metal 3',
         minOsVersion: 'macOS 11.0+ (M1–M4 & Intel)',
         primary: true,
@@ -84,7 +91,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         os: 'macos',
         arch: 'x64',
         format: 'Universal Installer (.pkg)',
-        ...artifactDetails(`Kosh-${RELEASE_VERSION}-universal.pkg`),
+        ...artifactDetails(files.pkg),
         gpuBackend: 'Metal 2.4 / Metal 3',
         minOsVersion: 'macOS 11.0+ (Intel x86_64 & Apple Silicon)',
         primary: true,
@@ -94,7 +101,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         os: 'macos',
         arch: 'arm64',
         format: 'Portable App Bundle (.tar.gz)',
-        ...artifactDetails(`Kosh-${RELEASE_VERSION}-macos-universal.tar.gz`),
+        ...artifactDetails(files.macArchive),
         gpuBackend: 'Metal 3',
         minOsVersion: 'macOS 11.0+',
         primary: false,
@@ -141,7 +148,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         os: 'linux',
         arch: 'x64',
         format: 'AppImage (x86_64)',
-        ...artifactDetails(`Kosh-${RELEASE_VERSION}-x86_64.AppImage`),
+        ...artifactDetails(files.x64AppImage),
         gpuBackend: 'Vulkan 1.3',
         minOsVersion: 'glibc 2.35+ · Wayland / X11',
         primary: true,
@@ -151,7 +158,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         os: 'linux',
         arch: 'arm64',
         format: 'AppImage (ARM64)',
-        ...artifactDetails(`Kosh-${RELEASE_VERSION}-aarch64.AppImage`),
+        ...artifactDetails(files.arm64AppImage),
         gpuBackend: 'Vulkan 1.3',
         minOsVersion: 'glibc 2.35+ · Wayland / X11',
         primary: true,
@@ -161,7 +168,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         os: 'linux',
         arch: 'x64',
         format: 'Debian / Ubuntu (.deb)',
-        ...artifactDetails(`Kosh-${RELEASE_VERSION}-amd64.deb`),
+        ...artifactDetails(files.deb),
         gpuBackend: 'Vulkan 1.3',
         minOsVersion: 'Ubuntu 22.04+ / Debian 12+',
         primary: false,
@@ -199,8 +206,8 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         id: 'flatpak',
         label: 'Flathub (Manifest)',
         command: 'flatpak-builder --user --install --force-clean build-dir packaging/linux/flatpak/cd.cc.kosh.Kosh.yml',
-        note: 'Build locally from the repository. The Flathub submission is closed.',
-        registryUrl: `${GITHUB_REPO_URL}/tree/main/packaging/linux/flatpak`,
+        note: `Local build for Kosh ${FLATPAK_RECIPE.version}. The Flathub submission is closed.`,
+        registryUrl: FLATPAK_RECIPE.url,
         registryLabel: 'packaging/linux/flatpak',
         status: 'Manifest Verified',
       },
@@ -217,7 +224,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         os: 'windows',
         arch: 'x64',
         format: 'MSI Installer (.msi)',
-        ...artifactDetails(`Kosh-${RELEASE_VERSION}-x86_64.msi`),
+        ...artifactDetails(files.x64Msi),
         gpuBackend: 'DirectX 12',
         minOsVersion: 'Windows 10 21H2+ / 11',
         primary: true,
@@ -227,7 +234,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         os: 'windows',
         arch: 'arm64',
         format: 'ARM64 Installer (.msi)',
-        ...artifactDetails(`Kosh-${RELEASE_VERSION}-aarch64.msi`),
+        ...artifactDetails(files.arm64Msi),
         gpuBackend: 'DirectX 12',
         minOsVersion: 'Windows 11 ARM64',
         primary: true,
@@ -237,7 +244,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         os: 'windows',
         arch: 'x64',
         format: 'Portable Archive (.zip)',
-        ...artifactDetails(`Kosh-${RELEASE_VERSION}-x86_64-windows.zip`),
+        ...artifactDetails(files.windowsArchive),
         gpuBackend: 'DirectX 12',
         minOsVersion: 'Windows 10+ (No Admin)',
         primary: false,

@@ -1,4 +1,4 @@
-import { GITHUB_RELEASE_URL, GITHUB_REPO_URL, RELEASE_BASE_URL, RELEASE_VERSION } from './osDetect';
+import { FLATPAK_RECIPE, GITHUB_RELEASE_URL, GITHUB_REPO_URL, RELEASE_BASE_URL, RELEASE_VERSION } from './osDetect';
 
 export type RegistryOsFilter = 'all' | 'macos' | 'windows' | 'linux' | 'cross-platform';
 
@@ -230,14 +230,14 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
     secondaryLinks: [
       {
         label: 'Flatpak Manifest',
-        url: `${GITHUB_REPO_URL}/tree/main/packaging/linux/flatpak`,
+        url: FLATPAK_RECIPE.url,
       },
       {
         label: 'AppStream MetaInfo',
         url: `${GITHUB_REPO_URL}/blob/main/packaging/linux/cd.cc.kosh.Kosh.metainfo.xml`,
       },
     ],
-    notes: 'Build from the repository using Flatpak Builder. The previous submission was closed because the checklist was incomplete.',
+    notes: `Build Kosh ${FLATPAK_RECIPE.version} locally with Flatpak Builder. The Flathub submission is closed.`,
   },
   {
     id: 'snapcraft',

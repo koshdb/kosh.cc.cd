@@ -17,9 +17,9 @@ for (const route of ROUTES) {
   if (html.includes('<!--$?-->') || html.includes('<!--$!-->')) {
     throw new Error(`Unresolved page content while prerendering ${route}`);
   }
-  const outputHtml = template
-    .replace('<!--ssr-head-->', head)
-    .replace('<!--ssr-outlet-->', html);
+  // A publisher name may contain literal replacement tokens such as $& or $$.
+  const outputHtml = template.replace(/<!--ssr-(head|outlet)-->/g,
+    (_, slot) => slot === 'head' ? head : html);
 
   const outPath =
     route === '/'

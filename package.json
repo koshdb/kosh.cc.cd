@@ -18,6 +18,7 @@
     "preview": "vite preview",
     "test": "tsx --test src/utils/*.test.ts",
     "clean": "rm -rf dist .ssr-tmp",
+    "verify": "node scripts/check-registry.mjs && npm run lint && npm test && npm run build",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

@@ -30,6 +30,8 @@ test('catalog driver icons and theme previews have complete sources', () => {
 
 test('SQL pack downloads match their manifest digests and have no executable entry point', () => {
   for (const pack of catalog.extensions) {
+    assert.match(pack.id, /^[a-z0-9-]+$/);
+    assert.equal(pack.path, '/catalog/' + pack.id + '/' + pack.sha256 + '/extension.toml');
     const file = readFileSync('public' + pack.path, 'utf8');
     assert.ok(file.includes('id = "' + pack.id + '"'));
     assert.doesNotMatch(file, /entry_script|entry_lua|executable|\[driver\]/);

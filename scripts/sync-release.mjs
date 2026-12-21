@@ -1,3 +1,4 @@
+import { validateInstallers } from '../src/utils/installerFiles.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
@@ -36,6 +37,7 @@ assert.equal(Object.keys(sha256).length, data.assets.length - 1);
 const checksumFile = data.assets.find(a => a.name === 'SHA256SUMS.txt');
 sizes[checksumFile.name] = checksumFile.size;
 for (const [os, urls] of Object.entries(artifacts)) assert.ok(urls.length, os);
+validateInstallers(version, sha256, sizes);
 const notes = data.body.split('### Package Managers')[0].trim();
 const manifest = {
   version, tag, prerelease: false, releaseUrl: data.url, checksumsUrl: base + '/SHA256SUMS.txt',
