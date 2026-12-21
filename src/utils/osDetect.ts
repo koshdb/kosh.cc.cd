@@ -53,9 +53,16 @@ export const RELEASE_BASE_URL = `${GITHUB_REPO_URL}/releases/download/${RELEASE_
 export const SHA256SUMS_URL = `${RELEASE_BASE_URL}/SHA256SUMS.txt`;
 
 const files = installerFiles(RELEASE_VERSION);
+const flatpakRevision = '67078a356ed6fac62578855a322e29e75863ed0a';
 export const FLATPAK_RECIPE = {
   version: '0.5.7',
-  url: GITHUB_REPO_URL + '/tree/67078a356ed6fac62578855a322e29e75863ed0a/packaging/linux/flatpak',
+  url: `${GITHUB_REPO_URL}/tree/${flatpakRevision}/packaging/linux/flatpak`,
+  command: [
+    `git clone --filter=blob:none --no-checkout ${GITHUB_REPO_URL}.git kosh-flatpak`,
+    'cd kosh-flatpak',
+    `git checkout --detach ${flatpakRevision}`,
+    'flatpak-builder --user --install --force-clean build-dir packaging/linux/flatpak/cd.cc.kosh.Kosh.yml',
+  ].join(' && '),
 };
 
 function artifactDetails(filename: string) {
@@ -205,7 +212,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
       {
         id: 'flatpak',
         label: 'Flathub (Manifest)',
-        command: 'flatpak-builder --user --install --force-clean build-dir packaging/linux/flatpak/cd.cc.kosh.Kosh.yml',
+        command: FLATPAK_RECIPE.command,
         note: `Local build for Kosh ${FLATPAK_RECIPE.version}. The Flathub submission is closed.`,
         registryUrl: FLATPAK_RECIPE.url,
         registryLabel: 'packaging/linux/flatpak',

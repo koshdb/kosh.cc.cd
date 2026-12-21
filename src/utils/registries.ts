@@ -88,7 +88,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
         url: `${GITHUB_REPO_URL}/blob/main/packaging/windows/chocolatey/kosh.nuspec`,
       },
     ],
-    notes: `Automated v${RELEASE_VERSION} .nupkg pushed to push.chocolatey.org (awaiting Chocolatey moderation).`,
+    notes: 'Check the Chocolatey package page for the published version and moderation status.',
   },
   {
     id: 'winget',
@@ -224,7 +224,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
     packageId: 'cd.cc.kosh.Kosh',
     status: 'recipe-ready',
     statusLabel: 'Local build',
-    command: 'flatpak-builder --user --install --force-clean build-dir packaging/linux/flatpak/cd.cc.kosh.Kosh.yml',
+    command: FLATPAK_RECIPE.command,
     primaryUrl: 'https://github.com/flathub/flathub/pull/11653',
     primaryLinkLabel: 'flathub#11653 Archive',
     secondaryLinks: [
