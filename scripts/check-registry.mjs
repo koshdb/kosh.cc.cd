@@ -39,14 +39,20 @@ try {
     assert.equal(listing.repository, 'https://github.com/koshdb/' + repo);
     return readSource(repo, listing.revision, path);
   }
-  const snippets = officialFile('sql-essentials', 'plugins', 'plugins/sql-essentials/extension.toml');
-  const digest = createHash('sha256').update(snippets).digest('hex');
-  assert.ok(readFileSync(join(root, 'public/catalog/sql-essentials', digest, 'extension.toml')).equals(snippets),
-    'SQL Essentials differs from the registered plugin');
-  const themes = officialFile('themes', 'packages', 'catalog/themes.json');
   const catalog = JSON.parse(readFileSync(join(root, 'src/utils/catalog.json'), 'utf8'));
+  for (const id of ['sql-essentials', 'query-recipes']) {
+    const manifest = officialFile(id, 'plugin-' + id, 'extension.toml');
+    const digest = createHash('sha256').update(manifest).digest('hex');
+    assert.equal(catalog.extensions.find(item => item.id === id)?.sha256, digest);
+    assert.ok(readFileSync(join(root, 'public/catalog', id, digest, 'extension.toml')).equals(manifest));
+  }
+  const themes = officialFile('themes', 'package-themes', 'themes.json');
   assert.deepEqual(catalog.themes, JSON.parse(themes.toString()), 'Theme previews differ from the registered package');
-  console.log('Verified registry, SQL Essentials and theme catalog at', revision);
+  for (const id of ['estuary', 'glacier']) {
+    const theme = officialFile('themes', 'package-themes', 'extras/' + id + '/theme.json');
+    assert.equal(catalog.themePacks.find(item => item.id === id)?.sha256, createHash('sha256').update(theme).digest('hex'));
+  }
+  console.log('Verified registry, snippets and themes at', revision);
 } finally {
   rmSync(dir, { recursive: true });
 }

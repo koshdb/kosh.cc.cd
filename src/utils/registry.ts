@@ -35,7 +35,7 @@ const OFFICIAL_OWNER_ID = 366121442;
 
 export function isOfficialEntry(entry: RegistryEntry): boolean {
   return entry.id.startsWith('koshdb/') && entry.ownerId === OFFICIAL_OWNER_ID &&
-    entry.repository === SOURCE_REPOSITORIES[entry.kind];
+    entry.repository === 'https://github.com/koshdb/' + entry.kind + '-' + entry.id.slice('koshdb/'.length);
 }
 
 export function matchesSource(entry: RegistryEntry, term: string): boolean {

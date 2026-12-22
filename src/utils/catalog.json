@@ -287,6 +287,46 @@
       "description": "Preview rows, group counts and find duplicates with three editable SQL snippets.",
       "path": "/catalog/sql-essentials/62308690b9f5dbb071b745202db344e1f9631402850c46c269b11acafd75c2fe/extension.toml",
       "sha256": "62308690b9f5dbb071b745202db344e1f9631402850c46c269b11acafd75c2fe"
+    },
+    {
+      "id": "query-recipes",
+      "name": "Query Recipes",
+      "description": "SQL templates for unmatched records, common table expressions, ranking and running totals.",
+      "version": "1.0.0",
+      "sha256": "967d86fbe9328ec58fb1e3ace09e70f28b0beccf2f8b86f6d3c06735f088b368",
+      "path": "/catalog/query-recipes/967d86fbe9328ec58fb1e3ace09e70f28b0beccf2f8b86f6d3c06735f088b368/extension.toml"
+    }
+  ],
+  "themePacks": [
+    {
+      "id": "estuary",
+      "name": "Estuary",
+      "mode": "dark",
+      "version": "1.0.0",
+      "description": "Deep teal with cool mint accents and warm row markers.",
+      "swatches": [
+        "#101F23",
+        "#73DFBB",
+        "#F0C078",
+        "#E2EEE9"
+      ],
+      "path": "/catalog/estuary/8730ba13194df18f46ca50ab9c1a737c9c5d265b6950c85cf09cf8648fbc5665/estuary.json",
+      "sha256": "8730ba13194df18f46ca50ab9c1a737c9c5d265b6950c85cf09cf8648fbc5665"
+    },
+    {
+      "id": "glacier",
+      "name": "Glacier",
+      "mode": "light",
+      "version": "1.0.0",
+      "description": "Frosted blue with indigo selections and copper highlights.",
+      "swatches": [
+        "#F5F8FD",
+        "#2F4BAC",
+        "#8C500B",
+        "#16273F"
+      ],
+      "path": "/catalog/glacier/2b7a84df47f759d2af995ff328584550c8c8f54745f7bfa935d657d8454ad903/glacier.json",
+      "sha256": "2b7a84df47f759d2af995ff328584550c8c8f54745f7bfa935d657d8454ad903"
     }
   ]
 }

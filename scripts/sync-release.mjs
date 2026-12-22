@@ -14,6 +14,7 @@ assert.ok(data.publishedAt && !data.isDraft && !data.isPrerelease);
 const sums = gh('release', 'download', tag, '-p', 'SHA256SUMS.txt', '-O', '-');
 const sha256 = {};
 const sizes = {};
+const driverSizes = {};
 const base = `https://github.com/${repo}/releases/download/${tag}`;
 const artifacts = { macos: [], windows: [], linux: [] };
 for (const line of sums.trim().split(/\r?\n/)) {
@@ -24,6 +25,7 @@ for (const line of sums.trim().split(/\r?\n/)) {
   const asset = data.assets.find(a => a.name === file);
   assert.equal(asset?.digest, 'sha256:' + hash, file);
   sha256[file] = hash;
+  if (file.startsWith("kosh-driver-")) driverSizes[file] = asset.size;
   // Verify the complete release, but only list app downloads on the downloads page.
   if (/^kosh-drivers?-/i.test(file)) continue;
   sizes[file] = asset.size;
@@ -55,5 +57,5 @@ pkg.version = lock.version = lock.packages[''].version = version;
 save('package.json', pkg);
 save('package-lock.json', lock);
 save('public/release-manifest.json', manifest);
-save('src/utils/latestRelease.json', { version, publishedAt: data.publishedAt, notes, sha256, sizes });
+save('src/utils/latestRelease.json', { version, publishedAt: data.publishedAt, notes, sha256, sizes, driverSizes });
 console.log('Verified', Object.keys(sha256).length, 'release digests for', tag);
