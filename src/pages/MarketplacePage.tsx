@@ -4,6 +4,7 @@ import { DatabaseEngineIcon } from '../components/DatabaseIcons';
 import { SourceRegistry } from '../components/SourceRegistry';
 import catalog from '../utils/catalog.json';
 import { DATABASE_ENGINES } from '../utils/databaseEngines';
+import { driverDownloads } from '../utils/driverDownloads';
 import { RELEASE_VERSION } from '../utils/osDetect';
 
 const sections = [
@@ -20,7 +21,8 @@ export function MarketplacePage({ route }: { route: Route }) {
   const drivers = route === '/extensions' ? [] : catalog.drivers.filter(d => match(d.name, d.family, d.id, 'driver'));
   const themes = route === '/drivers' ? [] : catalog.themes.filter(t => match(t.name, t.mode, 'theme'));
   const packs = route === '/drivers' ? [] : catalog.extensions.filter(p => match(p.name, p.description, 'extension'));
-  const total = drivers.length + themes.length + packs.length;
+  const extras = route === '/drivers' ? [] : catalog.themePacks.filter(t => match(t.name, t.mode, t.description, 'theme'));
+  const total = drivers.length + themes.length + packs.length + extras.length;
   const title = route === '/drivers' ? 'Database drivers' : route === '/extensions' ? 'Extensions & themes' : 'Marketplace';
   return (
     <article className="market mx-auto max-w-6xl px-5 pt-28 pb-28 md:px-10 md:pt-36">
@@ -56,7 +58,7 @@ export function MarketplacePage({ route }: { route: Route }) {
             <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--ink-muted)]">{p.description}</p>
             <div className="mt-5 flex flex-wrap gap-4 items-center text-sm">
               <a className="inline-flex min-h-10 items-center gap-2 rounded-md bg-[var(--cta-bg)] px-4 font-medium text-[var(--cta-ink)]" href={p.path} download="extension.toml"><ArrowDownToLine size={16}/> Download manifest</a>
-              <a href={p.path} className="underline underline-offset-4">View source</a>
+              <a href={`https://github.com/koshdb/plugin-${p.id}`} className="underline underline-offset-4">View source</a>
             </div>
             <details className="mt-4 text-sm"><summary className="cursor-pointer">Install and verify</summary>
               <p className="my-3 leading-relaxed">Save extension.toml in an empty folder. In Kosh, open Tools → Extensions &amp; Drivers and install that folder. The pack adds completions only. Replace the example names before running SQL.</p>
@@ -64,8 +66,9 @@ export function MarketplacePage({ route }: { route: Route }) {
             </details>
           </div>
           <div className="overflow-hidden rounded-lg border border-[var(--hairline)] bg-[var(--surface)] font-mono text-xs">
-            <div className="flex justify-between border-b border-[var(--hairline)] px-5 py-3 text-[var(--ink-muted)]"><span>duplicate_keys.sql</span><span>SQL</span></div>
-            <pre className="whitespace-pre-wrap break-words p-5 text-[13px] leading-6"><span className="text-[var(--accent-bright)]">SELECT</span> column_name, COUNT(*) AS occurrences{'\n'}<span className="text-[var(--accent-bright)]">FROM</span> table_name{'\n'}<span className="text-[var(--accent-bright)]">GROUP BY</span> column_name{'\n'}<span className="text-[var(--accent-bright)]">HAVING</span> COUNT(*) &gt; 1;</pre>
+            <div className="flex justify-between border-b border-[var(--hairline)] px-5 py-3 text-[var(--ink-muted)]"><span>{p.id === 'query-recipes' ? 'missing_match.sql' : 'duplicate_keys.sql'}</span><span>SQL</span></div>
+            {p.id === 'query-recipes' ? <pre className="whitespace-pre-wrap break-words p-5 text-[13px] leading-6">{'SELECT parent.id\nFROM parent\nWHERE NOT EXISTS (\n  SELECT 1 FROM child WHERE child.parent_id = parent.id\n);'}</pre> :
+            <pre className="whitespace-pre-wrap break-words p-5 text-[13px] leading-6"><span className="text-[var(--accent-bright)]">SELECT</span> column_name, COUNT(*) AS occurrences{'\n'}<span className="text-[var(--accent-bright)]">FROM</span> table_name{'\n'}<span className="text-[var(--accent-bright)]">GROUP BY</span> column_name{'\n'}<span className="text-[var(--accent-bright)]">HAVING</span> COUNT(*) &gt; 1;</pre>}
           </div>
         </section>
       ))}
@@ -74,6 +77,7 @@ export function MarketplacePage({ route }: { route: Route }) {
         <p className="mt-2 mb-5 text-sm text-[var(--ink-muted)]">Choose New Connection in Kosh v{RELEASE_VERSION} to set up a database. Driver availability depends on your build.</p>
         {drivers.map(driver => {
           const engine = DATABASE_ENGINES.find(e => e.id === driver.icon)!;
+          const downloads = driverDownloads(driver.family);
           return <details key={driver.id} className="group border-t border-[var(--hairline)]">
             <summary className="grid min-h-16 cursor-pointer list-none grid-cols-[28px_1fr_20px] items-center gap-4 hover:bg-[var(--surface)] sm:grid-cols-[28px_1fr_1fr_1fr_20px]">
               <span style={{color: engine.accentHex}}><DatabaseEngineIcon id={engine.id} className="size-6"/></span>
@@ -85,10 +89,30 @@ export function MarketplacePage({ route }: { route: Route }) {
             <div className="max-w-3xl pb-6 pl-11 text-sm leading-relaxed">
               <p>{engine.workbenchFeature}</p>
               <p className="mt-2 text-[var(--ink-muted)]">{engine.wireProtocol} · {engine.authModes}</p>
-              <a className="mt-3 inline-flex gap-2 items-center text-[var(--accent-bright)]" href="/download">Download Kosh <ArrowUpRight size={16}/></a>
+              <a className="mt-3 inline-flex gap-2 items-center text-[var(--accent-bright)]" href={`https://github.com/koshdb/driver-${driver.family}`}>Driver source <ArrowUpRight size={16}/></a>
+              {driver.family === 'mysql' ? <p className="mt-2">Included in <a className="underline" href="/download">Kosh v{RELEASE_VERSION}</a>.</p> : downloads.length > 0 && <div className="mt-4">
+                <h3 className="font-medium">Offline downloads · v{RELEASE_VERSION}</h3>
+                <p className="my-2 text-[var(--ink-muted)]">Match your desktop version, system and processor. Keep the file name and verify the SHA-256 digest. In builds with manual installation, open Drivers → From file. Otherwise use New Connection to fetch the driver.</p>
+                {downloads.map(d => <div key={d.file} className="border-t border-[var(--hairline)] py-3">
+                  <a className="inline-flex items-center gap-2 font-medium hover:underline" href={d.url}><ArrowDownToLine size={16}/>{d.label} · {(d.size / 1048576).toFixed(1)} MiB</a>
+                  <code className="mt-1 block break-all text-xs text-[var(--ink-muted)]">{d.hash}</code>
+                </div>)}
+              </div>}
             </div>
           </details>;
         })}
+      </section>}
+      {extras.length > 0 && <section className="mt-10 border-t border-[var(--hairline)] pt-8">
+        <h2 className="text-xl font-semibold">Downloadable themes</h2>
+        <p className="mt-2 text-sm text-[var(--ink-muted)]">Use Themes → From file in builds that support theme packs. Choose the JSON file, then preview the theme before applying it.</p>
+        <ul className="mt-5 grid gap-5 sm:grid-cols-2">{extras.map(t => <li key={t.id} className="min-w-0">
+          <div className="rounded-lg p-5 font-mono text-sm" style={{background: t.swatches[0], color: t.swatches[3]}}>
+            <span style={{color: t.swatches[1]}}>SELECT</span> id, total<br/><span style={{color: t.swatches[1]}}>FROM</span> orders<br/><span style={{color: t.swatches[1]}}>LIMIT</span> <span style={{color: t.swatches[2]}}>25</span>;
+          </div>
+          <a className="my-3 inline-flex items-center gap-2 font-medium hover:underline" href={t.path} download={t.id + '.json'}><ArrowDownToLine size={16}/> {t.name} · {t.mode}</a>
+          <p className="text-sm">{t.description}</p>
+          <code className="mt-2 block break-all text-xs text-[var(--ink-muted)]">SHA-256 {t.sha256}</code>
+        </li>)}</ul>
       </section>}
       {themes.length > 0 && <section className="mt-10 border-t border-[var(--hairline)] pt-8">
         <h2 className="text-xl font-semibold">Themes <span className="ml-2 font-mono text-sm text-[var(--ink-muted)]">{themes.length}</span></h2>

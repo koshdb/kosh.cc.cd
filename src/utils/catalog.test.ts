@@ -38,3 +38,28 @@ test('SQL pack downloads match their manifest digests and have no executable ent
     assert.equal(createHash('sha256').update(file).digest('hex'), pack.sha256);
   }
 });
+
+import { driverDownloads } from './driverDownloads.ts';
+import release from './latestRelease.json';
+
+test('each optional driver links only verified artifacts for all six targets', () => {
+  for (const family of new Set(catalog.drivers.map(d => d.family))) {
+    const files = driverDownloads(family);
+    assert.equal(files.length, family === 'mysql' ? 0 : 6);
+    for (const file of files) {
+      assert.ok(file.url.endsWith('/v' + release.version + '/' + file.file));
+      assert.equal(file.hash, (release.sha256 as Record<string,string>)[file.file]);
+    }
+  }
+  assert.deepEqual(driverDownloads('../untrusted'), []);
+});
+
+test('theme files match the downloadable previews', () => {
+  for (const pack of catalog.themePacks) {
+    const bytes = readFileSync('public' + pack.path);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), pack.sha256);
+    const theme = JSON.parse(bytes.toString());
+    assert.equal(theme.id, pack.id);
+    assert.equal(theme.is_dark, pack.mode === 'dark');
+  }
+});
