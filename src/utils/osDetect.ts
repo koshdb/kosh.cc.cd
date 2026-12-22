@@ -53,9 +53,9 @@ export const RELEASE_BASE_URL = `${GITHUB_REPO_URL}/releases/download/${RELEASE_
 export const SHA256SUMS_URL = `${RELEASE_BASE_URL}/SHA256SUMS.txt`;
 
 const files = installerFiles(RELEASE_VERSION);
-const flatpakRevision = '67078a356ed6fac62578855a322e29e75863ed0a';
+const flatpakRevision = '3c77da89c92b264af0fd225dae7116f02d187c1b';
 export const FLATPAK_RECIPE = {
-  version: '0.5.7',
+  version: '0.6.1',
   url: `${GITHUB_REPO_URL}/tree/${flatpakRevision}/packaging/linux/flatpak`,
   command: [
     `git clone --filter=blob:none --no-checkout ${GITHUB_REPO_URL}.git kosh-flatpak`,

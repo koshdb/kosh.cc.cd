@@ -28,14 +28,14 @@ Author: Amit Anand (Unstring)
 
 ## Verification, Registries & Releases
 - Interactive Registry Matrix: `https://kosh.cc.cd/download#registries` and Complete Asset Table: `https://kosh.cc.cd/download#all-release-assets`.
-- Latest stable release: `v0.5.7` (`https://github.com/koshdb/kosh/releases/tag/v0.5.7`) with `SHA256SUMS.txt` (`https://github.com/koshdb/kosh/releases/download/v0.5.7/SHA256SUMS.txt`) and `https://kosh.cc.cd/release-manifest.json`.
+- Latest stable release: `v0.6.1` (`https://github.com/koshdb/kosh/releases/tag/v0.6.1`) with `SHA256SUMS.txt` (`https://github.com/koshdb/kosh/releases/download/v0.6.1/SHA256SUMS.txt`) and `https://kosh.cc.cd/release-manifest.json`.
 - Live package managers & repositories:
   - Homebrew Cask (macOS): `brew install --cask koshdb/tap/kosh` (`https://github.com/koshdb/homebrew-tap`)
   - Scoop Bucket (Windows): `scoop bucket add koshdb https://github.com/koshdb/scoop-bucket && scoop install kosh` (`https://github.com/koshdb/scoop-bucket`)
   - Nix Flake (Linux): `nix run github:koshdb/kosh` (`https://github.com/koshdb/kosh/blob/main/flake.nix`)
-  - Direct APT `.deb` / DNF `.rpm` / `.AppImage` / `.msi` / `.msix` / Cargo binaries (`https://github.com/koshdb/kosh/releases/tag/v0.5.7`)
+  - Direct APT `.deb` / DNF `.rpm` / `.AppImage` / `.msi` / `.msix` / Cargo binaries (`https://github.com/koshdb/kosh/releases/tag/v0.6.1`)
 - Upstream submissions & in-repo recipes:
-  - Chocolatey: `choco install kosh` (`https://community.chocolatey.org/packages/kosh`, `kosh.0.5.7.nupkg` submitted)
+  - Chocolatey: `choco install kosh` (`https://community.chocolatey.org/packages/kosh`, `kosh.0.6.1.nupkg` submitted)
   - Winget: `winget install cd.cc.kosh.Kosh` (`https://github.com/microsoft/winget-pkgs/pull/508348`)
   - AppImageHub: `https://github.com/AppImage/appimage.github.io/pull/13787`
   - Arch Linux AUR (`kosh` & `kosh-bin`): `https://github.com/koshdb/kosh/tree/main/packaging/linux/arch`
