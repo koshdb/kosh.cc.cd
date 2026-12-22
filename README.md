@@ -4,7 +4,7 @@ Official website, documentation hub, live release portal, and machine-readable i
 
 - **Live Website**: [https://kosh.cc.cd](https://kosh.cc.cd)
 - **Desktop IDE Repository**: [`koshdb/kosh`](https://github.com/koshdb/kosh)
-- **Latest Release**: [`v0.5.4`](https://github.com/koshdb/kosh/releases/tag/v0.5.4) · [`SHA256SUMS.txt`](https://github.com/koshdb/kosh/releases/download/v0.5.4/SHA256SUMS.txt)
+- **Latest Release**: [`v0.6.1`](https://github.com/koshdb/kosh/releases/tag/v0.6.1) · [`SHA256SUMS.txt`](https://github.com/koshdb/kosh/releases/download/v0.6.1/SHA256SUMS.txt)
 - **License**: [`Apache-2.0`](LICENSE) — Copyright 2026 Amit Anand
 
 ---
@@ -23,7 +23,7 @@ Official website, documentation hub, live release portal, and machine-readable i
 
 | Endpoint | Role |
 | --- | --- |
-| [`/release-manifest.json`](https://kosh.cc.cd/release-manifest.json) | Auto-updater fallback metadata and verified SHA-256 checksums (`v0.5.4`) |
+| [`/release-manifest.json`](https://kosh.cc.cd/release-manifest.json) | Auto-updater fallback metadata and verified SHA-256 checksums (`v0.6.1`) |
 | [`/llms.txt`](https://kosh.cc.cd/llms.txt) & [`/llms-full.txt`](https://kosh.cc.cd/llms-full.txt) | Structured technical overview and registry directory for AI assistants |
 | [`/sitemap.xml`](https://kosh.cc.cd/sitemap.xml) & [`/robots.txt`](https://kosh.cc.cd/robots.txt) | Search crawler indexing rules and route sitemap |
 | [`/.well-known/org.flathub.VerifiedApps.txt`](https://kosh.cc.cd/.well-known/org.flathub.VerifiedApps.txt) | Flathub verified domain token (`text/plain; charset=utf-8` via `public/_headers`) |
@@ -38,7 +38,7 @@ Official website, documentation hub, live release portal, and machine-readable i
 | **Scoop Bucket** (Windows) | `scoop bucket add koshdb https://github.com/koshdb/scoop-bucket && scoop install kosh` | [`koshdb/scoop-bucket`](https://github.com/koshdb/scoop-bucket) |
 | **Chocolatey** (Windows, Submitted) | `choco install kosh` | [`community.chocolatey.org/packages/kosh`](https://community.chocolatey.org/packages/kosh) |
 | **Winget** (Windows, PR Open) | `winget install cd.cc.kosh.Kosh` | [`microsoft/winget-pkgs#508348`](https://github.com/microsoft/winget-pkgs/pull/508348) |
-| **AppImageHub** (Linux, PR Open) | Portable `Kosh-0.5.4-x86_64.AppImage` | [`AppImage/appimage.github.io#13787`](https://github.com/AppImage/appimage.github.io/pull/13787) |
+| **AppImageHub** (Linux, PR Open) | Portable `Kosh-0.6.1-x86_64.AppImage` | [`AppImage/appimage.github.io#13787`](https://github.com/AppImage/appimage.github.io/pull/13787) |
 | **Nix Flake** (Linux) | `nix run github:koshdb/kosh` | [`flake.nix`](https://github.com/koshdb/kosh/blob/main/flake.nix) |
 | **Debian / Fedora / AUR / Flathub / Snap / Cargo / MSIX** | Listed with links & commands on `/download#registries` | [`src/utils/registries.ts`](src/utils/registries.ts) |
 
@@ -67,6 +67,26 @@ npm run lint
 npm test
 npm run build
 
-# Deploy static dist/ output to Cloudflare Pages
-npx wrangler pages deploy dist --project-name=kosh-cc-cd --branch=main
+# Verify pinned sources, type-check, test and rebuild before a direct deployment
+npm run verify && npx wrangler pages deploy dist --project-name=kosh-cc-cd --branch=main
 ```
+
+## Updating downloads
+
+After GitHub publishes a stable release, run `npm run release:sync -- vX.Y.Z` with its actual tag.
+The script checks each entry in SHA256SUMS.txt against its GitHub asset digest, then updates
+the updater manifest, download metadata, package version and documentation. Run
+`npm run verify` before deploying. Check registry review
+statuses independently because a GitHub release does not imply registry approval.
+
+## Marketplace sources
+
+Use the same verification for previews and production. If a pinned source is unavailable, keep the last successful deployment live. A failed check stops publication. Retain previous SQL pack directories when adding a new digest so that an open page can still download the exact bytes it lists.
+
+The Cloudflare zone redirect for `extensions.kosh.cc.cd` belongs in Redirect Rules. Its target is `https://kosh.cc.cd/marketplace/`. Pages path redirects apply to all hostnames on this project.
+
+The [marketplace](https://kosh.cc.cd/marketplace) keeps the [catalog](https://kosh.cc.cd/catalog.json) separate from the [registry](https://kosh.cc.cd/registry.json). The catalog lists desktop driver families, theme previews and data packs. The registry links to pinned revisions under each publisher's namespace. A registration grants no permissions and does not install code.
+
+Read the [registration guide](https://github.com/koshdb/registry/blob/main/CONTRIBUTING.md) before submitting a driver, plugin or package.
+
+For a snapshot update, review the upstream [registry](https://github.com/koshdb/registry) commit, write its full 40-character lowercase revision to `registry.lock` on one line and copy that revision's `index.json` to `src/utils/registry.json` byte for byte. Run `node scripts/check-registry.mjs` to compare the snapshot with the pinned upstream Git blob. The same check reads the official plugin and package repositories at their registered revisions and compares the downloadable SQL Essentials manifest and all theme previews. It never fetches community code. This is the only registry check that requires network access. Run `npm run lint`, `npm test` and `npm run build` before submitting both files together.

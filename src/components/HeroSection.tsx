@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowDownToLine, ArrowRight, Check, Copy, Terminal } from 'lucide-react';
 import {
@@ -13,10 +13,11 @@ import {
   type DetectedEnvironment,
 } from '../utils/osDetect';
 import type { LiveGitHubRelease } from '../utils/githubReleases';
-import { prefersReducedMotion } from '../utils/webglDetect';
+import { prefersReducedMotion, supportsWebGL2 } from '../utils/webglDetect';
 import { DatabaseEngineIcon } from './DatabaseIcons';
-import { HeroShaderCanvas } from './HeroShaderCanvas';
 import { HeroWordmark } from './HeroWordmark';
+
+const HeroShaderCanvas = lazy(() => import('./HeroShaderCanvas').then(m => ({ default: m.HeroShaderCanvas })));
 
 interface HeroSectionProps {
   env: DetectedEnvironment;
@@ -31,6 +32,8 @@ export function HeroSection({
   onJumpToDownload,
   onSelectEngine,
 }: HeroSectionProps) {
+  const [loadShader, setLoadShader] = useState(false);
+  useEffect(() => setLoadShader(supportsWebGL2()), []);
   const [copiedCli, setCopiedCli] = useState(false);
   const [featuredEngineId, setFeaturedEngineId] = useState<EngineId>('postgresql');
   const reducedMotion = prefersReducedMotion();
@@ -68,7 +71,7 @@ export function HeroSection({
       data-hero-section="true"
       className="relative flex min-h-[100svh] flex-col overflow-x-clip bg-[var(--canvas)] pt-[52px]"
     >
-      <HeroShaderCanvas />
+      {loadShader && <Suspense fallback={null}><HeroShaderCanvas /></Suspense>}
 
       {/* Editorial vertical architectural datum rails on desktop edges */}
       <div

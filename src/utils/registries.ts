@@ -1,4 +1,4 @@
-import { GITHUB_RELEASE_URL, GITHUB_REPO_URL, RELEASE_BASE_URL, RELEASE_VERSION } from './osDetect';
+import { FLATPAK_RECIPE, GITHUB_RELEASE_URL, GITHUB_REPO_URL, RELEASE_BASE_URL, RELEASE_VERSION } from './osDetect';
 
 export type RegistryOsFilter = 'all' | 'macos' | 'windows' | 'linux' | 'cross-platform';
 
@@ -88,7 +88,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
         url: `${GITHUB_REPO_URL}/blob/main/packaging/windows/chocolatey/kosh.nuspec`,
       },
     ],
-    notes: `Automated v${RELEASE_VERSION} .nupkg pushed to push.chocolatey.org (awaiting Chocolatey moderation).`,
+    notes: 'Check the Chocolatey package page for the published version and moderation status.',
   },
   {
     id: 'winget',
@@ -107,7 +107,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
         url: `${GITHUB_REPO_URL}/tree/main/packaging/windows/winget`,
       },
     ],
-    notes: 'Multi-file 1.10.0 WiX MSI manifests (x64 & ARM64 with extracted ProductCode GUIDs) submitted upstream.',
+    notes: 'The initial submission awaits the Microsoft contributor agreement and review.',
   },
   {
     id: 'windows-msix',
@@ -176,7 +176,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
         url: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-aarch64.AppImage`,
       },
     ],
-    notes: 'Portable x86_64 & ARM64 AppImages live; upstream Firejail catalog test flagged missing bundled libxkbcommon-x11.so.0 for next release.',
+    notes: 'AppImageHub reported a blank window during the offline Linux test. The listing awaits a corrected build and retest.',
   },
   {
     id: 'nix-flake',
@@ -214,7 +214,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
         url: `${GITHUB_REPO_URL}/tree/main/packaging/linux/arch/kosh-bin`,
       },
     ],
-    notes: 'Both source (kosh) and .deb-backed (kosh-bin) PKGBUILDs + .SRCINFO are synced for v0.5.4 (ready for AUR push once SSH key is linked).',
+    notes: 'Arch source and binary recipes are available in the Kosh repository. AUR publication is pending.',
   },
   {
     id: 'flathub',
@@ -222,22 +222,22 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
     platform: 'Linux',
     osGroup: 'linux',
     packageId: 'cd.cc.kosh.Kosh',
-    status: 'pending-history',
-    statusLabel: 'Manifest Verified',
-    command: 'flatpak-builder --user --install --force-clean build-dir cd.cc.kosh.Kosh.yml',
+    status: 'recipe-ready',
+    statusLabel: 'Local build',
+    command: FLATPAK_RECIPE.command,
     primaryUrl: 'https://github.com/flathub/flathub/pull/11653',
     primaryLinkLabel: 'flathub#11653 Archive',
     secondaryLinks: [
       {
         label: 'Flatpak Manifest',
-        url: `${GITHUB_REPO_URL}/tree/main/packaging/linux/flatpak`,
+        url: FLATPAK_RECIPE.url,
       },
       {
         label: 'AppStream MetaInfo',
         url: `${GITHUB_REPO_URL}/blob/main/packaging/linux/cd.cc.kosh.Kosh.metainfo.xml`,
       },
     ],
-    notes: 'Offline Freedesktop 25.08 + cargo-sources.json build & flatpak-builder-lint pass with 0 errors; awaiting repo history age before manual Flathub resubmission.',
+    notes: `Build Kosh ${FLATPAK_RECIPE.version} locally with Flatpak Builder. The Flathub submission is closed.`,
   },
   {
     id: 'snapcraft',

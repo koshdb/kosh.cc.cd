@@ -249,6 +249,7 @@ export function Navbar({
   const activeMega = openMenu ? megaMenus[openMenu] : null;
 
   const navLinks: { route: SiteRoute; label: string }[] = [
+    { route: '/marketplace', label: 'Marketplace' },
     { route: '/engines', label: 'Engines' },
     { route: '/releases', label: 'Releases' },
     { route: '/docs', label: 'Docs' },
@@ -582,6 +583,7 @@ export function Navbar({
                   <nav aria-label="Pages navigation" className="divide-y divide-[var(--hairline)]">
                     {[
                       { route: '/' as SiteRoute, label: 'Overview' },
+                      { route: '/marketplace' as SiteRoute, label: 'Marketplace' },
                       { route: '/engines' as SiteRoute, label: '11 Supported DB Engines' },
                       { route: '/releases' as SiteRoute, label: `Release Notes (v${activeVersion})` },
                       { route: '/docs' as SiteRoute, label: 'Docs, Shortcuts & Vault' },

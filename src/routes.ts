@@ -1,6 +1,6 @@
 import { RELEASE_VERSION } from './utils/osDetect';
 
-export type SiteRoute = '/' | '/engines' | '/download' | '/releases' | '/docs';
+export type SiteRoute = '/' | '/marketplace' | '/drivers' | '/extensions' | '/engines' | '/download' | '/releases' | '/docs';
 
 export interface RouteSeoMeta {
   route: SiteRoute;
@@ -11,10 +11,11 @@ export interface RouteSeoMeta {
   jsonLd: Record<string, unknown>;
 }
 
-export const SITE_ROUTES: SiteRoute[] = ['/', '/engines', '/download', '/releases', '/docs'];
+export const SITE_ROUTES: SiteRoute[] = ['/', '/marketplace', '/drivers', '/extensions', '/engines', '/download', '/releases', '/docs'];
 
 export function normalizeRoute(pathname: string): SiteRoute {
   const trimmed = pathname.replace(/\/+$/, '') || '/';
+  if (trimmed === '/marketplace' || trimmed === '/drivers' || trimmed === '/extensions') return trimmed;
   if (trimmed === '/engines') return '/engines';
   if (trimmed === '/download') return '/download';
   if (trimmed === '/releases') return '/releases';
@@ -36,6 +37,21 @@ export function getRouteSeoMeta(route: SiteRoute): RouteSeoMeta {
   });
 
   switch (route) {
+    case '/marketplace':
+    case '/drivers':
+    case '/extensions': {
+      const [label, description] = {
+        '/marketplace': ['Marketplace', 'Browse Kosh drivers, SQL snippets and themes. Check source revisions and permissions or register a driver, plugin or package.'],
+        '/drivers': ['Database drivers', 'Find the Kosh driver for your database, check the protocol and see how to connect from the desktop app.'],
+        '/extensions': ['Extensions and themes', 'Preview light and dark Kosh themes. Download the open SQL Essentials extension and check its SHA-256 digest.'],
+      }[route];
+      return {
+        route, label, description,
+        title: label + ' — Kosh',
+        canonical: origin + route,
+        jsonLd: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: label, description, url: origin + route },
+      };
+    }
     case '/engines':
       return {
         route,
@@ -52,7 +68,7 @@ export function getRouteSeoMeta(route: SiteRoute): RouteSeoMeta {
         label: 'Download',
         title: `Download Kosh v${RELEASE_VERSION} — Installers & Package Registries`,
         description:
-          'Download signed native Kosh binaries (.dmg, .pkg, .AppImage, .deb, .rpm, .msi, .msix) or install via Homebrew tap, Scoop bucket, Chocolatey, Winget, Nix, AUR, and SHA-256 verification.',
+          'Download native Kosh binaries (.dmg, .pkg, .AppImage, .deb, .rpm, .msi, .msix) or install via Homebrew tap, Scoop bucket, Chocolatey, Winget, Nix, AUR, and SHA-256 verification.',
         canonical: `${origin}/download`,
         jsonLd: baseBreadcrumb('Download Kosh', '/download'),
       };
