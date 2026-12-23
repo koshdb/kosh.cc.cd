@@ -7,6 +7,7 @@ import {
   SHA256SUMS_URL,
   GITHUB_RELEASE_URL,
   getArtifactsForSelection,
+  getPackageManagers,
   type DetectedEnvironment,
   type DownloadArtifact,
   type TargetArch,
@@ -85,7 +86,8 @@ export function DownloadSection({
       downloadPath: liveMatch.downloadUrl,
     };
   });
-  const activePm = platform.packageManagers[selectedPmIndex] || platform.packageManagers[0];
+  const packageManagers = getPackageManagers(selectedOs, selectedArch);
+  const activePm = packageManagers[selectedPmIndex] || packageManagers[0];
 
   const handleSelectOs = (os: TargetOS) => {
     setUserOverrodeOs(true);
@@ -107,7 +109,7 @@ export function DownloadSection({
   };
 
   const handlePmKeyDown = (e: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
-    const count = platform.packageManagers.length;
+    const count = packageManagers.length;
     if (count === 0) return;
     let nextIdx = -1;
     if (e.key === 'ArrowRight') nextIdx = (index + 1) % count;
@@ -125,7 +127,8 @@ export function DownloadSection({
       await navigator.clipboard.writeText(text);
       setLiveAnnouncement(`Copied ${label} to clipboard.`);
     } catch {
-      setLiveAnnouncement(`Selected ${label}.`);
+      setLiveAnnouncement(`Clipboard unavailable. Select and copy the ${label} manually.`);
+      return;
     }
     setCopiedId(key);
     window.setTimeout(() => {
@@ -223,6 +226,7 @@ export function DownloadSection({
                     aria-pressed={selected}
                     onClick={() => {
                       setUserOverrodeOs(true);
+                      setCopiedId(null);
                       setSelectedArch(arch);
                     }}
                     className={`px-3.5 py-2 font-mono text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer border-r last:border-r-0 border-[var(--hairline)] ${
@@ -276,7 +280,7 @@ export function DownloadSection({
         <div
           ref={artifactListRef}
           data-testid="download-artifact-grid"
-          className="relative grid grid-cols-1 gap-5 md:grid-cols-3"
+          className={`relative grid grid-cols-1 gap-5 ${artifacts.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}
         >
           {artifacts.map((artifact) => {
             const isRecommended = artifact.arch === selectedArch && artifact.primary;
@@ -291,7 +295,7 @@ export function DownloadSection({
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 font-mono text-xs text-[var(--ink-faint)] mb-3">
-                    <span className="uppercase text-[var(--ink-strong)]">{artifact.arch}</span>
+                    <span className="uppercase text-[var(--ink-strong)]">{artifact.os === 'macos' ? 'Universal' : artifact.arch}</span>
                     {isRecommended && (
                       <span className="text-[var(--success)] font-semibold">Recommended</span>
                     )}
@@ -393,7 +397,7 @@ export function DownloadSection({
               role="tablist"
               aria-label="Package managers"
             >
-              {platform.packageManagers.map((pm, idx) => {
+              {packageManagers.map((pm, idx) => {
                 const selected = idx === selectedPmIndex;
                 return (
                   <button

@@ -8,7 +8,9 @@ export function installerFiles(version) {
     x64AppImage: prefix + 'x86_64.AppImage',
     arm64AppImage: prefix + 'aarch64.AppImage',
     deb: prefix + 'amd64.deb',
+    arm64Deb: prefix + 'arm64.deb',
     rpm: prefix + 'x86_64.rpm',
+    arm64Rpm: prefix + 'aarch64.rpm',
     x64Msix: prefix + 'x86_64.msix',
     arm64Msix: prefix + 'aarch64.msix',
     chocolatey: 'kosh.' + version + '.nupkg',
@@ -16,6 +18,7 @@ export function installerFiles(version) {
     x64Msi: prefix + 'x86_64.msi',
     arm64Msi: prefix + 'aarch64.msi',
     windowsArchive: prefix + 'x86_64-windows.zip',
+    arm64WindowsArchive: prefix + 'aarch64-windows.zip',
   };
 }
 

@@ -52,7 +52,42 @@ export const GITHUB_RELEASE_URL = `${GITHUB_REPO_URL}/releases/tag/${RELEASE_TAG
 export const RELEASE_BASE_URL = `${GITHUB_REPO_URL}/releases/download/${RELEASE_TAG}`;
 export const SHA256SUMS_URL = `${RELEASE_BASE_URL}/SHA256SUMS.txt`;
 
+export const CARGO_INSTALL = `cargo install --git ${GITHUB_REPO_URL} --tag ${RELEASE_TAG} desktop-application --locked --features bundled`;
 const files = installerFiles(RELEASE_VERSION);
+
+export function installerCommand(id: 'deb' | 'rpm' | 'msi', arch: TargetArch): PackageCommand & { registryUrl: string } {
+  const arm = arch === 'arm64';
+  const names = {
+    deb: arm ? files.arm64Deb : files.deb,
+    rpm: arm ? files.arm64Rpm : files.rpm,
+    msi: arm ? files.arm64Msi : files.x64Msi,
+  };
+  const filename = names[id];
+  const registryUrl = `${RELEASE_BASE_URL}/${filename}`;
+  const common = { id, registryUrl, registryLabel: `Download .${id}`, status: 'Live' as const };
+  if (id === 'msi') {
+    return {
+      ...common, label: 'PowerShell (.msi)', command: `curl.exe -fsSLO ${registryUrl}`,
+      note: `Download the ${arm ? 'ARM64' : 'x64'} MSI from GitHub Releases.`,
+    };
+  }
+  return {
+    ...common, label: id === 'deb' ? 'Debian / Ubuntu' : 'Fedora / RHEL',
+    command: `curl -fsSLO ${registryUrl} && sudo ${id === 'deb' ? 'apt' : 'dnf'} install ./${filename}`,
+    note: `Download and install the ${arm ? 'ARM64' : 'x86_64'} package.`,
+  };
+}
+
+export function getPackageManagers(os: TargetOS, arch: TargetArch) {
+  const options = RELEASE_CATALOG[os].packageManagers;
+  if (arch === 'x64') return options;
+  return options.map(item =>
+    item.id === 'deb' || item.id === 'rpm' || item.id === 'msi'
+      ? installerCommand(item.id, arch)
+      : item,
+  );
+}
+
 const flatpakRevision = 'ccd208fc3efea889f4e2ce7701985a1d5b51b2c4';
 export const FLATPAK_RECIPE = {
   version: '0.6.3',
@@ -90,7 +125,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         format: 'Universal DMG (Apple Silicon & Intel)',
         ...artifactDetails(files.dmg),
         gpuBackend: 'Metal 3',
-        minOsVersion: 'macOS 11.0+ (M1–M4 & Intel)',
+        minOsVersion: 'macOS 11.0+ (Apple silicon and Intel)',
         primary: true,
       },
       {
@@ -128,7 +163,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         id: 'pkg',
         label: 'macOS .pkg',
         command: `curl -fsSLO ${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-universal.pkg`,
-        note: 'Installs cleanly into /Applications via macOS Installer.',
+        note: 'The PKG has no publisher signature. Check the file digest before installation.',
         registryUrl: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-universal.pkg`,
         registryLabel: 'Download .pkg',
         status: 'Live',
@@ -136,8 +171,8 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
       {
         id: 'cargo',
         label: 'Cargo',
-        command: `cargo install --git ${GITHUB_REPO_URL} desktop-application --locked`,
-        note: 'Builds directly from source with Rust 1.85+ toolchain.',
+        command: CARGO_INSTALL,
+        note: 'Build the tagged release with all drivers using stable Rust.',
         registryUrl: GITHUB_REPO_URL,
         registryLabel: 'koshdb/kosh',
         status: 'Live',
@@ -180,26 +215,30 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         minOsVersion: 'Ubuntu 22.04+ / Debian 12+',
         primary: false,
       },
+      {
+        id: 'linux-arm64-deb',
+        os: 'linux',
+        arch: 'arm64',
+        format: 'Debian / Ubuntu (.deb)',
+        ...artifactDetails(files.arm64Deb),
+        gpuBackend: 'Vulkan 1.3',
+        minOsVersion: 'Ubuntu 22.04+ / Debian 12+',
+        primary: false,
+      },
+      ...(['x64', 'arm64'] as const).map((arch): DownloadArtifact => ({
+        id: `linux-${arch}-rpm`,
+        os: 'linux',
+        arch,
+        format: 'Fedora / RHEL (.rpm)',
+        ...artifactDetails(arch === 'arm64' ? files.arm64Rpm : files.rpm),
+        gpuBackend: 'Vulkan 1.3',
+        minOsVersion: 'glibc 2.35+ · Wayland / X11',
+        primary: false,
+      })),
     ],
     packageManagers: [
-      {
-        id: 'deb',
-        label: 'Debian / Ubuntu',
-        command: `curl -fsSLO ${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-amd64.deb && sudo apt install ./Kosh-${RELEASE_VERSION}-amd64.deb`,
-        note: 'Desktop entry, AppStream metadata, icons, and Vulkan runtime deps.',
-        registryUrl: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-amd64.deb`,
-        registryLabel: 'Download .deb',
-        status: 'Live',
-      },
-      {
-        id: 'rpm',
-        label: 'Fedora / RHEL',
-        command: `curl -fsSLO ${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-x86_64.rpm && sudo dnf install ./Kosh-${RELEASE_VERSION}-x86_64.rpm`,
-        note: 'RPM package for Fedora, RHEL, and openSUSE.',
-        registryUrl: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-x86_64.rpm`,
-        registryLabel: 'Download .rpm',
-        status: 'Live',
-      },
+      installerCommand('deb', 'x64'),
+      installerCommand('rpm', 'x64'),
       {
         id: 'nix',
         label: 'Nix Flake',
@@ -211,7 +250,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
       },
       {
         id: 'flatpak',
-        label: 'Flathub (Manifest)',
+        label: 'Flatpak (local build)',
         command: FLATPAK_RECIPE.command,
         note: `Local build for Kosh ${FLATPAK_RECIPE.version}. The Flathub submission is closed.`,
         registryUrl: FLATPAK_RECIPE.url,
@@ -256,6 +295,16 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         minOsVersion: 'Windows 10+ (No Admin)',
         primary: false,
       },
+      {
+        id: 'windows-arm64-zip',
+        os: 'windows',
+        arch: 'arm64',
+        format: 'Portable Archive (.zip)',
+        ...artifactDetails(files.arm64WindowsArchive),
+        gpuBackend: 'DirectX 12',
+        minOsVersion: 'Windows 11 ARM64',
+        primary: false,
+      },
     ],
     packageManagers: [
       {
@@ -267,32 +316,15 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         registryLabel: 'koshdb/scoop-bucket',
         status: 'Live',
       },
-      {
-        id: 'msi',
-        label: 'PowerShell (.msi)',
-        command: `curl.exe -fsSLO ${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-x86_64.msi`,
-        note: 'Downloads the official Windows x64 MSI installer from GitHub Releases.',
-        registryUrl: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-x86_64.msi`,
-        registryLabel: 'Download .msi',
-        status: 'Live',
-      },
+      installerCommand('msi', 'x64'),
       {
         id: 'chocolatey',
         label: 'Chocolatey',
         command: 'choco install kosh',
-        note: 'Install the approved community package. Run choco upgrade kosh for updates.',
+        note: 'Installs the most recent approved package. New releases may await review.',
         registryUrl: 'https://community.chocolatey.org/packages/kosh',
         registryLabel: 'community.chocolatey.org',
         status: 'Live',
-      },
-      {
-        id: 'winget',
-        label: 'Winget (PR #508348)',
-        command: 'winget install cd.cc.kosh.Kosh',
-        note: 'Submitted to microsoft/winget-pkgs (x64 & arm64 MSI manifests awaiting CLA & merge).',
-        registryUrl: 'https://github.com/microsoft/winget-pkgs/pull/508348',
-        registryLabel: 'winget-pkgs#508348',
-        status: 'PR Open',
       },
     ],
   },
@@ -395,6 +427,8 @@ export function getPrimaryArtifact(os: TargetOS, arch: TargetArch): DownloadArti
 export function getArtifactsForSelection(os: TargetOS, arch: TargetArch): DownloadArtifact[] {
   const release = RELEASE_CATALOG[os];
   const exact = release.artifacts.filter((a) => a.arch === arch);
+  if (os !== 'macos') return exact;
+  // All three Mac downloads are universal, regardless of the suggested format.
   const others = release.artifacts.filter((a) => a.arch !== arch);
   return [...exact, ...others];
 }

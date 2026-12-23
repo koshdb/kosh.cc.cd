@@ -7,7 +7,7 @@ import {
   type EngineId,
 } from '../utils/databaseEngines';
 import {
-  RELEASE_CATALOG,
+  getPackageManagers,
   RELEASE_VERSION,
   getPrimaryArtifact,
   type DetectedEnvironment,
@@ -50,14 +50,14 @@ export function HeroSection({
         downloadPath: livePrimaryAsset.downloadUrl,
       }
     : basePrimary;
-  const primaryCommand = RELEASE_CATALOG[env.os].packageManagers[0];
+  const primaryCommand = getPackageManagers(env.os, env.arch)[0];
   const featuredEngine = getDatabaseEngineById(featuredEngineId);
 
   const handleCopyCommand = async () => {
     try {
       await navigator.clipboard.writeText(primaryCommand.command);
     } catch {
-      // Clipboard fallback
+      return;
     }
     setCopiedCli(true);
     window.setTimeout(() => setCopiedCli(false), 1800);

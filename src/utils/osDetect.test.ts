@@ -6,6 +6,8 @@ import {
   detectEnvironmentFromHints,
   getPrimaryArtifact,
   getArtifactsForSelection,
+  getPackageManagers,
+  RELEASE_BASE_URL,
   buildChecksumsText,
   buildInstallScript,
   RELEASE_VERSION,
@@ -63,6 +65,29 @@ test('resolves primary artifact and orders matching architecture first', () => {
   const ordered = getArtifactsForSelection('windows', 'arm64');
   assert.equal(ordered[0].arch, 'arm64');
   assert.ok(ordered.length >= 2);
+});
+
+test('selected packages, links and commands use the same release and CPU', () => {
+  for (const arch of ['x64', 'arm64'] as const) {
+    const cpu = arch === 'arm64' ? 'aarch64' : 'x86_64';
+    for (const os of ['linux', 'windows'] as const) {
+      const artifacts = getArtifactsForSelection(os, arch);
+      const filenames = artifacts.map(a => a.filename);
+      assert.ok(artifacts.every(a => a.arch === arch));
+      const suffixes = os === 'linux'
+        ? [`${cpu}.AppImage`, arch === 'arm64' ? 'arm64.deb' : 'amd64.deb', `${cpu}.rpm`]
+        : [`${cpu}.msi`, `${cpu}-windows.zip`];
+      assert.deepEqual(filenames, suffixes.map(name => `Kosh-${RELEASE_VERSION}-${name}`));
+      const options = getPackageManagers(os, arch);
+      assert.ok(!options.some(item => item.id === 'winget'));
+      for (const file of filenames.filter(name => /\.(deb|rpm|msi)$/.test(name))) {
+        const option = options.find(item => item.registryUrl === `${RELEASE_BASE_URL}/${file}`);
+        assert.ok(option?.command.includes(`${RELEASE_BASE_URL}/${file}`));
+        if (os === 'linux') assert.ok(option?.command.endsWith('install ./' + file));
+      }
+    }
+    assert.ok(getArtifactsForSelection('macos', arch).every(a => a.filename.includes('universal')));
+  }
 });
 
 test('generates verifiable SHA-256 checksums and platform-specific install scripts', () => {

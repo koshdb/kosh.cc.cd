@@ -100,11 +100,13 @@ export function PackageRegistriesSection({
   };
 
   const handleCopy = async (entry: PackageRegistryEntry) => {
+    if (!entry.command) return;
     try {
       await navigator.clipboard.writeText(entry.command);
       setLiveAnnouncement(`Copied ${entry.name} install command to clipboard.`);
     } catch {
-      setLiveAnnouncement(`Selected ${entry.name} install command.`);
+      setLiveAnnouncement(`Clipboard unavailable. Select and copy the ${entry.name} command manually.`);
+      return;
     }
     setCopiedId(entry.id);
     window.setTimeout(() => {
@@ -252,29 +254,33 @@ export function PackageRegistriesSection({
                       data-label="Install Command"
                       className="border-b border-[var(--hairline)] px-3 py-4 align-top"
                     >
-                      <div className="flex w-full items-center justify-between gap-2 border border-[var(--hairline)] bg-[var(--code-bg)] px-2.5 py-1.5">
-                        <code className="min-w-0 flex-1 overflow-x-auto font-mono text-[11px] text-[var(--ink-strong)] select-all whitespace-nowrap">
-                          {entry.command}
-                        </code>
-                        <button
-                          type="button"
-                          onClick={() => handleCopy(entry)}
-                          aria-label={`Copy ${entry.name} install command`}
-                          className="inline-flex min-h-[28px] min-w-[28px] shrink-0 items-center justify-center border border-[var(--hairline)] bg-[var(--surface)] px-2 font-mono text-[11px] text-[var(--ink-strong)] hover:border-[var(--accent)] transition-colors cursor-pointer"
-                        >
-                          {isCopied ? (
-                            <>
-                              <Check className="h-3 w-3 text-[var(--success)]" aria-hidden="true" />
-                              <span className="sr-only">Copied</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="h-3 w-3" aria-hidden="true" />
-                              <span className="sr-only">Copy</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
+                      {entry.command ? (
+                        <div className="flex w-full items-center justify-between gap-2 border border-[var(--hairline)] bg-[var(--code-bg)] px-2.5 py-1.5">
+                          <code className="min-w-0 flex-1 overflow-x-auto font-mono text-[11px] text-[var(--ink-strong)] select-all whitespace-nowrap">
+                            {entry.command}
+                          </code>
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(entry)}
+                            aria-label={`Copy ${entry.name} install command`}
+                            className="inline-flex min-h-[28px] min-w-[28px] shrink-0 items-center justify-center border border-[var(--hairline)] bg-[var(--surface)] px-2 font-mono text-[11px] text-[var(--ink-strong)] hover:border-[var(--accent)] transition-colors cursor-pointer"
+                          >
+                            {isCopied ? (
+                              <>
+                                <Check className="h-3 w-3 text-[var(--success)]" aria-hidden="true" />
+                                <span className="sr-only">Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3 w-3" aria-hidden="true" />
+                                <span className="sr-only">Copy</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="text-sm text-[var(--ink-muted)]">Awaiting publication</span>
+                      )}
                     </td>
 
                     <td
