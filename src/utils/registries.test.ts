@@ -8,7 +8,8 @@ test('package registry directory includes all 12 distribution channels with HTTP
   assert.equal(PACKAGE_REGISTRIES.length, 12);
   for (const entry of PACKAGE_REGISTRIES) {
     assert.ok(entry.id, 'entry id required');
-    assert.ok(entry.command.trim().length > 0, `command missing for ${entry.id}`);
+    if (entry.status === 'pr-open') assert.equal(entry.command, undefined);
+    else assert.ok(entry.command?.trim(), `command missing for ${entry.id}`);
     assert.match(entry.primaryUrl, /^https:\/\//, `primaryUrl must be HTTPS for ${entry.id}`);
     for (const link of entry.secondaryLinks) {
       assert.match(link.url, /^https:\/\//, `secondary link must be HTTPS for ${entry.id}`);
@@ -53,7 +54,7 @@ test('both Flatpak instructions select the linked recipe before building', () =>
   const directory = PACKAGE_REGISTRIES.find(entry => entry.id === 'flathub');
   const picker = RELEASE_CATALOG.linux.packageManagers.find(entry => entry.id === 'flatpak');
   for (const entry of [directory, picker]) {
-    assert.ok(entry?.command.includes(`git checkout --detach ${revision} && flatpak-builder `));
+    assert.ok(entry?.command?.includes(`git checkout --detach ${revision} && flatpak-builder `));
   }
 });
 

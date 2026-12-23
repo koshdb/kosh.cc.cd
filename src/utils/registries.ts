@@ -1,4 +1,4 @@
-import { FLATPAK_RECIPE, GITHUB_RELEASE_URL, GITHUB_REPO_URL, RELEASE_BASE_URL, RELEASE_VERSION } from './osDetect';
+import { CARGO_INSTALL, FLATPAK_RECIPE, installerCommand, GITHUB_RELEASE_URL, GITHUB_REPO_URL, RELEASE_BASE_URL, RELEASE_VERSION } from './osDetect';
 
 export type RegistryOsFilter = 'all' | 'macos' | 'windows' | 'linux' | 'cross-platform';
 
@@ -17,7 +17,7 @@ export interface PackageRegistryEntry {
   packageId: string;
   status: RegistryStatus;
   statusLabel: string;
-  command: string;
+  command?: string;
   primaryUrl: string;
   primaryLinkLabel: string;
   secondaryLinks: RegistryLink[];
@@ -88,7 +88,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
         url: `${GITHUB_REPO_URL}/blob/main/packaging/windows/chocolatey/kosh.nuspec`,
       },
     ],
-    notes: 'Install from the Chocolatey Community Repository. Run choco upgrade kosh to update an existing installation.',
+    notes: 'Chocolatey installs the latest approved version. New releases may await review.',
   },
   {
     id: 'winget',
@@ -98,7 +98,6 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
     packageId: 'cd.cc.kosh.Kosh',
     status: 'pr-open',
     statusLabel: 'PR #508348 Open',
-    command: 'winget install cd.cc.kosh.Kosh',
     primaryUrl: 'https://github.com/microsoft/winget-pkgs/pull/508348',
     primaryLinkLabel: 'microsoft/winget-pkgs#508348',
     secondaryLinks: [
@@ -140,10 +139,18 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
     packageId: 'kosh',
     status: 'live',
     statusLabel: 'Live Now',
-    command: `curl -fsSLO ${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-amd64.deb && sudo apt install ./Kosh-${RELEASE_VERSION}-amd64.deb`,
+    command: installerCommand('deb', 'x64').command,
     primaryUrl: GITHUB_RELEASE_URL,
     primaryLinkLabel: `GitHub Releases v${RELEASE_VERSION}`,
     secondaryLinks: [
+      {
+        label: 'ARM64 .deb',
+        url: installerCommand('deb', 'arm64').registryUrl,
+      },
+      {
+        label: 'ARM64 .rpm',
+        url: installerCommand('rpm', 'arm64').registryUrl,
+      },
       {
         label: 'amd64 .deb',
         url: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-amd64.deb`,
@@ -256,7 +263,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
         url: `${GITHUB_REPO_URL}/blob/main/docs/wiki/Package-Registries.md`,
       },
     ],
-    notes: 'core22 GNOME extension snap definition maintained in-repo; awaits interactive Ubuntu One Store publish.',
+    notes: 'The core24 Snap recipe is available in the repository. Store publication is pending.',
   },
   {
     id: 'cargo-source',
@@ -266,7 +273,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
     packageId: 'desktop-application',
     status: 'live',
     statusLabel: 'Live Now',
-    command: `cargo install --git ${GITHUB_REPO_URL} desktop-application --locked`,
+    command: CARGO_INSTALL,
     primaryUrl: GITHUB_RELEASE_URL,
     primaryLinkLabel: `Release v${RELEASE_VERSION}`,
     secondaryLinks: [
@@ -279,7 +286,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
         url: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-source.tar.gz`,
       },
     ],
-    notes: 'Compile directly from verified Rust 1.85+ sources or verify every binary via SHA256SUMS.txt.',
+    notes: 'Build the tagged release with all drivers using stable Rust. Verify downloads against SHA256SUMS.txt.',
   },
 ];
 

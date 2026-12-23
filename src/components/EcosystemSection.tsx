@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CARGO_INSTALL } from '../utils/osDetect';
 import {
   ArrowRight,
   Box,
@@ -130,7 +131,7 @@ const CORE_CRATES: CrateSpec[] = [
       'Ties Explorer trees, typed DataGrid relation jump, cell inspector, Customize Studio, auto-updater with release notes, and local crash diagnostics into the kosh binary.',
     subsystem: 'Desktop App',
     pathLabel: 'crates/desktop-application',
-    cargoLine: 'cargo install --git https://github.com/koshdb/kosh desktop-application --locked',
+    cargoLine: CARGO_INSTALL,
     accent: 'text-[var(--ink-strong)]',
     icon: Cpu,
   },
