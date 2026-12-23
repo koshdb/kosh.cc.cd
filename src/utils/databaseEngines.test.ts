@@ -8,7 +8,7 @@ import {
   getHeroOrbitIconPlacements,
 } from './databaseEngines';
 
-test('catalog includes all 11 built-in database engines with non-empty wire specs', () => {
+test('catalog includes all supported connections with non-empty wire specs', () => {
   const expectedIds = [
     'postgresql',
     'mysql',
@@ -21,8 +21,9 @@ test('catalog includes all 11 built-in database engines with non-empty wire spec
     'valkey',
     'clickhouse',
     'mssql',
+    's3',
   ];
-  assert.equal(DATABASE_ENGINES.length, 11);
+  assert.equal(DATABASE_ENGINES.length, expectedIds.length);
   for (const id of expectedIds) {
     const engine = DATABASE_ENGINES.find((item) => item.id === id);
     assert.ok(engine, `Missing engine: ${id}`);
@@ -32,8 +33,9 @@ test('catalog includes all 11 built-in database engines with non-empty wire spec
   }
 });
 
-test('filterDatabaseEngines segments relational, analytical, keyvalue, and edge engines cleanly', () => {
-  assert.equal(filterDatabaseEngines('all').length, 11);
+test('filterDatabaseEngines segments database and storage engines cleanly', () => {
+  assert.equal(filterDatabaseEngines('all').length, DATABASE_ENGINES.length);
+  assert.deepEqual(filterDatabaseEngines('storage').map(e => e.id), ['s3']);
   assert.deepEqual(
     filterDatabaseEngines('relational').map((e) => e.id),
     ['postgresql', 'mysql', 'mariadb', 'mssql'],
@@ -60,8 +62,8 @@ test('getDatabaseEngineById returns matching engine and falls back safely', () =
 });
 
 test('computeDbOrbitalPose produces smooth finite 3D orbital coordinates that expand with explodeAmount', () => {
-  const rest = computeDbOrbitalPose({ index: 0, total: 11, elapsed: 1.2, morph: 1.0, explode: 0 });
-  const expanded = computeDbOrbitalPose({ index: 0, total: 11, elapsed: 1.2, morph: 1.0, explode: 1 });
+  const rest = computeDbOrbitalPose({ index: 0, total: DATABASE_ENGINES.length, elapsed: 1.2, morph: 1.0, explode: 0 });
+  const expanded = computeDbOrbitalPose({ index: 0, total: DATABASE_ENGINES.length, elapsed: 1.2, morph: 1.0, explode: 1 });
   for (const v of [rest.x, rest.y, rest.z, rest.scale, expanded.x, expanded.y, expanded.z]) {
     assert.ok(Number.isFinite(v));
   }
@@ -71,11 +73,13 @@ test('computeDbOrbitalPose produces smooth finite 3D orbital coordinates that ex
   assert.ok(distExpanded > distRest);
 });
 
-test('getHeroOrbitIconPlacements places all 11 database engines across the 3 hero rings cleanly', () => {
+test('getHeroOrbitIconPlacements places all engines across the 3 hero rings cleanly', () => {
   const placements = getHeroOrbitIconPlacements();
   assert.equal(placements.length, DATABASE_ENGINES.length);
   const placedIds = new Set(placements.map((p) => p.engineId));
-  assert.equal(placedIds.size, 11);
+  assert.equal(placedIds.size, DATABASE_ENGINES.length);
+  const slots = new Set(placements.map(p => [p.ringIndex, p.angleRad].join('/')));
+  assert.equal(slots.size, placements.length);
   const ringsUsed = new Set(placements.map((p) => p.ringIndex));
   assert.deepEqual([...ringsUsed].sort(), [0, 1, 2]);
   for (const p of placements) {

@@ -125,6 +125,15 @@ function drawDbGlyphOnContext(ctx: CanvasRenderingContext2D, id: EngineId): void
       break;
     }
 
+    case 's3': {
+      ctx.strokeStyle = '#65A30D';
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.ellipse(12, 6, 8, 3, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.stroke(new Path2D('M4 6l2 12c.7 3.5 11.3 3.5 12 0l2-12M5 12c2 3.5 12 3.5 14 0'));
+      break;
+    }
     case 'clickhouse': {
       ctx.fillStyle = '#FBBF24';
       ctx.fillRect(3, 4.5, 2.2, 15);

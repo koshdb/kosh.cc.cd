@@ -66,6 +66,12 @@
       "name": "SQL Server",
       "icon": "mssql",
       "family": "sqlserver"
+    },
+    {
+      "id": "s3",
+      "name": "Amazon S3",
+      "icon": "s3",
+      "family": "s3"
     }
   ],
   "themes": [

@@ -42,7 +42,7 @@ export function getRouteSeoMeta(route: SiteRoute): RouteSeoMeta {
     case '/extensions': {
       const [label, description] = {
         '/marketplace': ['Marketplace', 'Browse Kosh drivers, SQL snippets and themes. Check source revisions and permissions or register a driver, plugin or package.'],
-        '/drivers': ['Database drivers', 'Find the Kosh driver for your database, check the protocol and see how to connect from the desktop app.'],
+        '/drivers': ['Database drivers', 'Find a database or Amazon S3 driver, check its connection options and download a verified build for your operating system.'],
         '/extensions': ['Extensions and themes', 'Preview light and dark Kosh themes. Download the open SQL Essentials extension and check its SHA-256 digest.'],
       }[route];
       return {
@@ -56,11 +56,11 @@ export function getRouteSeoMeta(route: SiteRoute): RouteSeoMeta {
       return {
         route,
         label: 'Engines',
-        title: '11 Supported Database Engines — Kosh Rust & GPUI IDE',
+        title: 'Databases and Amazon S3 — Kosh Rust & GPUI IDE',
         description:
-          'Native compiled Rust database drivers for PostgreSQL, MySQL, MariaDB, SQLite, libSQL/Turso, DuckDB, MongoDB, Redis, Valkey, ClickHouse, and SQL Server without Electron or JVM overhead.',
+          'Native Rust drivers for PostgreSQL, MySQL, MariaDB, SQLite, libSQL/Turso, DuckDB, MongoDB, Redis, Valkey, ClickHouse, SQL Server, and Amazon S3.',
         canonical: `${origin}/engines`,
-        jsonLd: baseBreadcrumb('11 Database Engines', '/engines'),
+        jsonLd: baseBreadcrumb('Databases and storage', '/engines'),
       };
     case '/download':
       return {
@@ -99,7 +99,7 @@ export function getRouteSeoMeta(route: SiteRoute): RouteSeoMeta {
         label: 'Home',
         title: 'Kosh — Native Rust & GPUI Multi-Database IDE',
         description:
-          'Open-source GPU-accelerated desktop IDE built in Rust with GPUI across 11 engines: PostgreSQL, MySQL, MariaDB, SQLite, libSQL/Turso, DuckDB, MongoDB, Redis, Valkey, ClickHouse & SQL Server.',
+          'Open-source Rust desktop IDE for PostgreSQL, MySQL, MariaDB, SQLite, libSQL/Turso, DuckDB, MongoDB, Redis, Valkey, ClickHouse, SQL Server, and Amazon S3.',
         canonical: `${origin}/`,
         jsonLd: {
           '@context': 'https://schema.org',

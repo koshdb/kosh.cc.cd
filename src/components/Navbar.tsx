@@ -87,9 +87,9 @@ export function Navbar({
       col1Heading: 'Database Workbench',
       col1Items: [
         {
-          title: '11 Built-In DB Drivers',
+          title: 'Databases & storage',
           description:
-            'PostgreSQL, MySQL, MariaDB, SQLite, libSQL, DuckDB, MongoDB, Redis, Valkey, ClickHouse & SQL Server.',
+            'PostgreSQL, MySQL, MariaDB, SQLite, libSQL, DuckDB, MongoDB, Redis, Valkey, ClickHouse, SQL Server & Amazon S3.',
           route: '/engines',
           href: '/engines',
           icon: Database,
@@ -142,7 +142,7 @@ export function Navbar({
       spotlightEyebrow: 'Multi-Engine Rust IDE',
       spotlightTitle:
         'Explore relational SQL, analytical warehouses, document stores, and Redis/Valkey keyspaces in one native desktop workspace.',
-      spotlightActionLabel: 'Browse 11 engines',
+      spotlightActionLabel: 'Browse connections',
       spotlightRoute: '/engines',
     },
     resources: {
@@ -584,7 +584,7 @@ export function Navbar({
                     {[
                       { route: '/' as SiteRoute, label: 'Overview' },
                       { route: '/marketplace' as SiteRoute, label: 'Marketplace' },
-                      { route: '/engines' as SiteRoute, label: '11 Supported DB Engines' },
+                      { route: '/engines' as SiteRoute, label: 'Databases & storage' },
                       { route: '/releases' as SiteRoute, label: `Release Notes (v${activeVersion})` },
                       { route: '/docs' as SiteRoute, label: 'Docs, Shortcuts & Vault' },
                       { route: '/download' as SiteRoute, label: 'All Platform Installers' },

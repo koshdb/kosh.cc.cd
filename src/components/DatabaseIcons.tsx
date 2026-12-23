@@ -6,7 +6,7 @@ interface DbIconProps {
 }
 
 /**
- * Vector emblems for all 11 built-in database engines. Uses `currentColor` for neutral highlights
+ * Vector emblems for supported connections. Uses `currentColor` for neutral highlights
  * so every mark remains crisp across Dark, OLED, Paper, and Daylight themes.
  */
 export function DatabaseEngineIcon({ id, className = 'h-5 w-5' }: DbIconProps) {
@@ -79,6 +79,13 @@ export function DatabaseEngineIcon({ id, className = 'h-5 w-5' }: DbIconProps) {
         </svg>
       );
 
+    case 's3':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className} stroke="#65A30D" strokeWidth="1.7">
+          <ellipse cx="12" cy="6" rx="8" ry="3" />
+          <path d="M4 6l2 12c.7 3.5 11.3 3.5 12 0l2-12M5 12c2 3.5 12 3.5 14 0" />
+        </svg>
+      );
     case 'clickhouse':
       return (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>

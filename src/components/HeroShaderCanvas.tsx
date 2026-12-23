@@ -283,7 +283,7 @@ export function HeroShaderCanvas({ className = '' }: HeroShaderCanvasProps) {
     const dotSphere = new THREE.Points(dotGeo, dotMat);
     rigGroup.add(dotSphere);
 
-    // Clean spatial tracks for 11 engine emblems without busy wireframe cages or concentric rings
+    // Clean spatial tracks for engine emblems without busy wireframe cages or concentric rings
     const ringSpinGroups: THREE.Group[] = [];
     const ringTiltGroups: THREE.Group[] = [];
 

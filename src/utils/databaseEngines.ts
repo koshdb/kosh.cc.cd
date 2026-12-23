@@ -1,4 +1,4 @@
-export type EngineCategory = 'all' | 'relational' | 'analytical' | 'keyvalue' | 'edge';
+export type EngineCategory = 'all' | 'relational' | 'analytical' | 'keyvalue' | 'edge' | 'storage';
 
 export type EngineId =
   | 'postgresql'
@@ -11,7 +11,8 @@ export type EngineId =
   | 'redis'
   | 'valkey'
   | 'clickhouse'
-  | 'mssql';
+  | 'mssql'
+  | 's3';
 
 export interface DatabaseEngineSpec {
   id: EngineId;
@@ -31,11 +32,12 @@ export interface DatabaseEngineSpec {
 }
 
 export const ENGINE_CATEGORIES: { id: EngineCategory; label: string }[] = [
-  { id: 'all', label: 'All Engines (11)' },
+  { id: 'all', label: 'All' },
   { id: 'relational', label: 'Relational SQL' },
   { id: 'analytical', label: 'Analytical OLAP' },
   { id: 'keyvalue', label: 'Document & KV' },
   { id: 'edge', label: 'Embedded & Edge' },
+  { id: 'storage', label: 'Object storage' },
 ];
 
 export const DATABASE_ENGINES: DatabaseEngineSpec[] = [
@@ -271,6 +273,23 @@ export const DATABASE_ENGINES: DatabaseEngineSpec[] = [
     ],
     sampleResultMeta: 'Tiberius TDS · Schema objects loaded',
   },
+  {
+    id: 's3',
+    name: 'Amazon S3',
+    shortName: 'S3',
+    category: 'storage',
+    categoryLabel: 'Object storage',
+    wireProtocol: 'S3 REST API over HTTPS',
+    rustCrate: 'rusty-s3',
+    authModes: 'Access key ID and secret access key, or public access',
+    accentHex: '#65A30D',
+    summary:
+      'Browse a general purpose bucket on Amazon S3 or a compatible endpoint. Scope a connection to a prefix and preview text without downloading an entire large object.',
+    workbenchFeature: 'Read-only object listings and text previews in one bucket',
+    sampleLabel: 'S3 console',
+    sampleQuery: ['LIST'],
+    sampleResultMeta: 'Object keys under the saved prefix',
+  },
 ];
 
 export function filterDatabaseEngines(category: EngineCategory): DatabaseEngineSpec[] {
@@ -350,29 +369,16 @@ export const HERO_ORBIT_RINGS = [
 ];
 
 export function getHeroOrbitIconPlacements(): HeroOrbitPlacement[] {
-  // Distribute all 11 DB engines evenly across the 3 tilted hero orbital rings (4 + 4 + 3)
-  const assignments: { ringIndex: 0 | 1 | 2; slot: number; slotsOnRing: number }[] = [
-    { ringIndex: 0, slot: 0, slotsOnRing: 4 },
-    { ringIndex: 1, slot: 0, slotsOnRing: 4 },
-    { ringIndex: 2, slot: 0, slotsOnRing: 3 },
-    { ringIndex: 0, slot: 1, slotsOnRing: 4 },
-    { ringIndex: 1, slot: 1, slotsOnRing: 4 },
-    { ringIndex: 2, slot: 1, slotsOnRing: 3 },
-    { ringIndex: 0, slot: 2, slotsOnRing: 4 },
-    { ringIndex: 1, slot: 2, slotsOnRing: 4 },
-    { ringIndex: 2, slot: 2, slotsOnRing: 3 },
-    { ringIndex: 0, slot: 3, slotsOnRing: 4 },
-    { ringIndex: 1, slot: 3, slotsOnRing: 4 },
-  ];
-
+  const ringCount = HERO_ORBIT_RINGS.length;
   return DATABASE_ENGINES.map((engine, i) => {
-    const a = assignments[i];
-    const phaseOffset = a.ringIndex * 0.55;
+    const ring = HERO_ORBIT_RINGS[i % ringCount];
+    const slot = Math.floor(i / ringCount);
+    const slotCount = Math.ceil((DATABASE_ENGINES.length - ring.ringIndex) / ringCount);
     return {
       engineId: engine.id,
-      ringIndex: a.ringIndex,
-      angleRad: phaseOffset + (a.slot / a.slotsOnRing) * Math.PI * 2,
-      baseScale: 0.24 / HERO_ORBIT_RINGS[a.ringIndex].scale,
+      ringIndex: ring.ringIndex,
+      angleRad: ring.ringIndex * 0.55 + (slot / slotCount) * Math.PI * 2,
+      baseScale: 0.24 / ring.scale,
     };
   });
 }

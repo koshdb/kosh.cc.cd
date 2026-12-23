@@ -45,6 +45,41 @@ export function DocsPage({ onJumpToDownload }: DocsPageProps) {
         </div>
       </SectionShell>
 
+      <SectionShell id="s3" rulerLabel="S3" className="scroll-mt-16">
+        <div className="px-6 py-12 sm:px-10 lg:px-12">
+          <p className="hud-label text-[var(--accent)]">Amazon S3 · Read only · v0.6.3+</p>
+          <h2 className="mt-4 font-display text-2xl font-semibold text-[var(--ink-strong)]">
+            Browse a bucket and preview text
+          </h2>
+          <div className="mt-6 grid gap-8 leading-relaxed text-[var(--ink-muted)] lg:grid-cols-2">
+            <ol className="list-decimal space-y-3 pl-5">
+              <li>Choose <strong>Amazon S3</strong> in New Connection. Use one general purpose bucket per connection.</li>
+              <li>Enter the bucket name and region. The default region is <code>us-east-1</code>.
+                Leave the endpoint blank for AWS or enter a compatible host without a scheme or path.
+                HTTPS uses port 443 by default. Only loopback endpoints allow HTTP.</li>
+              <li>Enter the access key ID and secret access key, or leave both blank for public access.
+                Use keys limited to listing the bucket and reading the objects you need.
+                This version does not load AWS CLI profiles or support session tokens.</li>
+              <li>Optionally set a prefix such as <code>reports/</code> to narrow the results.</li>
+            </ol>
+            <div className="min-w-0">
+              <p>With <code>reports/</code> saved as the prefix, run these commands separately.</p>
+              <dl className="mt-4 space-y-4">
+                <div>
+                  <dt><code className="text-[var(--ink-strong)]">LIST 2026/</code></dt>
+                  <dd>Lists keys under <code>reports/2026/</code>. Run <code>LIST</code> alone to browse the saved prefix.</dd>
+                </div>
+                <div>
+                  <dt><code className="break-all text-[var(--ink-strong)]">GET reports/2026/sales.csv</code></dt>
+                  <dd>Use the full key from the grid. The preview reads up to 64 KiB of UTF-8 text.</dd>
+                </div>
+              </dl>
+              <a className="mt-5 inline-block underline" href="/drivers">Find a driver for offline installation</a>
+            </div>
+          </div>
+        </div>
+      </SectionShell>
+
       <SectionShell id="shortcuts" rulerLabel="SHORTCUTS">
         <SectionEyebrow
           index="01"

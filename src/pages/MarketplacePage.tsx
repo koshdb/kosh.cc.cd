@@ -18,7 +18,10 @@ type Route = (typeof sections)[number][0];
 export function MarketplacePage({ route }: { route: Route }) {
   const [query, setQuery] = useState('');
   const match = (...terms: string[]) => terms.join(' ').toLowerCase().includes(query.toLowerCase().trim());
-  const drivers = route === '/extensions' ? [] : catalog.drivers.filter(d => match(d.name, d.family, d.id, 'driver'));
+  const drivers = route === '/extensions' ? [] : catalog.drivers.filter(d => {
+    const category = DATABASE_ENGINES.find(engine => engine.id === d.icon)?.categoryLabel ?? '';
+    return match(d.name, d.family, d.id, 'driver', category, d.family === 's3' ? 'AWS bucket S3-compatible' : '');
+  });
   const themes = route === '/drivers' ? [] : catalog.themes.filter(t => match(t.name, t.mode, 'theme'));
   const packs = route === '/drivers' ? [] : catalog.extensions.filter(p => match(p.name, p.description, 'extension'));
   const extras = route === '/drivers' ? [] : catalog.themePacks.filter(t => match(t.name, t.mode, t.description, 'theme'));
@@ -35,7 +38,7 @@ export function MarketplacePage({ route }: { route: Route }) {
       </div>
       <h1 className="mt-5 font-display text-4xl font-semibold tracking-[-0.045em] sm:text-6xl">{title}</h1>
       <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--ink-muted)]">
-        {route === '/drivers' ? 'Choose a database to see its protocol and connection options.' :
+        {route === '/drivers' ? 'Choose a database or object store to see its protocol and connection options.' :
           route === '/extensions' ? 'Add reusable SQL snippets or choose a color scheme for your editor.' :
             'Find a driver, add SQL snippets or change your editor colors.'}
       </p>
@@ -88,6 +91,9 @@ export function MarketplacePage({ route }: { route: Route }) {
             </summary>
             <div className="max-w-3xl pb-6 pl-11 text-sm leading-relaxed">
               <p>{engine.workbenchFeature}</p>
+              {driver.family === 's3' && <p className="mt-2">
+                Requires Kosh v0.6.3 or later. <a href="/docs#s3" className="underline">Connect a bucket and try LIST and GET</a>
+              </p>}
               <p className="mt-2 text-[var(--ink-muted)]">{engine.wireProtocol} · {engine.authModes}</p>
               <a className="mt-3 inline-flex gap-2 items-center text-[var(--accent-bright)]" href={`https://github.com/koshdb/driver-${driver.family}`}>Driver source <ArrowUpRight size={16}/></a>
               {driver.family === 'mysql' ? <p className="mt-2">Included in <a className="underline" href="/download">Kosh v{RELEASE_VERSION}</a>.</p> : downloads.length > 0 && <div className="mt-4">

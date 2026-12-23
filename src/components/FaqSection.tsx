@@ -10,7 +10,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Which databases does Kosh support out of the box?',
     answer:
-      'Kosh compiles built-in Rust drivers for 11 engines: PostgreSQL, MySQL, MariaDB, SQLite, libSQL / Turso, DuckDB, MongoDB, Redis, Valkey, ClickHouse, and Microsoft SQL Server. Network protocols use pure-Rust TLS (rustls), bounded pools, and query timeouts with no separate OpenSSL, JRE, or ODBC setup.',
+      'Kosh includes MySQL and MariaDB. Add PostgreSQL, SQLite, libSQL / Turso, DuckDB, MongoDB, Redis, Valkey, ClickHouse, Microsoft SQL Server, or read-only Amazon S3 from New Connection.',
   },
   {
     question: 'Does Kosh adapt to OLED monitors and bright daylight screens?',

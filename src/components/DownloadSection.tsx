@@ -163,7 +163,7 @@ export function DownloadSection({
           <span className="font-medium text-[var(--ink-strong)]">
             {env.osLabel} ({env.archLabel})
           </span>
-          . Native cross-platform packages with all 11 engines compiled in.
+          . MySQL and MariaDB are included. Add other drivers when you connect.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

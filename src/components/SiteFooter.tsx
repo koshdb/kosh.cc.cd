@@ -35,7 +35,7 @@ export function SiteFooter({ liveRelease, onNavigateRoute }: SiteFooterProps) {
         { label: 'Marketplace', href: '/marketplace', route: '/marketplace' },
         { label: 'Drivers', href: '/drivers', route: '/drivers' },
         { label: 'Extensions and themes', href: '/extensions', route: '/extensions' },
-        { label: '11 Supported Engines', href: '/engines', route: '/engines' },
+        { label: 'Databases & storage', href: '/engines', route: '/engines' },
         { label: 'Customize & Security Vault', href: '/docs', route: '/docs', sectionId: 'vault' },
         { label: 'GPU & Driver Pipeline', href: '/', route: '/', sectionId: 'pipeline' },
       ],
@@ -93,7 +93,7 @@ export function SiteFooter({ liveRelease, onNavigateRoute }: SiteFooterProps) {
               </a>
 
               <p className="mt-4 max-w-xs text-sm leading-relaxed text-[var(--ink-muted)]">
-                Open-source GPU-rendered database workbench built in Rust with GPUI across 11 engines.
+                Open-source GPU-rendered database workbench built in Rust with GPUI for databases and object storage.
               </p>
             </div>
 
