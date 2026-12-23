@@ -382,7 +382,7 @@ export function PinnedPipelineSection() {
                   <div>
                     <div className="font-mono text-[10px] text-[var(--ink-faint)]">Engines Shared</div>
                     <div className="mt-0.5 font-mono text-[var(--ink-strong)] tabular-nums">
-                      11 native backends
+                      Native Rust drivers
                     </div>
                   </div>
                 </div>

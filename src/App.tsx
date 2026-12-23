@@ -36,6 +36,12 @@ interface NavigatorWithUAData extends Navigator {
   };
 }
 
+// Run inside Suspense so the destination exists after a lazy page replaces its fallback.
+function RouteScroll({ onReady }: { onReady: () => void }) {
+  useEffect(onReady, [onReady]);
+  return null;
+}
+
 interface AppProps {
   initialRoute?: SiteRoute;
 }
@@ -51,7 +57,9 @@ export default function App({ initialRoute }: AppProps) {
   const { themeId, resolvedScheme, setThemeId } = useSiteTheme();
   const { releases, latest, loading: releasesLoading, isLive } = useGitHubReleases();
   const lenisRef = useRef<Lenis | null>(null);
-  const pendingSection = useRef<string | null>(null);
+  const pendingSection = useRef<string | null>(
+    typeof window === 'undefined' ? null : window.location.hash.slice(1) || null,
+  );
 
   useEffect(() => {
     const nav = window.navigator as NavigatorWithUAData;
@@ -124,12 +132,11 @@ export default function App({ initialRoute }: AppProps) {
     window.requestAnimationFrame(attempt);
   }, []);
 
-  // Anchor targets only exist after the lazy route has committed.
-  useEffect(() => {
+  const scrollToPendingSection = useCallback(() => {
     if (pendingSection.current === null) return;
     scrollToElement(pendingSection.current);
     pendingSection.current = null;
-  }, [route, scrollToElement]);
+  }, [scrollToElement]);
 
   const handleNavigateRoute = useCallback(
     (nextRoute: SiteRoute, sectionId?: string) => {
@@ -209,6 +216,7 @@ export default function App({ initialRoute }: AppProps) {
           {route === '/docs' && (
             <DocsPage onJumpToDownload={() => handleNavigateRoute('/download')} />
           )}
+          <RouteScroll key={'scroll-' + route} onReady={scrollToPendingSection} />
         </Suspense>
       </main>
 

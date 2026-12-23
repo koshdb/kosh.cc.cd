@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { Check, Copy, Database, Lock, Terminal } from 'lucide-react';
 import {
+  DATABASE_ENGINES,
   ENGINE_CATEGORIES,
   filterDatabaseEngines,
   getDatabaseEngineById,
@@ -50,7 +51,7 @@ export function DatabasesSection({
       <SectionEyebrow
         index="01"
         label="Supported Engines"
-        annotation="11 native Rust engines · Zero external JDBC or Node bridges"
+        annotation="Rust drivers for databases and object storage"
       />
 
       <div className="px-6 py-20 sm:px-10 md:py-24 lg:px-12">
@@ -61,11 +62,11 @@ export function DatabasesSection({
               className="max-w-2xl text-3xl font-semibold tracking-[-0.03em] text-[var(--ink-strong)] sm:text-4xl lg:text-[42px] lg:leading-[1.1]"
             >
               One workspace across{' '}
-              <span className="text-[var(--accent)]">SQL, OLAP, document,</span> and key-value stores.
+              <span className="text-[var(--accent)]">databases</span> and object storage.
             </h2>
             <p data-reveal className="max-w-md text-sm sm:text-base leading-relaxed text-[var(--ink-muted)]">
               Connect natively to PostgreSQL, MySQL, MariaDB, SQLite, libSQL, DuckDB, MongoDB, Redis,
-              Valkey, ClickHouse, and SQL Server using compiled Rust drivers.
+              Valkey, ClickHouse, and SQL Server. Browse Amazon S3 buckets with the read-only S3 driver.
             </p>
           </div>
 
@@ -73,17 +74,35 @@ export function DatabasesSection({
             <div
               className="inline-flex flex-wrap items-center border border-[var(--hairline)] bg-[var(--surface)]"
               role="tablist"
-              aria-label="Filter database engines"
+              aria-label="Filter connections"
             >
-              {ENGINE_CATEGORIES.map((cat) => {
+              {ENGINE_CATEGORIES.map((cat, index) => {
                 const selected = category === cat.id;
                 return (
                   <button
                     key={cat.id}
                     type="button"
                     role="tab"
+                    id={'category-' + cat.id}
+                    aria-controls="connection-options"
                     aria-selected={selected}
+                    tabIndex={selected ? 0 : -1}
                     onClick={() => handleCategoryChange(cat.id)}
+                    onKeyDown={event => {
+                      const count = ENGINE_CATEGORIES.length;
+                      let next = index;
+                      switch (event.key) {
+                        case 'ArrowLeft': next = (index + count - 1) % count; break;
+                        case 'ArrowRight': next = (index + 1) % count; break;
+                        case 'Home': next = 0; break;
+                        case 'End': next = count - 1; break;
+                        default: return;
+                      }
+                      event.preventDefault();
+                      const { id } = ENGINE_CATEGORIES[next];
+                      handleCategoryChange(id);
+                      document.getElementById('category-' + id)?.focus();
+                    }}
                     className={`px-4 py-2 font-mono text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer border-r last:border-r-0 border-[var(--hairline)] ${
                       selected
                         ? 'bg-[var(--cta-bg)] text-[var(--cta-ink)] font-semibold'
@@ -96,7 +115,7 @@ export function DatabasesSection({
               })}
             </div>
             <span className="font-mono text-xs text-[var(--ink-faint)] tabular-nums">
-              Showing {visibleEngines.length} of 11 built-in engines
+              Showing {visibleEngines.length} of {DATABASE_ENGINES.length} connections
             </span>
           </div>
         </div>
@@ -104,6 +123,9 @@ export function DatabasesSection({
         {/* Breathing card grid rather than edge-to-edge dense boxes */}
         <div
           ref={gridRef}
+          id="connection-options"
+          role="tabpanel"
+          aria-labelledby={'category-' + category}
           data-testid="database-engines-grid"
           className="mt-10 grid gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         >
@@ -142,7 +164,7 @@ export function DatabasesSection({
 
                 <div className="mt-6 flex items-center justify-between gap-2 border-t border-[var(--hairline)] pt-3.5 font-mono text-[11px] text-[var(--ink-faint)]">
                   <span className="truncate">{engine.wireProtocol.split(' + ')[0]}</span>
-                  <span className="text-[var(--success)] shrink-0">Active</span>
+                  {isSelected && <span className="text-[var(--success)] shrink-0">Selected</span>}
                 </div>
               </button>
             );

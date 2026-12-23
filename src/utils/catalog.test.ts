@@ -5,6 +5,9 @@ import test from 'node:test';
 import { getRouteSeoMeta, normalizeRoute, SITE_ROUTES } from '../routes.ts';
 import { DATABASE_ENGINES } from './databaseEngines.ts';
 import catalog from './catalog.json';
+import { driverPlatforms, validateDrivers } from './installerFiles.mjs';
+import { driverDownloads } from './driverDownloads.ts';
+import release from './latestRelease.json';
 
 test('the marketplace routes have distinct canonical pages and metadata', () => {
   const titles = new Set<string>();
@@ -39,19 +42,48 @@ test('SQL pack downloads match their manifest digests and have no executable ent
   }
 });
 
-import { driverDownloads } from './driverDownloads.ts';
-import release from './latestRelease.json';
-
 test('each optional driver links only verified artifacts for all six targets', () => {
+  validateDrivers(release.version, catalog.drivers, release.sha256, release.driverSizes);
   for (const family of new Set(catalog.drivers.map(d => d.family))) {
     const files = driverDownloads(family);
-    assert.equal(files.length, family === 'mysql' ? 0 : 6);
+    const optional = family !== 'mysql' && !(release.version === '0.6.2' && family === 's3');
+    assert.equal(files.length, optional ? 6 : 0);
     for (const file of files) {
       assert.ok(file.url.endsWith('/v' + release.version + '/' + file.file));
       assert.equal(file.hash, (release.sha256 as Record<string,string>)[file.file]);
     }
   }
   assert.deepEqual(driverDownloads('../untrusted'), []);
+});
+
+test('0.6.3 requires nine optional driver families and six complete S3 artifacts', () => {
+  const hashes: Record<string, string> = {};
+  const sizes: Record<string, number> = {};
+  const families = new Set(catalog.drivers.map(d => d.family));
+  families.delete('mysql');
+  for (const family of families) {
+    for (const [, target] of driverPlatforms) {
+      const file = 'kosh-driver-' + family + '-0.6.3-' + target;
+      hashes[file] = 'a'.repeat(64);
+      sizes[file] = 1;
+    }
+  }
+  assert.equal(Object.keys(hashes).length, 54);
+  const check = () => validateDrivers('0.6.3', catalog.drivers, hashes, sizes);
+  assert.throws(check, /invalid driver index/);
+  for (const [, target] of driverPlatforms) {
+    hashes['kosh-drivers-0.6.3-' + target.replace(/\.exe$/, '') + '.json'] = 'b'.repeat(64);
+  }
+  check();
+  const key = 'kosh-driver-s3-0.6.3-aarch64-pc-windows-msvc.exe';
+  sizes[key] = 0;
+  assert.throws(check, /invalid driver metadata for kosh-driver-s3/);
+  sizes[key] = 1;
+  delete hashes[key];
+  assert.throws(check, /invalid driver metadata for kosh-driver-s3/);
+  hashes[key] = 'f'.repeat(64);
+  hashes['kosh-driver-other-0.6.3-unsigned'] = 'a'.repeat(64);
+  assert.throws(check, /Unexpected driver/);
 });
 
 test('theme files match the downloadable previews', () => {

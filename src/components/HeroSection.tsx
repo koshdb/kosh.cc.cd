@@ -90,7 +90,7 @@ export function HeroSection({
       >
         <span className="h-12 w-px bg-[var(--hairline)]" />
         <span className="vertical-rail-text-cw">
-          11 ENGINES · <span className="text-[var(--success)]">v{activeVersion}</span>
+          {DATABASE_ENGINES.length} CONNECTION TYPES · <span className="text-[var(--success)]">v{activeVersion}</span>
         </span>
         <span className="h-12 w-px bg-[var(--hairline)]" />
       </div>
@@ -128,7 +128,7 @@ export function HeroSection({
               className="mt-5 font-display font-semibold tracking-[-0.03em] text-[var(--ink-strong)] sm:mt-6"
               style={{ fontSize: 'clamp(1.5rem, 2.75vw, 2.35rem)', lineHeight: 1.12 }}
             >
-              Eleven database engines.{' '}
+              Databases and object storage.{' '}
               <span className="text-[var(--accent)]">One native Rust IDE.</span>
             </h1>
 
@@ -137,8 +137,7 @@ export function HeroSection({
               className="mt-3.5 max-w-[60ch] text-sm sm:text-base leading-[1.65] text-[var(--ink-muted)]"
             >
               Open-source GPU-rendered database workbench for PostgreSQL, MySQL, MariaDB, SQLite,
-              libSQL, DuckDB, MongoDB, Redis, Valkey, ClickHouse, and SQL Server—with no browser
-              runtime overhead.
+              libSQL, DuckDB, MongoDB, Redis, Valkey, ClickHouse, SQL Server, and Amazon S3.
             </p>
 
             {/* Primary OS Action + Secondary Action */}
@@ -211,7 +210,7 @@ export function HeroSection({
               </button>
             </div>
 
-            {/* Spacious 11-engine interactive selector */}
+            {/* Connection selector */}
             <div data-reveal className="mt-7 w-full max-w-[840px]">
               <div
                 role="group"

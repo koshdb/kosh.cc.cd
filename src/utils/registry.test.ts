@@ -43,6 +43,9 @@ test('official sources cover each catalog family and every snippet pack', () => 
     assert.ok(driver.permissions.includes('database'));
     assert.ok(driver.permissions.includes('native-code'));
   }
+  const s3 = drivers.find(driver => driver.id === 'koshdb/s3');
+  assert.equal(s3?.repository, 'https://github.com/koshdb/driver-s3');
+  assert.deepEqual(new Set(s3.permissions), new Set(['native-code', 'database', 'network']));
   for (const pack of catalog.extensions) {
     const plugin = official.find(entry => entry.kind === 'plugin' && entry.id === 'koshdb/' + pack.id);
     assert.equal(plugin?.version, pack.version);

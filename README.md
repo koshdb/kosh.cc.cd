@@ -4,7 +4,7 @@ Official website, documentation hub, live release portal, and machine-readable i
 
 - **Live Website**: [https://kosh.cc.cd](https://kosh.cc.cd)
 - **Desktop IDE Repository**: [`koshdb/kosh`](https://github.com/koshdb/kosh)
-- **Latest Release**: [`v0.6.2`](https://github.com/koshdb/kosh/releases/tag/v0.6.2) · [`SHA256SUMS.txt`](https://github.com/koshdb/kosh/releases/download/v0.6.2/SHA256SUMS.txt)
+- **Latest Release**: [`v0.6.3`](https://github.com/koshdb/kosh/releases/tag/v0.6.3) · [`SHA256SUMS.txt`](https://github.com/koshdb/kosh/releases/download/v0.6.3/SHA256SUMS.txt)
 - **License**: [`Apache-2.0`](LICENSE) — Copyright 2026 Amit Anand
 
 ---
@@ -14,7 +14,7 @@ Official website, documentation hub, live release portal, and machine-readable i
 | Route | Purpose |
 | --- | --- |
 | [`/`](https://kosh.cc.cd/) | Product overview, interactive 3D architecture pipeline, benchmarks, security vault, FAQ, OS-detected installer card, and quick registry links |
-| [`/engines`](https://kosh.cc.cd/engines) | Detailed wire specs, TLS modes, and codecs for all 11 built-in engines (PostgreSQL, MySQL, MariaDB, SQLite, libSQL/Turso, DuckDB, MongoDB, Redis, Valkey, ClickHouse, SQL Server) |
+| [`/engines`](https://kosh.cc.cd/engines) | Native Rust drivers and connection options (PostgreSQL, MySQL, MariaDB, SQLite, libSQL/Turso, DuckDB, MongoDB, Redis, Valkey, ClickHouse, SQL Server, read-only Amazon S3) |
 | [`/download`](https://kosh.cc.cd/download) | Interactive OS/Arch installer picker, [`#registries`](https://kosh.cc.cd/download#registries) 12-channel registry directory, and [`#all-release-assets`](https://kosh.cc.cd/download#all-release-assets) full SSR asset matrix (`24` files) |
 | [`/releases`](https://kosh.cc.cd/releases) | Live GitHub Releases timeline, changelog highlights, and offline fallback archive |
 | [`/docs`](https://kosh.cc.cd/docs) | Keyboard shortcuts, `credentials.vault` security, Pure-Rust Rhai extensions, auto-updater, and packaging/checksum verification guide |
@@ -23,7 +23,7 @@ Official website, documentation hub, live release portal, and machine-readable i
 
 | Endpoint | Role |
 | --- | --- |
-| [`/release-manifest.json`](https://kosh.cc.cd/release-manifest.json) | Auto-updater fallback metadata and verified SHA-256 checksums (`v0.6.2`) |
+| [`/release-manifest.json`](https://kosh.cc.cd/release-manifest.json) | Auto-updater fallback metadata and verified SHA-256 checksums (`v0.6.3`) |
 | [`/llms.txt`](https://kosh.cc.cd/llms.txt) & [`/llms-full.txt`](https://kosh.cc.cd/llms-full.txt) | Structured technical overview and registry directory for AI assistants |
 | [`/sitemap.xml`](https://kosh.cc.cd/sitemap.xml) & [`/robots.txt`](https://kosh.cc.cd/robots.txt) | Search crawler indexing rules and route sitemap |
 | [`/.well-known/org.flathub.VerifiedApps.txt`](https://kosh.cc.cd/.well-known/org.flathub.VerifiedApps.txt) | Flathub verified domain token (`text/plain; charset=utf-8` via `public/_headers`) |
@@ -38,7 +38,7 @@ Official website, documentation hub, live release portal, and machine-readable i
 | **Scoop Bucket** (Windows) | `scoop bucket add koshdb https://github.com/koshdb/scoop-bucket && scoop install kosh` | [`koshdb/scoop-bucket`](https://github.com/koshdb/scoop-bucket) |
 | **Chocolatey** (Windows, approved) | `choco install kosh` | [`community.chocolatey.org/packages/kosh`](https://community.chocolatey.org/packages/kosh) |
 | **Winget** (Windows, PR Open) | `winget install cd.cc.kosh.Kosh` | [`microsoft/winget-pkgs#508348`](https://github.com/microsoft/winget-pkgs/pull/508348) |
-| **AppImageHub** (Linux, listing merged) | Portable `Kosh-0.6.2-x86_64.AppImage` | [`AppImage/appimage.github.io#13787`](https://github.com/AppImage/appimage.github.io/pull/13787) |
+| **AppImageHub** (Linux, listing merged) | Portable `Kosh-0.6.3-x86_64.AppImage` | [`AppImage/appimage.github.io#13787`](https://github.com/AppImage/appimage.github.io/pull/13787) |
 | **Nix Flake** (Linux) | `nix run github:koshdb/kosh` | [`flake.nix`](https://github.com/koshdb/kosh/blob/main/flake.nix) |
 | **Debian / Fedora / AUR / Flathub / Snap / Cargo / MSIX** | Listed with links & commands on `/download#registries` | [`src/utils/registries.ts`](src/utils/registries.ts) |
 

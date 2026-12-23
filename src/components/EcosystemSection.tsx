@@ -73,9 +73,9 @@ const CORE_CRATES: CrateSpec[] = [
     id: 'database-drivers',
     index: '03',
     name: 'database-drivers',
-    role: '11 Built-In Database Backends',
+    role: 'Native database and storage drivers',
     summary:
-      'Bundles tokio-postgres, mysql_async, mongodb, clickhouse, duckdb, rusqlite, libsql, redis, and tiberius with bounded single-connection pools, timeouts, and rustls TLS.',
+      'Ships with MySQL and MariaDB. Add drivers for SQL, document, key-value, analytical, and S3 storage connections on demand.',
     subsystem: 'Wire Drivers',
     pathLabel: 'crates/database-drivers',
     cargoLine: 'database-drivers = { git = "https://github.com/koshdb/kosh" }',

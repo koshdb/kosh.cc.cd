@@ -5,7 +5,7 @@ Website: https://kosh.cc.cd/
 License: Apache-2.0
 Author: Amit Anand (Unstring)
 
-## Supported Database Engines (11 Built-In Drivers)
+## Databases and object storage
 1. PostgreSQL (`tokio-postgres` + `tokio-postgres-rustls`, native wire v3, schemas, materialized views, foreign tables, functions/procedures)
 2. MySQL (`mysql_async` + `rustls`, native binary protocol, databases, events, triggers, routines)
 3. MariaDB (`mysql_async` + `rustls`, MySQL-compatible wire + MariaDB sequence/routine introspection)
@@ -18,35 +18,41 @@ Author: Amit Anand (Unstring)
 10. ClickHouse (`clickhouse` HTTP/native LZ4 columnar driver + `rustls`, MergeTree & analytical schemas)
 11. Microsoft SQL Server (`tiberius` TDS 7.4/8.0 pure-Rust driver + `rustls`)
 
+12. Amazon S3 and compatible endpoints (read-only, one general purpose bucket per connection, optional prefix, LIST and GET for bounded text previews)
+
+MySQL and MariaDB share the built-in driver. Install other drivers from New Connection or download a version-matched build from https://kosh.cc.cd/drivers. Redis and Valkey share one driver.
+
 ## Workspace Architecture (`crates/`)
 - `database-domain`: Canonical `Value` data model, connection validation, `sqlparser` syntax diagnostics, and engine-specific SQL / MongoDB / Redis DDL synthesis.
 - `driver-plugin-sdk`: Unified async `DatabaseSession` contract implemented across all SQL, analytical, document, and key-value backends.
-- `database-drivers`: All 11 built-in database sessions with single-connection pools, configurable timeouts, pure-Rust TLS, OGC WKB/EWKB/PostGIS/MSSQL-CLR/MySQL spatial geometry decoding, and comprehensive typed decoding (arrays, ranges, composites, enums, domains, `NUMERIC`, `INTERVAL`, `INET`/`CIDR`, `pg_vector`, BSON `Decimal128`/`UUID`).
+- `database-drivers`: Database and object storage sessions with single-connection pools, configurable timeouts, pure-Rust TLS, OGC WKB/EWKB/PostGIS/MSSQL-CLR/MySQL spatial geometry decoding, and comprehensive typed decoding (arrays, ranges, composites, enums, domains, `NUMERIC`, `INTERVAL`, `INET`/`CIDR`, `pg_vector`, BSON `Decimal128`/`UUID`).
 - `extension-runtime`: Preferences (`tab_shelf_position = "auto"`, `shelf_include_console_tabs`, `single_tab_header_mode = "slim"`, `link_active_panels_only`, `grid_table_preset`, `grid_lines_mode`, `grid_bool_style`, `pinned_data_cols`, `transposed_field_width`, `transposed_record_width`, `transposed_row_height`, `confirm_destructive_sql`, `show_selection_aggregates`), lowercase customizable keymaps (`Mod+f`, `Mod+Shift+t`, `Mod+Shift+l`, `Mod+Shift+w`), UI scales, per-type DataGrid color/alignment rules, custom themes, 1-click extension generator, and bounded Pure-Rust Rhai VM (`100_000` operations limit).
 - `user-interface/components` & `user-interface/assets`: Custom GPU-accelerated UI component toolkit built on `gpui` (shared copy-on-write grid buffers, compact Metal path scratch strip clustering, stabilized Tree-sitter SQL AST highlighter with full-parse fallback, virtualized column & row rendering, dockable `TabPanel` workspace with `19px` borderless single-tab grip headers and non-shifting `Minimize`/`Fullscreen`/`Close` controls, hover-only floating dual-axis scrollbars with zero gutter, wide split resizers, clean text selection, unobstructed mounted focus recovery, adaptive `SearchPanel`, proportional native toolbar scaling, and crisp flared tab bars).
 - `desktop-application` (`kosh` binary): Desktop application shell integrating virtualized Explorer (`ExplorerRowSpec`), lazy-hydrated SQL Console (`console_tabs.json`) with LRU idle pruning and `(i)` shortcut popover, connection- & database-aware Query History (`history.json`) with 1-click Re-run & auto-switch, horizontally + vertically virtualized Data Grid (`v_flex` + `size_full` body, presets `Kosh Modern`/`Classic`/`DBeaver`/`DataGrip`, checkbox/pill Booleans, configurable `NULL` display, frozen 1..6 columns, Transpose view `Rows <-> Columns`, wide table Column Jumper, native-sized `WHERE` / MongoDB filter assist `Ctrl+Space`, `Cmd/Ctrl+R` Refresh, `Server WHERE IS NULL` / `IS NOT NULL` / `!= Value`, Downloads CSV/JSON/SQL/Markdown export, anchored outside-click-dismissing popovers, concurrent progressive scroll paging, visible-only filtered selection, Status Bar live selection aggregates, inline editing, staged transaction diff preview, Cmd/Ctrl+Click / F4 relation navigation), on-demand connections and two-minute idle release for MySQL and MariaDB browsing, MongoDB relaxed-JS parsing, active-only panel linking & 1-click Reconnect on disconnected query errors, pre-flight cross-engine syntax & destructive SQL guards, auto-appearing Tab Icon Shelf for minimized panels/tabs, universal `Mod+f` find + local filter bars in every panel, 3-layer expandable UI & Theme Studio, Auto-Updater with SHA-256 verification, Encrypted Vault (`credentials.vault`), and local Crash Diagnostics.
 
 ## Verification, Registries & Releases
 - Interactive Registry Matrix: `https://kosh.cc.cd/download#registries` and Complete Asset Table: `https://kosh.cc.cd/download#all-release-assets`.
-- Latest stable release: `v0.6.2` (`https://github.com/koshdb/kosh/releases/tag/v0.6.2`) with `SHA256SUMS.txt` (`https://github.com/koshdb/kosh/releases/download/v0.6.2/SHA256SUMS.txt`) and `https://kosh.cc.cd/release-manifest.json`.
+- Latest stable release: `v0.6.3` (`https://github.com/koshdb/kosh/releases/tag/v0.6.3`) with `SHA256SUMS.txt` (`https://github.com/koshdb/kosh/releases/download/v0.6.3/SHA256SUMS.txt`) and `https://kosh.cc.cd/release-manifest.json`.
 - Live package managers & repositories:
   - Homebrew Cask (macOS): `brew install --cask koshdb/tap/kosh` (`https://github.com/koshdb/homebrew-tap`)
   - Scoop Bucket (Windows): `scoop bucket add koshdb https://github.com/koshdb/scoop-bucket && scoop install kosh` (`https://github.com/koshdb/scoop-bucket`)
   - Nix Flake (Linux): `nix run github:koshdb/kosh` (`https://github.com/koshdb/kosh/blob/main/flake.nix`)
-  - Direct APT `.deb` / DNF `.rpm` / `.AppImage` / `.msi` / `.msix` / Cargo binaries (`https://github.com/koshdb/kosh/releases/tag/v0.6.2`)
+  - Direct APT `.deb` / DNF `.rpm` / `.AppImage` / `.msi` / `.msix` / ZIP archives (`https://github.com/koshdb/kosh/releases/tag/v0.6.3`)
   - Chocolatey (Windows): `choco install kosh` (`https://community.chocolatey.org/packages/kosh`)
 - Upstream submissions & in-repo recipes:
-  - Winget: `winget install cd.cc.kosh.Kosh` (`https://github.com/microsoft/winget-pkgs/pull/508348`)
+  - WinGet submission pending contributor agreement and review (`https://github.com/microsoft/winget-pkgs/pull/508348`)
   - AppImageHub (listing merged, use the direct AppImage downloads): `https://github.com/AppImage/appimage.github.io/pull/13787`
-  - Arch Linux AUR (`kosh` & `kosh-bin`): `https://github.com/koshdb/kosh/tree/main/packaging/linux/arch`
-  - Flathub / Flatpak (`cd.cc.kosh.Kosh`): `https://github.com/flathub/flathub/pull/11653` & `https://github.com/koshdb/kosh/tree/main/packaging/linux/flatpak`
+  - Arch Linux build recipes (`kosh` and `kosh-bin`): `https://github.com/koshdb/kosh/tree/main/packaging/linux/arch`
+  - Closed Flathub submission and local Flatpak recipe (`cd.cc.kosh.Kosh`): `https://github.com/flathub/flathub/pull/11653` & `https://github.com/koshdb/kosh/tree/main/packaging/linux/flatpak`
   - Snapcraft: `https://github.com/koshdb/kosh/blob/main/packaging/linux/snap/snapcraft.yaml`
-  - Windows Store MSIX Prep: `https://github.com/koshdb/kosh/tree/main/packaging/windows/msix` (`KOSH_MSIX_IDENTITY_NAME`, `KOSH_MSIX_PUBLISHER`)
+  - Windows MSIX packaging: `https://github.com/koshdb/kosh/tree/main/packaging/windows/msix` (`KOSH_MSIX_IDENTITY_NAME`, `KOSH_MSIX_PUBLISHER`)
 
 ## Marketplace
 
 - [Browse](https://kosh.cc.cd/marketplace)
 - [Database drivers](https://kosh.cc.cd/drivers)
+- [S3 permissions and read-only commands](https://kosh.cc.cd/docs#s3)
+- [Kosh Tools for editors](https://github.com/koshdb/plugin-kosh-tools)
 - [Extensions and themes](https://kosh.cc.cd/extensions)
 - [Catalog JSON](https://kosh.cc.cd/catalog.json) lists driver families, theme colors and extension download hashes.
 - [Source registry JSON](https://kosh.cc.cd/registry.json) lists namespaces, pinned GitHub revisions and declared permissions. Registration grants no installation permissions.

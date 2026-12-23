@@ -55,15 +55,15 @@ const COMPARISON_SUITES: ComparisonSuite[] = [
   {
     id: 'drivers',
     label: 'Driver Integration',
-    headline: 'Eleven built-in engines compiled ahead of time with pure-Rust TLS.',
+    headline: 'MySQL and MariaDB ship with Kosh. Install other native drivers on demand.',
     detail:
       'No separate JRE, ODBC driver manager, or OpenSSL system package required at runtime.',
     rows: [
       {
         runtime: 'Kosh (`database-drivers`)',
-        metric: '11 built-in',
+        metric: 'Native Rust',
         barPercent: 100,
-        note: 'PostgreSQL, MySQL, MariaDB, SQLite, libSQL, DuckDB, MongoDB, Redis, Valkey, ClickHouse, MSSQL',
+        note: 'PostgreSQL, MySQL, MariaDB, SQLite, libSQL, DuckDB, MongoDB, Redis, Valkey, ClickHouse, SQL Server, Amazon S3',
         highlight: true,
       },
       {

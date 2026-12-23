@@ -26,3 +26,41 @@ export function validateInstallers(version, sha256, sizes) {
     }
   }
 }
+
+export const driverPlatforms = [
+  ['macOS · Apple silicon', 'aarch64-apple-darwin'],
+  ['macOS · Intel', 'x86_64-apple-darwin'],
+  ['Windows · x64', 'x86_64-pc-windows-msvc.exe'],
+  ['Windows · ARM64', 'aarch64-pc-windows-msvc.exe'],
+  ['Linux · x64', 'x86_64-unknown-linux-gnu'],
+  ['Linux · ARM64', 'aarch64-unknown-linux-gnu'],
+];
+
+export function validateDrivers(version, drivers, sha256, driverSizes) {
+  const families = new Set(drivers.map(driver => driver.family));
+  families.delete('mysql'); // Built into the app, including MariaDB.
+  if (version === '0.6.2') families.delete('s3');
+  else if (!families.has('s3')) throw new Error('Missing S3 catalog entry');
+
+  const files = new Set();
+  for (const family of families) {
+    for (const [, target] of driverPlatforms) {
+      const name = 'kosh-driver-' + family + '-' + version + '-' + target;
+      files.add(name);
+      if (!/^[a-f0-9]{64}$/.test(sha256[name]) || !Number.isSafeInteger(driverSizes[name]) || driverSizes[name] < 1) {
+        throw new Error('Missing or invalid driver metadata for ' + name);
+      }
+    }
+  }
+  for (const name of Object.keys(driverSizes)) {
+    if (!files.has(name)) throw new Error('Unexpected driver ' + name);
+  }
+  for (const [, target] of driverPlatforms) {
+    const name = 'kosh-drivers-' + version + '-' + target.replace(/\.exe$/, '') + '.json';
+    if (!/^[a-f0-9]{64}$/.test(sha256[name])) throw new Error('Missing or invalid driver index ' + name);
+    files.add(name);
+  }
+  for (const name of Object.keys(sha256)) {
+    if (/^kosh-drivers?-/.test(name) && !files.has(name)) throw new Error('Unexpected driver ' + name);
+  }
+}

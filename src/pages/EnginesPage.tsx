@@ -18,14 +18,14 @@ export function EnginesPage({
     <div className="pt-[52px]">
       <SectionShell id="engines-hero" rulerLabel="ENGINES">
         <div className="px-6 py-16 sm:px-10 md:py-20 lg:px-12">
-          <p className="hud-label text-[var(--accent)]">Native Rust Drivers · 11 Built-In Engines</p>
+          <p className="hud-label text-[var(--accent)]">Native Rust Drivers · {DATABASE_ENGINES.length} Connection Types</p>
           <h1 className="mt-4 max-w-4xl font-display text-4xl font-semibold tracking-[-0.035em] text-[var(--ink-strong)] sm:text-5xl lg:text-6xl lg:leading-[1.05]">
-            Every wire protocol compiled directly into one native workbench.
+            Databases and object storage in one workbench.
           </h1>
           <p className="mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-[var(--ink-muted)]">
-            No Java runtime, no external ODBC drivers, and no Electron background processes. Every
-            protocol uses async Rust drivers, pure-Rust TLS via rustls, bounded connection pools, and
-            context-aware catalog introspection.
+            MySQL and MariaDB are ready on first launch. Choose another connection type to
+            install its driver, or download the matching version from the{' '}
+            <a href="/drivers" className="underline">driver catalog</a> for offline setup.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <a
@@ -51,7 +51,7 @@ export function EnginesPage({
         <SectionEyebrow
           index="02"
           label="Wire & Security Matrix"
-          annotation="Protocol support, authentication & crates across all 11 engines"
+          annotation="Protocols, authentication and Rust crates by connection type"
         />
 
         <div className="px-6 py-16 sm:px-10 md:py-20 lg:px-12">
