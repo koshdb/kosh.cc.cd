@@ -65,7 +65,7 @@ export function SiteFooter({ liveRelease, onNavigateRoute }: SiteFooterProps) {
         { label: 'Scoop Bucket', href: 'https://github.com/koshdb/scoop-bucket', external: true },
         { label: 'Chocolatey', href: 'https://community.chocolatey.org/packages/kosh', external: true },
         { label: 'Winget PR #508348', href: 'https://github.com/microsoft/winget-pkgs/pull/508348', external: true },
-        { label: 'AppImageHub PR #13787', href: 'https://github.com/AppImage/appimage.github.io/pull/13787', external: true },
+        { label: 'AppImageHub submission', href: 'https://github.com/AppImage/appimage.github.io/pull/13787', external: true },
         { label: `Latest Release (v${activeVersion})`, href: activeReleaseUrl, external: true },
         { label: 'SHA256SUMS.txt', href: activeSumsUrl, external: true },
       ],

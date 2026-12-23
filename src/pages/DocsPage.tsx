@@ -185,9 +185,8 @@ export function DocsPage({ onJumpToDownload }: DocsPageProps) {
                   </a>
                 </li>
                 <li>
-                  Chocolatey / AUR / Snap:{' '}
-                  <code className="text-[var(--ink-strong)]">kosh</code> &amp;{' '}
-                  <code className="text-[var(--ink-strong)]">kosh-bin</code>
+                  Chocolatey (Windows){' '}
+                  <code className="text-[var(--ink-strong)]">choco install kosh</code>
                 </li>
                 <li>
                   Nix Flake:{' '}

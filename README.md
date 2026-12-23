@@ -36,9 +36,9 @@ Official website, documentation hub, live release portal, and machine-readable i
 | --- | --- | --- |
 | **Homebrew Cask Tap** (macOS) | `brew install --cask koshdb/tap/kosh` | [`koshdb/homebrew-tap`](https://github.com/koshdb/homebrew-tap) |
 | **Scoop Bucket** (Windows) | `scoop bucket add koshdb https://github.com/koshdb/scoop-bucket && scoop install kosh` | [`koshdb/scoop-bucket`](https://github.com/koshdb/scoop-bucket) |
-| **Chocolatey** (Windows, Submitted) | `choco install kosh` | [`community.chocolatey.org/packages/kosh`](https://community.chocolatey.org/packages/kosh) |
+| **Chocolatey** (Windows, approved) | `choco install kosh` | [`community.chocolatey.org/packages/kosh`](https://community.chocolatey.org/packages/kosh) |
 | **Winget** (Windows, PR Open) | `winget install cd.cc.kosh.Kosh` | [`microsoft/winget-pkgs#508348`](https://github.com/microsoft/winget-pkgs/pull/508348) |
-| **AppImageHub** (Linux, PR Open) | Portable `Kosh-0.6.2-x86_64.AppImage` | [`AppImage/appimage.github.io#13787`](https://github.com/AppImage/appimage.github.io/pull/13787) |
+| **AppImageHub** (Linux, listing merged) | Portable `Kosh-0.6.2-x86_64.AppImage` | [`AppImage/appimage.github.io#13787`](https://github.com/AppImage/appimage.github.io/pull/13787) |
 | **Nix Flake** (Linux) | `nix run github:koshdb/kosh` | [`flake.nix`](https://github.com/koshdb/kosh/blob/main/flake.nix) |
 | **Debian / Fedora / AUR / Flathub / Snap / Cargo / MSIX** | Listed with links & commands on `/download#registries` | [`src/utils/registries.ts`](src/utils/registries.ts) |
 
