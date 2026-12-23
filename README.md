@@ -81,6 +81,8 @@ statuses independently because a GitHub release does not imply registry approval
 
 ## Marketplace sources
 
+After deployment finishes, run `node scripts/check-deployment.mjs https://kosh.cc.cd` from the same build directory. For a preview, pass the preview origin instead. This checks the JavaScript and CSS bytes with the browser’s Origin header and checks that a missing module gets a 404. Keep `public/404.html` in the build so missing files cannot resolve to the home page.
+
 Use the same verification for previews and production. If a pinned source is unavailable, keep the last successful deployment live. A failed check stops publication. Retain previous SQL pack directories when adding a new digest so that an open page can still download the exact bytes it lists.
 
 The Cloudflare zone redirect for `extensions.kosh.cc.cd` belongs in Redirect Rules. Its target is `https://kosh.cc.cd/marketplace/`. Pages path redirects apply to all hostnames on this project.

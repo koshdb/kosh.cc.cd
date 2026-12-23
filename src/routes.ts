@@ -68,7 +68,7 @@ export function getRouteSeoMeta(route: SiteRoute): RouteSeoMeta {
         label: 'Download',
         title: `Download Kosh v${RELEASE_VERSION} — Installers & Package Registries`,
         description:
-          'Download native Kosh binaries (.dmg, .pkg, .AppImage, .deb, .rpm, .msi, .msix) or install via Homebrew tap, Scoop bucket, Chocolatey, Winget, Nix, AUR, and SHA-256 verification.',
+          'Download native Kosh binaries (.dmg, .pkg, .AppImage, .deb, .rpm, .msi, .msix) with SHA-256 checksums. Find Homebrew, Scoop, Chocolatey and Nix commands and track the pending WinGet submission.',
         canonical: `${origin}/download`,
         jsonLd: baseBreadcrumb('Download Kosh', '/download'),
       };

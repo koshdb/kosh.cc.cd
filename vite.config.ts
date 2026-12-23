@@ -25,6 +25,8 @@ export default defineConfig({
     },
   ],
   build: {
+    // Keep new bundles separate from legacy /assets/ URLs cached as HTML.
+    assetsDir: 'bundles',
     rolldownOptions: {
       output: {
         codeSplitting: {
