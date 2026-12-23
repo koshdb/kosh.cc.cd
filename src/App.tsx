@@ -1,4 +1,4 @@
-import { lazy, startTransition, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, startTransition, useCallback, useEffect, useRef, useState } from 'react';
 import type Lenis from 'lenis';
 import {
   getRouteSeoMeta,
@@ -13,6 +13,7 @@ import {
 import { useGitHubReleases } from './utils/githubReleases';
 import { useSiteTheme } from './utils/themes';
 import { prefersReducedMotion } from './utils/webglDetect';
+import { PageBoundary } from './components/PageBoundary';
 import { Navbar } from './components/Navbar';
 import { SiteFooter } from './components/SiteFooter';
 import type { EngineId } from './utils/databaseEngines';
@@ -170,7 +171,7 @@ export default function App({ initialRoute }: AppProps) {
       />
 
       <main id="main">
-        <Suspense fallback={<p role="status" className="px-6 py-20">Loading page…</p>}>
+        <PageBoundary key={route}>
           {route === '/' && (
             <HomePage
               env={env}
@@ -217,7 +218,7 @@ export default function App({ initialRoute }: AppProps) {
             <DocsPage onJumpToDownload={() => handleNavigateRoute('/download')} />
           )}
           <RouteScroll key={'scroll-' + route} onReady={scrollToPendingSection} />
-        </Suspense>
+        </PageBoundary>
       </main>
 
       <SiteFooter liveRelease={latest} onNavigateRoute={handleNavigateRoute} />
