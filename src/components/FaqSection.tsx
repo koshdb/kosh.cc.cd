@@ -40,7 +40,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Which package managers and app registries distribute Kosh?',
     answer:
-      'You can install Kosh immediately via our official Homebrew tap (brew install --cask koshdb/tap/kosh), Scoop bucket (scoop bucket add koshdb https://github.com/koshdb/scoop-bucket && scoop install kosh), Nix Flake (nix run github:koshdb/kosh), Cargo (cargo install --git https://github.com/koshdb/kosh desktop-application --locked), or direct .dmg, .pkg, .deb, .rpm, .AppImage, .msi, and .msix downloads on GitHub Releases. Chocolatey (kosh), Winget (cd.cc.kosh.Kosh, PR #508348), AppImageHub (PR #13787), Arch AUR (kosh / kosh-bin), Flathub offline manifests, and Snapcraft definitions are also published and linked on the Download page.',
+      'On Windows, use Chocolatey (choco install kosh), the Kosh Scoop bucket, or the MSI installer. On macOS, use the Homebrew tap (brew install --cask koshdb/tap/kosh), DMG, or PKG. On Linux, download an AppImage, DEB, or RPM, or use the Nix flake. AppImageHub merged the Kosh submission. WinGet is still under review.',
   },
 ];
 

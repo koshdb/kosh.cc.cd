@@ -34,10 +34,10 @@ Author: Amit Anand (Unstring)
   - Scoop Bucket (Windows): `scoop bucket add koshdb https://github.com/koshdb/scoop-bucket && scoop install kosh` (`https://github.com/koshdb/scoop-bucket`)
   - Nix Flake (Linux): `nix run github:koshdb/kosh` (`https://github.com/koshdb/kosh/blob/main/flake.nix`)
   - Direct APT `.deb` / DNF `.rpm` / `.AppImage` / `.msi` / `.msix` / Cargo binaries (`https://github.com/koshdb/kosh/releases/tag/v0.6.2`)
+  - Chocolatey (Windows): `choco install kosh` (`https://community.chocolatey.org/packages/kosh`)
 - Upstream submissions & in-repo recipes:
-  - Chocolatey: `choco install kosh` (`https://community.chocolatey.org/packages/kosh`, `kosh.0.6.2.nupkg` submitted)
   - Winget: `winget install cd.cc.kosh.Kosh` (`https://github.com/microsoft/winget-pkgs/pull/508348`)
-  - AppImageHub: `https://github.com/AppImage/appimage.github.io/pull/13787`
+  - AppImageHub (listing merged, use the direct AppImage downloads): `https://github.com/AppImage/appimage.github.io/pull/13787`
   - Arch Linux AUR (`kosh` & `kosh-bin`): `https://github.com/koshdb/kosh/tree/main/packaging/linux/arch`
   - Flathub / Flatpak (`cd.cc.kosh.Kosh`): `https://github.com/flathub/flathub/pull/11653` & `https://github.com/koshdb/kosh/tree/main/packaging/linux/flatpak`
   - Snapcraft: `https://github.com/koshdb/kosh/blob/main/packaging/linux/snap/snapcraft.yaml`

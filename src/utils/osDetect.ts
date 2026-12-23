@@ -278,12 +278,12 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
       },
       {
         id: 'chocolatey',
-        label: 'Chocolatey (Submitted)',
+        label: 'Chocolatey',
         command: 'choco install kosh',
-        note: 'Check the community package page for moderation status.',
+        note: 'Install the approved community package. Run choco upgrade kosh for updates.',
         registryUrl: 'https://community.chocolatey.org/packages/kosh',
         registryLabel: 'community.chocolatey.org',
-        status: 'Submitted',
+        status: 'Live',
       },
       {
         id: 'winget',

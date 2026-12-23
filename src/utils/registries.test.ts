@@ -56,3 +56,15 @@ test('both Flatpak instructions select the linked recipe before building', () =>
     assert.ok(entry?.command.includes(`git checkout --detach ${revision} && flatpak-builder `));
   }
 });
+
+test('the Windows picker and live registry list agree on the approved Chocolatey package', () => {
+  const picker = RELEASE_CATALOG.windows.packageManagers.find(entry => entry.id === 'chocolatey');
+  const live = filterPackageRegistries('live-only');
+  const directory = live.find(entry => entry.id === 'chocolatey');
+  assert.ok(picker && directory);
+  assert.equal(picker.status, 'Live');
+  assert.equal(directory.command, 'choco install kosh');
+  assert.equal(picker.command, directory.command);
+  assert.equal(picker.registryUrl, directory.primaryUrl);
+  assert.ok(!live.some(entry => entry.id === 'winget'));
+});

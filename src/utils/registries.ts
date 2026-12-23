@@ -73,8 +73,8 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
     platform: 'Windows',
     osGroup: 'windows',
     packageId: 'kosh',
-    status: 'submitted',
-    statusLabel: 'Submitted',
+    status: 'live',
+    statusLabel: 'Approved',
     command: 'choco install kosh',
     primaryUrl: 'https://community.chocolatey.org/packages/kosh',
     primaryLinkLabel: 'Chocolatey Package',
@@ -88,7 +88,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
         url: `${GITHUB_REPO_URL}/blob/main/packaging/windows/chocolatey/kosh.nuspec`,
       },
     ],
-    notes: 'Check the Chocolatey package page for the published version and moderation status.',
+    notes: 'Install from the Chocolatey Community Repository. Run choco upgrade kosh to update an existing installation.',
   },
   {
     id: 'winget',
@@ -107,7 +107,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
         url: `${GITHUB_REPO_URL}/tree/main/packaging/windows/winget`,
       },
     ],
-    notes: 'The initial submission awaits the Microsoft contributor agreement and review.',
+    notes: 'The WinGet submission awaits a contributor agreement and review. Use Chocolatey, Scoop or the MSI installer today.',
   },
   {
     id: 'windows-msix',
@@ -161,11 +161,11 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
     platform: 'Linux',
     osGroup: 'linux',
     packageId: 'Kosh.AppImage',
-    status: 'pr-open',
-    statusLabel: 'PR #13787 Open',
+    status: 'submitted',
+    statusLabel: 'Listing merged',
     command: `curl -fsSLO ${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-x86_64.AppImage && chmod +x Kosh-${RELEASE_VERSION}-x86_64.AppImage && ./Kosh-${RELEASE_VERSION}-x86_64.AppImage`,
     primaryUrl: 'https://github.com/AppImage/appimage.github.io/pull/13787',
-    primaryLinkLabel: 'AppImageHub#13787',
+    primaryLinkLabel: 'Merged submission',
     secondaryLinks: [
       {
         label: 'x86_64 AppImage',
@@ -176,7 +176,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
         url: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-aarch64.AppImage`,
       },
     ],
-    notes: 'AppImageHub reported a blank window during the offline Linux test. The listing awaits a corrected build and retest.',
+    notes: 'AppImageHub merged the listing after the launch test passed. Download the AppImage for your processor directly below.',
   },
   {
     id: 'nix-flake',
