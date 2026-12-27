@@ -433,7 +433,7 @@ export function DownloadSection({
               <code
                 key={activePm.command}
                 data-testid="package-manager-command"
-                className="font-mono text-sm text-[var(--ink-strong)] select-all whitespace-nowrap"
+                className="font-mono text-sm text-[var(--ink-strong)] select-all whitespace-pre-wrap [overflow-wrap:anywhere]"
               >
                 {activePm.command}
               </code>

@@ -38,9 +38,10 @@ Official website, documentation hub, live release portal, and machine-readable i
 | **Scoop Bucket** (Windows) | `scoop bucket add koshdb https://github.com/koshdb/scoop-bucket && scoop install kosh` | [`koshdb/scoop-bucket`](https://github.com/koshdb/scoop-bucket) |
 | **Chocolatey** (Windows, approved) | `choco install kosh` | [`community.chocolatey.org/packages/kosh`](https://community.chocolatey.org/packages/kosh) |
 | **WinGet** (Windows, PR open) | Awaiting contributor agreement and review | [`microsoft/winget-pkgs#508348`](https://github.com/microsoft/winget-pkgs/pull/508348) |
-| **AppImageHub** (Linux, listing merged) | Portable `Kosh-0.6.3-x86_64.AppImage` | [`AppImage/appimage.github.io#13787`](https://github.com/AppImage/appimage.github.io/pull/13787) |
+| **AppImageHub** (Linux) | Portable `Kosh-0.6.3-x86_64.AppImage` | [AppImageHub listing](https://appimage.github.io/Kosh/) |
+| **Flatpak** (Linux x86-64) | Standalone bundle with included drivers and a separate SHA-256 file | [Download and verify](https://kosh.cc.cd/download/#registries) |
 | **Nix Flake** (Linux) | `nix run github:koshdb/kosh` | [`flake.nix`](https://github.com/koshdb/kosh/blob/main/flake.nix) |
-| **Debian / Fedora / AUR / Flathub / Snap / Cargo / MSIX** | Listed with links & commands on `/download#registries` | [`src/utils/registries.ts`](src/utils/registries.ts) |
+| **Debian / Fedora / AUR / Snap / Cargo / MSIX** | Listed with links & commands on `/download#registries` | [`src/utils/registries.ts`](src/utils/registries.ts) |
 
 ---
 

@@ -1,4 +1,4 @@
-import { CARGO_INSTALL, FLATPAK_RECIPE, installerCommand, GITHUB_RELEASE_URL, GITHUB_REPO_URL, RELEASE_BASE_URL, RELEASE_VERSION } from './osDetect';
+import { flatpakDownload, flatpakName, CARGO_INSTALL, FLATPAK_RECIPE, installerCommand, GITHUB_RELEASE_URL, GITHUB_REPO_URL, RELEASE_BASE_URL, RELEASE_VERSION } from './osDetect';
 
 export type RegistryOsFilter = 'all' | 'macos' | 'windows' | 'linux' | 'cross-platform';
 
@@ -168,11 +168,11 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
     platform: 'Linux',
     osGroup: 'linux',
     packageId: 'Kosh.AppImage',
-    status: 'submitted',
-    statusLabel: 'Listing merged',
+    status: 'live',
+    statusLabel: 'Live',
     command: `curl -fsSLO ${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-x86_64.AppImage && chmod +x Kosh-${RELEASE_VERSION}-x86_64.AppImage && ./Kosh-${RELEASE_VERSION}-x86_64.AppImage`,
-    primaryUrl: 'https://github.com/AppImage/appimage.github.io/pull/13787',
-    primaryLinkLabel: 'Merged submission',
+    primaryUrl: 'https://appimage.github.io/Kosh/',
+    primaryLinkLabel: 'AppImageHub listing',
     secondaryLinks: [
       {
         label: 'x86_64 AppImage',
@@ -183,7 +183,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
         url: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-aarch64.AppImage`,
       },
     ],
-    notes: 'AppImageHub merged the listing after the launch test passed. Download the AppImage for your processor directly below.',
+    notes: 'Kosh is listed on AppImageHub. Download the AppImage for your processor directly below.',
   },
   {
     id: 'nix-flake',
@@ -225,16 +225,17 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
   },
   {
     id: 'flathub',
-    name: 'Flathub / Flatpak',
+    name: 'Standalone Flatpak',
     platform: 'Linux',
     osGroup: 'linux',
     packageId: 'cd.cc.kosh.Kosh',
-    status: 'recipe-ready',
-    statusLabel: 'Local build',
-    command: FLATPAK_RECIPE.command,
-    primaryUrl: 'https://github.com/flathub/flathub/pull/11653',
-    primaryLinkLabel: 'flathub#11653 Archive',
+    status: flatpakDownload ? 'live' : 'recipe-ready',
+    statusLabel: flatpakDownload ? 'Direct · x86-64' : 'Local build',
+    command: flatpakDownload?.command ?? FLATPAK_RECIPE.command,
+    primaryUrl: flatpakDownload?.registryUrl ?? FLATPAK_RECIPE.url,
+    primaryLinkLabel: flatpakDownload ? 'Download .flatpak' : 'Build instructions',
     secondaryLinks: [
+      ...(flatpakDownload ? [{ label: 'SHA-256', url: `${RELEASE_BASE_URL}/${flatpakName}.sha256` }] : []),
       {
         label: 'Flatpak Manifest',
         url: FLATPAK_RECIPE.url,
@@ -244,7 +245,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
         url: `${GITHUB_REPO_URL}/blob/main/packaging/linux/cd.cc.kosh.Kosh.metainfo.xml`,
       },
     ],
-    notes: `Build Kosh ${FLATPAK_RECIPE.version} locally with Flatpak Builder. The Flathub submission is closed.`,
+    notes: flatpakDownload?.note ?? `Build Kosh ${FLATPAK_RECIPE.version} locally with Flatpak Builder. The Flathub submission is closed.`,
   },
   {
     id: 'snapcraft',

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { installerFiles } from './installerFiles.mjs';
-import { FLATPAK_RECIPE, RELEASE_BASE_URL, RELEASE_CATALOG, RELEASE_VERSION } from './osDetect.ts';
+import { getPackageManagers, flatpakDownload, flatpakName, FLATPAK_RECIPE, RELEASE_BASE_URL, RELEASE_CATALOG, RELEASE_VERSION } from './osDetect.ts';
 import { filterPackageRegistries, PACKAGE_REGISTRIES } from './registries.ts';
 
 test('package registry directory includes all 12 distribution channels with HTTPS links', () => {
@@ -35,6 +35,10 @@ test('filterPackageRegistries segments live channels and OS groups accurately', 
 
 test('the importer requires every advertised package download', () => {
   const names = new Set<string>(Object.values(installerFiles(RELEASE_VERSION)));
+  if (flatpakDownload) {
+    names.add(flatpakName);
+    names.add(flatpakName + '.sha256');
+  }
   const urls = PACKAGE_REGISTRIES.flatMap(entry => [
     entry.primaryUrl, ...entry.secondaryLinks.map(link => link.url),
   ]);
@@ -48,13 +52,18 @@ test('the importer requires every advertised package download', () => {
   }
 });
 
-test('both Flatpak instructions select the linked recipe before building', () => {
+test('the Flatpak picker retains the pinned local build and filters the binary by architecture', () => {
   const revision = FLATPAK_RECIPE.url.match(/\/tree\/([a-f0-9]{40})\//)?.[1];
   assert.ok(revision);
   const directory = PACKAGE_REGISTRIES.find(entry => entry.id === 'flathub');
   const picker = RELEASE_CATALOG.linux.packageManagers.find(entry => entry.id === 'flatpak');
-  for (const entry of [directory, picker]) {
-    assert.ok(entry?.command?.includes(`git checkout --detach ${revision} && flatpak-builder `));
+  assert.ok(picker);
+  assert.ok(picker.command.includes(`git checkout --detach ${revision} && flatpak-builder `));
+  assert.equal(directory?.command, flatpakDownload?.command ?? picker.command);
+  assert.equal(getPackageManagers('linux', 'arm64').some(x => x.id === 'flatpak-x64'), false);
+  if (flatpakDownload) {
+    assert.ok(getPackageManagers('linux', 'x64').includes(flatpakDownload));
+    assert.match(flatpakDownload.command, /[a-f0-9]{64} .*flatpak.*sha256sum -c - && flatpak install --user/);
   }
 });
 

@@ -81,12 +81,22 @@ export function installerCommand(id: 'deb' | 'rpm' | 'msi', arch: TargetArch): P
 export function getPackageManagers(os: TargetOS, arch: TargetArch) {
   const options = RELEASE_CATALOG[os].packageManagers;
   if (arch === 'x64') return options;
-  return options.map(item =>
+  return options.filter(item => item.id !== 'flatpak-x64').map(item =>
     item.id === 'deb' || item.id === 'rpm' || item.id === 'msi'
       ? installerCommand(item.id, arch)
       : item,
   );
 }
+
+export const flatpakName = `Kosh-${RELEASE_VERSION}-x86_64.flatpak`;
+const flatpakHash = (release.sha256 as Record<string, string>)[flatpakName];
+export const flatpakDownload: PackageCommand | undefined = flatpakHash ? {
+  id: 'flatpak-x64', label: 'Flatpak (x64)', status: 'Live',
+  registryUrl: `${RELEASE_BASE_URL}/${flatpakName}`,
+  registryLabel: 'Download .flatpak',
+  command: `curl -fsSLO ${RELEASE_BASE_URL}/${flatpakName} && echo "${flatpakHash}  ${flatpakName}" | sha256sum -c - && flatpak install --user ./${flatpakName}`,
+  note: 'Standalone x86-64 bundle with drivers included. Updates require a new bundle. The Flathub listing is closed.',
+} : undefined;
 
 const flatpakRevision = 'ccd208fc3efea889f4e2ce7701985a1d5b51b2c4';
 export const FLATPAK_RECIPE = {
@@ -248,6 +258,7 @@ export const RELEASE_CATALOG: Record<TargetOS, PlatformRelease> = {
         registryLabel: 'flake.nix',
         status: 'Live',
       },
+      ...(flatpakDownload ? [flatpakDownload] : []),
       {
         id: 'flatpak',
         label: 'Flatpak (local build)',

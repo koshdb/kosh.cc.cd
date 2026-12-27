@@ -2,6 +2,7 @@ import { validateDrivers, validateInstallers } from '../src/utils/installerFiles
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 
 const tag = process.argv[2];
 assert.match(tag ?? '', /^v\d+\.\d+\.\d+$/, 'Usage: npm run release:sync -- vX.Y.Z');
@@ -11,7 +12,18 @@ const gh = (...args) => execFileSync('gh', [...args, '-R', repo], { encoding: 'u
 const data = JSON.parse(gh('release', 'view', tag, '--json', 'tagName,isDraft,isPrerelease,publishedAt,body,assets,url'));
 assert.equal(data.tagName, tag);
 assert.ok(data.publishedAt && !data.isDraft && !data.isPrerelease);
-const sums = gh('release', 'download', tag, '-p', 'SHA256SUMS.txt', '-O', '-');
+let sums = gh('release', 'download', tag, '-p', 'SHA256SUMS.txt', '-O', '-');
+// Standalone bundles can be published after the initial checksums are sealed.
+// Validate both the sidecar and its contents against GitHub's asset digests.
+const flatpak = `Kosh-${version}-x86_64.flatpak`;
+const sidecar = data.assets.find(a => a.name === flatpak + '.sha256');
+if (sidecar) {
+  const content = gh('release', 'download', tag, '-p', sidecar.name, '-O', '-');
+  const digest = createHash('sha256').update(content).digest('hex');
+  assert.equal(sidecar.digest, 'sha256:' + digest);
+  assert.equal(content.trim(), `${content.slice(0, 64)}  ${flatpak}`);
+  sums = [sums.trimEnd(), content.trimEnd(), `${digest}  ${sidecar.name}`].join('\n');
+}
 const sha256 = {};
 const sizes = {};
 const driverSizes = {};
@@ -29,10 +41,11 @@ for (const line of sums.trim().split(/\r?\n/)) {
   // Verify the complete release, but only list app downloads on the downloads page.
   if (/^kosh-drivers?-/i.test(file)) continue;
   sizes[file] = asset.size;
+  if (file === sidecar?.name) continue;
   const url = base + '/' + file;
   if (/apple-darwin|macos|\.dmg$|\.pkg$/.test(file)) artifacts.macos.push(url);
   else if (/windows|\.msi[x]?$|\.exe$|\.nupkg$/.test(file)) artifacts.windows.push(url);
-  else if (/linux|\.AppImage$|\.rpm$|\.deb$/.test(file)) artifacts.linux.push(url);
+  else if (/linux|\.flatpak$|\.AppImage$|\.rpm$|\.deb$/.test(file)) artifacts.linux.push(url);
   else assert.ok(file.includes('-source.'), 'Unclassified asset ' + file);
 }
 assert.equal(Object.keys(sha256).length, data.assets.length - 1);
