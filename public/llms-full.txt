@@ -20,7 +20,7 @@ Author: Amit Anand (Unstring)
 
 12. Amazon S3 and compatible endpoints (read-only, one general purpose bucket per connection, optional prefix, LIST and GET for bounded text previews)
 
-MySQL and MariaDB share the built-in driver. Install other drivers from New Connection or download a version-matched build from https://kosh.cc.cd/drivers. Redis and Valkey share one driver.
+The driver catalog marks the engine included in this release. MySQL and MariaDB share one driver. Install other drivers from New Connection or download a version-matched build from https://kosh.cc.cd/drivers. Redis and Valkey share one driver.
 
 ## Workspace Architecture (`crates/`)
 - `database-domain`: Canonical `Value` data model, connection validation, `sqlparser` syntax diagnostics, and engine-specific SQL / MongoDB / Redis DDL synthesis.

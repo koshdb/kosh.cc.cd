@@ -38,18 +38,8 @@ export function HeroSection({
   const [featuredEngineId, setFeaturedEngineId] = useState<EngineId>('postgresql');
   const reducedMotion = prefersReducedMotion();
 
-  const activeVersion = liveRelease?.version ?? RELEASE_VERSION;
-  const basePrimary = getPrimaryArtifact(env.os, env.arch);
-  const updatedPrimaryName = basePrimary.filename.replace(RELEASE_VERSION, activeVersion);
-  const livePrimaryAsset = liveRelease?.assets.find((a) => a.name === updatedPrimaryName);
-  const primaryArtifact = livePrimaryAsset
-    ? {
-        ...basePrimary,
-        filename: livePrimaryAsset.name,
-        sizeMb: livePrimaryAsset.sizeMb,
-        downloadPath: livePrimaryAsset.downloadUrl,
-      }
-    : basePrimary;
+  const activeVersion = RELEASE_VERSION;
+  const primaryArtifact = getPrimaryArtifact(env.os, env.arch);
   const primaryCommand = getPackageManagers(env.os, env.arch)[0];
   const featuredEngine = getDatabaseEngineById(featuredEngineId);
 

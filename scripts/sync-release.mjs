@@ -4,15 +4,27 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 
-const tag = process.argv[2];
-assert.match(tag ?? '', /^v\d+\.\d+\.\d+$/, 'Usage: npm run release:sync -- vX.Y.Z');
-const version = tag.slice(1);
 const repo = 'koshdb/kosh';
 const gh = (...args) => execFileSync('gh', [...args, '-R', repo], { encoding: 'utf8' });
+const tag = process.argv[2] === '--latest'
+  ? gh('release', 'view', '--json', 'tagName', '--jq', '.tagName').trim()
+  : process.argv[2];
+assert.match(tag ?? '', /^v\d+\.\d+\.\d+$/, 'Usage: npm run release:sync -- vX.Y.Z');
+const version = tag.slice(1);
+const current = JSON.parse(readFileSync('package.json', 'utf8')).version;
+if (process.argv[2] === '--latest') {
+  const minimum = process.env.DEPLOYED_VERSION || current;
+  for (const floor of [current, minimum]) {
+    assert.match(floor, /^\d+\.\d+\.\d+$/);
+    assert.ok(version.localeCompare(floor, 'en', {numeric: true}) >= 0, 'Refusing an automatic downgrade');
+  }
+}
 const data = JSON.parse(gh('release', 'view', tag, '--json', 'tagName,isDraft,isPrerelease,publishedAt,body,assets,url'));
 assert.equal(data.tagName, tag);
 assert.ok(data.publishedAt && !data.isDraft && !data.isPrerelease);
 let sums = gh('release', 'download', tag, '-p', 'SHA256SUMS.txt', '-O', '-');
+const sumsDigest = createHash('sha256').update(sums).digest('hex');
+assert.equal(data.assets.find(a => a.name === 'SHA256SUMS.txt')?.digest, 'sha256:' + sumsDigest);
 // Standalone bundles can be published after the initial checksums are sealed.
 // Validate both the sidecar and its contents against GitHub's asset digests.
 const flatpak = `Kosh-${version}-x86_64.flatpak`;

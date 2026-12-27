@@ -1,4 +1,4 @@
-import { installerFiles } from './installerFiles.mjs';
+import { includedFamily, installerFiles } from './installerFiles.mjs';
 import release from './latestRelease.json';
 
 export type TargetOS = 'macos' | 'linux' | 'windows';
@@ -46,6 +46,11 @@ export interface PlatformRelease {
 }
 
 export const RELEASE_VERSION = release.version;
+export const INCLUDED_FAMILY = includedFamily(RELEASE_VERSION);
+export const includedMessage = (version: string) => includedFamily(version) === 'sqlite'
+  ? 'SQLite is ready offline.'
+  : 'MySQL and MariaDB are ready on first launch.';
+export const INCLUDED_MESSAGE = includedMessage(RELEASE_VERSION);
 export const RELEASE_TAG = `v${RELEASE_VERSION}`;
 export const GITHUB_REPO_URL = 'https://github.com/koshdb/kosh';
 export const GITHUB_RELEASE_URL = `${GITHUB_REPO_URL}/releases/tag/${RELEASE_TAG}`;
@@ -81,7 +86,10 @@ export function installerCommand(id: 'deb' | 'rpm' | 'msi', arch: TargetArch): P
 export function getPackageManagers(os: TargetOS, arch: TargetArch) {
   const options = RELEASE_CATALOG[os].packageManagers;
   if (arch === 'x64') return options;
-  return options.filter(item => item.id !== 'flatpak-x64').map(item =>
+  const armFlatpak = os === 'linux' ? standaloneFlatpak('arm64') : undefined;
+  const available = options.filter(item => item.id !== 'flatpak-x64');
+  if (armFlatpak) available.unshift(armFlatpak);
+  return available.map(item =>
     item.id === 'deb' || item.id === 'rpm' || item.id === 'msi'
       ? installerCommand(item.id, arch)
       : item,
@@ -89,14 +97,19 @@ export function getPackageManagers(os: TargetOS, arch: TargetArch) {
 }
 
 export const flatpakName = `Kosh-${RELEASE_VERSION}-x86_64.flatpak`;
-const flatpakHash = (release.sha256 as Record<string, string>)[flatpakName];
-export const flatpakDownload: PackageCommand | undefined = flatpakHash ? {
-  id: 'flatpak-x64', label: 'Flatpak (x64)', status: 'Live',
-  registryUrl: `${RELEASE_BASE_URL}/${flatpakName}`,
-  registryLabel: 'Download .flatpak',
-  command: `curl -fsSLO ${RELEASE_BASE_URL}/${flatpakName} && echo "${flatpakHash}  ${flatpakName}" | sha256sum -c - && flatpak install --user ./${flatpakName}`,
-  note: 'Standalone x86-64 bundle with drivers included. Updates require a new bundle. The Flathub listing is closed.',
-} : undefined;
+function standaloneFlatpak(arch: TargetArch): PackageCommand | undefined {
+  const file = arch === 'x64' ? flatpakName : `Kosh-${RELEASE_VERSION}-aarch64.flatpak`;
+  const hash = (release.sha256 as Record<string, string>)[file];
+  if (!/^[a-f0-9]{64}$/.test(hash)) return undefined;
+  const url = `${RELEASE_BASE_URL}/${file}`;
+  return {
+    id: `flatpak-${arch}`, label: `Flatpak (${arch})`, status: 'Live',
+    registryUrl: url, registryLabel: 'Download .flatpak',
+    command: `curl -fsSLO ${url} && echo "${hash}  ${file}" | sha256sum -c - && flatpak install --user ./${file}`,
+    note: 'Standalone bundle. Install a new bundle to update. The Flathub listing is closed.',
+  };
+}
+export const flatpakDownload = standaloneFlatpak('x64');
 
 const flatpakRevision = 'ccd208fc3efea889f4e2ce7701985a1d5b51b2c4';
 export const FLATPAK_RECIPE = {

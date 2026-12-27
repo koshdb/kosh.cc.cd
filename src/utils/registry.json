@@ -77,9 +77,9 @@
       "id": "koshdb/mysql",
       "kind": "driver",
       "name": "MySQL and MariaDB",
-      "version": "0.6.2",
+      "version": "0.6.4",
       "repository": "https://github.com/koshdb/driver-mysql",
-      "revision": "b9bc135e2a43d7f4e8a4fb397441f9833651aec0",
+      "revision": "88187f0fd6ee4430d0af7389a2fbf821ae386f3f",
       "ownerId": 366121442,
       "permissions": [
         "native-code",
@@ -131,9 +131,9 @@
       "id": "koshdb/s3",
       "kind": "driver",
       "name": "Amazon S3",
-      "version": "0.6.3",
+      "version": "0.6.4",
       "repository": "https://github.com/koshdb/driver-s3",
-      "revision": "4287d5a67e3ffacda2a0752d38cffc4771b1fed5",
+      "revision": "51104febb8ef63a70e6b7da1f125b3f69dd4538e",
       "ownerId": 366121442,
       "permissions": [
         "native-code",

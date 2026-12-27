@@ -14,14 +14,12 @@ import {
 interface DownloadPageProps {
   env: DetectedEnvironment;
   latestRelease: LiveGitHubRelease;
-  isLive: boolean;
   onNavigateReleases: () => void;
 }
 
 export function DownloadPage({
   env,
   latestRelease,
-  isLive,
   onNavigateReleases,
 }: DownloadPageProps) {
   const [copiedSha, setCopiedSha] = useState<string | null>(null);
@@ -50,7 +48,6 @@ export function DownloadPage({
     <div className="pt-[52px]">
       <DownloadSection
         env={env}
-        liveRelease={latestRelease}
         onNavigateReleases={onNavigateReleases}
         onNavigateRegistries={scrollToRegistries}
       />
@@ -62,7 +59,7 @@ export function DownloadPage({
           <SectionEyebrow
             index="03"
             label="Complete Asset Matrix"
-            annotation={`${isLive ? 'Live from GitHub API' : 'Synced Manifest'} · v${version} (${latestRelease.assets.length} files)`}
+            annotation={`Verified manifest · v${version} (${latestRelease.assets.length} files)`}
           />
 
           <div className="px-6 py-16 sm:px-10 md:py-20 lg:px-12">

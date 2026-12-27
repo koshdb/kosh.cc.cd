@@ -3,38 +3,92 @@ name: Deploy to Cloudflare Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '37 */4 * * *'
   workflow_dispatch:
+    inputs:
+      pinned:
+        description: "Recover using the verified snapshots in main"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
   deployments: write
 
+concurrency:
+  group: production-pages
+  cancel-in-progress: false
+
 jobs:
   deploy:
-    name: Build & Deploy kosh.cc.cd
+    name: Verify and deploy kosh.cc.cd
     runs-on: ubuntu-24.04
-    if: github.ref == 'refs/heads/main'
-    env:
-      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    timeout-minutes: 15
+    if: github.ref == 'refs/heads/main' && github.repository == 'koshdb/kosh.cc.cd'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
-      - name: Verify pinned registry snapshot
+      - name: Fetch verified stable assets and validated sources
+        if: ${{ !inputs.pinned }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # The previous deployment is a floor even if the public site is down.
+          DEPLOYED_VERSION=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=pages-production&per_page=1" --jq '.[0].payload.version // empty')
+          export DEPLOYED_VERSION
+          node scripts/sync-release.mjs --latest
+          node scripts/check-registry.mjs --latest
+      - name: Check pinned sources
+        if: inputs.pinned
         run: node scripts/check-registry.mjs
-      - run: npm ci
-      - run: npm run lint
-      - run: npm test
-      - run: npm run build
+      - name: Verify and build
+        run: |
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+      - name: Compare the actual site with the verified build
+        id: changes
+        if: github.event_name == 'schedule'
+        run: |
+          if node scripts/check-deployment.mjs https://kosh.cc.cd; then
+            echo 'unchanged=true' >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.changes.outputs.unchanged != 'true'
+        run: npm install --prefix "$RUNNER_TEMP/deploy" --no-audit --no-fund wrangler@4.176.2
       - name: Deploy static build to Cloudflare Pages
-        if: ${{ env.CF_TOKEN != '' && env.CF_ACCOUNT != '' }}
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=kosh-cc-cd
+        if: steps.changes.outputs.unchanged != 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -eu
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" || exit 1
+          "$RUNNER_TEMP/deploy/node_modules/.bin/wrangler" pages deploy dist --project-name=kosh-cc-cd --branch=main --commit-dirty=true
+      - name: Check public assets and cache headers
+        if: steps.changes.outputs.unchanged != 'true'
+        run: |
+          for delay in 8 20 40; do
+            sleep "$delay"
+            if node scripts/check-deployment.mjs https://kosh.cc.cd; then exit 0; fi
+          done
+          exit 1
+      - name: Record verified production version
+        if: steps.changes.outputs.unchanged != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(jq -r .version public/release-manifest.json)
+          resource="repos/$GITHUB_REPOSITORY/deployments"
+          id=$(jq -n --arg ref "$GITHUB_SHA" --arg version "$version" \
+            '{ref:$ref,auto_merge:false,required_contexts:[],environment:"pages-production",production_environment:true,payload:{version:$version}}' |
+            gh api "$resource" --input - --jq .id)
+          gh api "$resource/$id/statuses" -f state=success -f environment_url=https://kosh.cc.cd/ --silent

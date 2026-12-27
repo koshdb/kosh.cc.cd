@@ -1,3 +1,4 @@
+import { INCLUDED_MESSAGE } from '../utils/osDetect';
 import { useState } from 'react';
 import { CARGO_INSTALL } from '../utils/osDetect';
 import {
@@ -76,7 +77,7 @@ const CORE_CRATES: CrateSpec[] = [
     name: 'database-drivers',
     role: 'Native database and storage drivers',
     summary:
-      'Ships with MySQL and MariaDB. Add drivers for SQL, document, key-value, analytical, and S3 storage connections on demand.',
+      `${INCLUDED_MESSAGE} Add drivers for SQL, document, key-value, analytical, and S3 storage connections on demand.`,
     subsystem: 'Wire Drivers',
     pathLabel: 'crates/database-drivers',
     cargoLine: 'database-drivers = { git = "https://github.com/koshdb/kosh" }',

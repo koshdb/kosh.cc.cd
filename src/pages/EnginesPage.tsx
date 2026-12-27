@@ -1,3 +1,4 @@
+import { INCLUDED_MESSAGE } from '../utils/osDetect';
 import { Database, ShieldCheck, Terminal } from 'lucide-react';
 import { DatabasesSection } from '../components/DatabasesSection';
 import { SectionEyebrow, SectionShell } from '../components/SectionShell';
@@ -23,7 +24,7 @@ export function EnginesPage({
             Databases and object storage in one workbench.
           </h1>
           <p className="mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-[var(--ink-muted)]">
-            MySQL and MariaDB are ready on first launch. Choose another connection type to
+            {INCLUDED_MESSAGE} Choose another connection type to
             install its driver, or download the matching version from the{' '}
             <a href="/drivers" className="underline">driver catalog</a> for offline setup.
           </p>

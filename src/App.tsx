@@ -200,7 +200,6 @@ export default function App({ initialRoute }: AppProps) {
             <DownloadPage
               env={env}
               latestRelease={latest}
-              isLive={isLive}
               onNavigateReleases={() => handleNavigateRoute('/releases')}
             />
           )}

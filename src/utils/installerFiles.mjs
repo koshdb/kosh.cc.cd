@@ -1,4 +1,8 @@
 // Keep the picker, package directory and release importer on the same required set.
+export function includedFamily(version) {
+  return /^0\.6\.[0-3]$/.test(version) ? 'mysql' : 'sqlite';
+}
+
 export function installerFiles(version) {
   const prefix = 'Kosh-' + version + '-';
   return {
@@ -23,7 +27,11 @@ export function installerFiles(version) {
 }
 
 export function validateInstallers(version, sha256, sizes) {
-  for (const name of Object.values(installerFiles(version))) {
+  const names = Object.values(installerFiles(version));
+  if (includedFamily(version) === 'sqlite') {
+    names.push('Kosh-' + version + '-x86_64.flatpak', 'Kosh-' + version + '-aarch64.flatpak');
+  }
+  for (const name of names) {
     if (!/^[a-f0-9]{64}$/.test(sha256[name]) || !Number.isSafeInteger(sizes[name]) || sizes[name] < 1) {
       throw new Error('Missing or invalid release metadata for ' + name);
     }
@@ -41,7 +49,7 @@ export const driverPlatforms = [
 
 export function validateDrivers(version, drivers, sha256, driverSizes) {
   const families = new Set(drivers.map(driver => driver.family));
-  families.delete('mysql'); // Built into the app, including MariaDB.
+  if (!families.delete(includedFamily(version))) throw new Error('Missing included driver');
   if (version === '0.6.2') families.delete('s3');
   else if (!families.has('s3')) throw new Error('Missing S3 catalog entry');
 

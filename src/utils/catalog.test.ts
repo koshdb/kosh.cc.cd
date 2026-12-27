@@ -5,7 +5,7 @@ import test from 'node:test';
 import { getRouteSeoMeta, normalizeRoute, SITE_ROUTES } from '../routes.ts';
 import { DATABASE_ENGINES } from './databaseEngines.ts';
 import catalog from './catalog.json';
-import { driverPlatforms, validateDrivers } from './installerFiles.mjs';
+import { driverPlatforms, includedFamily, validateDrivers } from './installerFiles.mjs';
 import { driverDownloads } from './driverDownloads.ts';
 import release from './latestRelease.json';
 
@@ -46,7 +46,7 @@ test('each optional driver links only verified artifacts for all six targets', (
   validateDrivers(release.version, catalog.drivers, release.sha256, release.driverSizes);
   for (const family of new Set(catalog.drivers.map(d => d.family))) {
     const files = driverDownloads(family);
-    const optional = family !== 'mysql' && !(release.version === '0.6.2' && family === 's3');
+    const optional = family !== includedFamily(release.version) && !(release.version === '0.6.2' && family === 's3');
     assert.equal(files.length, optional ? 6 : 0);
     for (const file of files) {
       assert.ok(file.url.endsWith('/v' + release.version + '/' + file.file));
@@ -93,5 +93,26 @@ test('theme files match the downloadable previews', () => {
     const theme = JSON.parse(bytes.toString());
     assert.equal(theme.id, pack.id);
     assert.equal(theme.is_dark, pack.mode === 'dark');
+  }
+});
+
+test('SQLite is bundled from 0.6.4 and MySQL uses one package for both engines', () => {
+  assert.equal(includedFamily('0.6.3'), 'mysql');
+  for (const version of ['0.6.4', '0.6.10', '0.7.0']) {
+    assert.equal(includedFamily(version), 'sqlite');
+    const hashes: Record<string, string> = {};
+    const sizes: Record<string, number> = {};
+    for (const [, target] of driverPlatforms) {
+      hashes[`kosh-drivers-${version}-${target.replace(/\.exe$/, '')}.json`] = 'a'.repeat(64);
+      for (const family of new Set(catalog.drivers.map(d => d.family))) {
+        if (family === 'sqlite') continue;
+        const file = `kosh-driver-${family}-${version}-${target}`;
+        hashes[file] = 'b'.repeat(64);
+        sizes[file] = 1024;
+      }
+    }
+    validateDrivers(version, catalog.drivers, hashes, sizes);
+    delete hashes[`kosh-driver-mysql-${version}-aarch64-apple-darwin`];
+    assert.throws(() => validateDrivers(version, catalog.drivers, hashes, sizes));
   }
 });
