@@ -1,3 +1,4 @@
+import { INCLUDED_MESSAGE } from '../utils/osDetect';
 import { useState } from 'react';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { Cpu, HardDrive, Layers } from 'lucide-react';
@@ -55,7 +56,7 @@ const COMPARISON_SUITES: ComparisonSuite[] = [
   {
     id: 'drivers',
     label: 'Driver Integration',
-    headline: 'MySQL and MariaDB ship with Kosh. Install other native drivers on demand.',
+    headline: `${INCLUDED_MESSAGE} Install other native drivers on demand.`,
     detail:
       'No separate JRE, ODBC driver manager, or OpenSSL system package required at runtime.',
     rows: [

@@ -1,13 +1,22 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const pin = readFileSync(join(root, 'registry.lock'), 'utf8');
 assert.match(pin, /^(?!0{40})[0-9a-f]{40}\n$/, 'Expected one full lowercase commit in registry.lock');
-const revision = pin.trim();
+const refresh = process.argv[2] === '--latest';
+const revision = refresh
+  ? execFileSync('gh', ['api', 'repos/koshdb/registry/commits/main', '--jq', '.sha'], {encoding: 'utf8'}).trim()
+  : pin.trim();
+assert.match(revision, /^(?!0{40})[0-9a-f]{40}$/);
+if (refresh) {
+  const result = JSON.parse(execFileSync('gh', ['api', 'repos/koshdb/registry/commits/' + revision + '/check-runs']));
+  assert.ok(result.check_runs.some(run => run.name === 'validate' && run.head_sha === revision &&
+    run.app.slug === 'github-actions' && run.conclusion === 'success'), 'Registry validation is pending or failed');
+}
 const snapshot = readFileSync(join(root, 'src/utils/registry.json'));
 const dir = mkdtempSync(join(root, '.registry-check-'));
 try {
@@ -30,7 +39,7 @@ try {
   }
 
   const upstream = readSource('registry', revision, 'index.json');
-  assert.ok(snapshot.equals(upstream), 'Website registry snapshot differs from the pinned upstream index');
+  if (!refresh) assert.ok(snapshot.equals(upstream), 'Website registry snapshot differs from the pinned upstream index');
   const { entries } = JSON.parse(upstream.toString());
   // Only read fixed official repositories and paths. Community entries are links.
   function officialFile(id, repo, path) {
@@ -51,6 +60,10 @@ try {
   for (const id of ['estuary', 'glacier']) {
     const theme = officialFile('themes', 'package-themes', 'extras/' + id + '/theme.json');
     assert.equal(catalog.themePacks.find(item => item.id === id)?.sha256, createHash('sha256').update(theme).digest('hex'));
+  }
+  if (refresh) {
+    writeFileSync(join(root, 'registry.lock'), revision + '\n');
+    writeFileSync(join(root, 'src/utils/registry.json'), upstream);
   }
   console.log('Verified registry, snippets and themes at', revision);
 } finally {

@@ -93,3 +93,9 @@ The [marketplace](https://kosh.cc.cd/marketplace) keeps the [catalog](https://ko
 Read the [registration guide](https://github.com/koshdb/registry/blob/main/CONTRIBUTING.md) before submitting a driver, plugin or package.
 
 For a snapshot update, review the upstream [registry](https://github.com/koshdb/registry) commit, write its full 40-character lowercase revision to `registry.lock` on one line and copy that revision's `index.json` to `src/utils/registry.json` byte for byte. Run `node scripts/check-registry.mjs` to compare the snapshot with the pinned upstream Git blob. The same check reads the official plugin and package repositories at their registered revisions and compares the downloadable SQL Essentials manifest and all theme previews. It never fetches community code. This is the only registry check that requires network access. Run `npm run lint`, `npm test` and `npm run build` before submitting both files together.
+
+## Release updates
+
+The production workflow checks the latest stable release and the validated source registry on pushes to main, on demand and every four hours. Scheduled runs skip unchanged content. Only the deployment step receives Pages credentials. An incomplete release, missing driver, digest mismatch, failed registry check or failing site test stops publication.
+
+To reproduce a build locally, run `node scripts/sync-release.mjs --latest`, `node scripts/check-registry.mjs --latest` and `npm run verify` with GitHub CLI authenticated. The committed snapshots remain available for offline development. A scheduled deployment updates the generated site without committing to the repository.

@@ -5,7 +5,7 @@ import { SourceRegistry } from '../components/SourceRegistry';
 import catalog from '../utils/catalog.json';
 import { DATABASE_ENGINES } from '../utils/databaseEngines';
 import { driverDownloads } from '../utils/driverDownloads';
-import { RELEASE_VERSION } from '../utils/osDetect';
+import { INCLUDED_FAMILY, RELEASE_VERSION } from '../utils/osDetect';
 
 const sections = [
   ['/marketplace', 'All'],
@@ -96,7 +96,7 @@ export function MarketplacePage({ route }: { route: Route }) {
               </p>}
               <p className="mt-2 text-[var(--ink-muted)]">{engine.wireProtocol} · {engine.authModes}</p>
               <a className="mt-3 inline-flex gap-2 items-center text-[var(--accent-bright)]" href={`https://github.com/koshdb/driver-${driver.family}`}>Driver source <ArrowUpRight size={16}/></a>
-              {driver.family === 'mysql' ? <p className="mt-2">Included in <a className="underline" href="/download">Kosh v{RELEASE_VERSION}</a>.</p> : downloads.length > 0 && <div className="mt-4">
+              {driver.family === INCLUDED_FAMILY ? <p className="mt-2">Included in <a className="underline" href="/download">Kosh v{RELEASE_VERSION}</a>.</p> : downloads.length > 0 && <div className="mt-4">
                 <h3 className="font-medium">Offline downloads · v{RELEASE_VERSION}</h3>
                 <p className="my-2 text-[var(--ink-muted)]">Match your desktop version, system and processor. Keep the file name and verify the SHA-256 digest. In builds with manual installation, open Drivers → From file. Otherwise use New Connection to fetch the driver.</p>
                 {downloads.map(d => <div key={d.file} className="border-t border-[var(--hairline)] py-3">

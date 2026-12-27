@@ -1,3 +1,4 @@
+import { INCLUDED_MESSAGE } from '../utils/osDetect';
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { ArrowDownToLine, ArrowRight, Check, Copy, ExternalLink, ShieldCheck, Terminal, X } from 'lucide-react';
@@ -166,7 +167,7 @@ export function DownloadSection({
           <span className="font-medium text-[var(--ink-strong)]">
             {env.osLabel} ({env.archLabel})
           </span>
-          . MySQL and MariaDB are included. Add other drivers when you connect.
+          . {INCLUDED_MESSAGE} Add other drivers when you connect.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
