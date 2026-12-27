@@ -40,7 +40,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Which package managers and app registries distribute Kosh?',
     answer:
-      'On Windows, use Chocolatey (choco install kosh), the Kosh Scoop bucket, or the MSI installer. On macOS, use the Homebrew tap (brew install --cask koshdb/tap/kosh), DMG, or PKG. On Linux, download an AppImage, DEB, or RPM, or use the Nix flake. AppImageHub merged the Kosh submission. WinGet is still under review.',
+      'On Windows, use Chocolatey (choco install kosh), the Kosh Scoop bucket, or the MSI installer. On macOS, use the Homebrew tap (brew install --cask koshdb/tap/kosh), DMG, or PKG. On Linux, use an AppImage, DEB, RPM, Nix flake or the standalone x86-64 Flatpak. Kosh is also listed on AppImageHub. WinGet is still under review.',
   },
 ];
 

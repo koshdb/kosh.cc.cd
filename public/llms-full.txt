@@ -41,8 +41,9 @@ MySQL and MariaDB share the built-in driver. Install other drivers from New Conn
   - Chocolatey (Windows): `choco install kosh` (`https://community.chocolatey.org/packages/kosh`)
 - Upstream submissions & in-repo recipes:
   - WinGet submission pending contributor agreement and review (`https://github.com/microsoft/winget-pkgs/pull/508348`)
-  - AppImageHub (listing merged, use the direct AppImage downloads): `https://github.com/AppImage/appimage.github.io/pull/13787`
+  - AppImageHub: `https://appimage.github.io/Kosh/`
   - Arch Linux build recipes (`kosh` and `kosh-bin`): `https://github.com/koshdb/kosh/tree/main/packaging/linux/arch`
+  - Standalone x86-64 Flatpak with bundled drivers and SHA-256 verification: `https://kosh.cc.cd/download/`
   - Closed Flathub submission and local Flatpak recipe (`cd.cc.kosh.Kosh`): `https://github.com/flathub/flathub/pull/11653` & `https://github.com/koshdb/kosh/tree/main/packaging/linux/flatpak`
   - Snapcraft: `https://github.com/koshdb/kosh/blob/main/packaging/linux/snap/snapcraft.yaml`
   - Windows MSIX packaging: `https://github.com/koshdb/kosh/tree/main/packaging/windows/msix` (`KOSH_MSIX_IDENTITY_NAME`, `KOSH_MSIX_PUBLISHER`)

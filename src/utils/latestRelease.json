@@ -85,7 +85,9 @@
     "kosh-drivers-0.6.3-x86_64-apple-darwin.json": "2299811d4e244f9ecac6e458b08207793f045590da27d2c312e557828764a15d",
     "kosh-drivers-0.6.3-x86_64-pc-windows-msvc.json": "28baffd65aeafeb4fe81cd4ac70c3ee4ebfc93498ee6b85131bb3ab11f45373c",
     "kosh-drivers-0.6.3-x86_64-unknown-linux-gnu.json": "81306c3ac89569accddfd037393446fb450d5a4a95e5b52681bbdaf6467d3c88",
-    "kosh.0.6.3.nupkg": "debfbe3402a7ac084af103ddb2b156b61c3063d93e5e12f428494f3dbc592682"
+    "kosh.0.6.3.nupkg": "debfbe3402a7ac084af103ddb2b156b61c3063d93e5e12f428494f3dbc592682",
+    "Kosh-0.6.3-x86_64.flatpak": "d372c5d058f923cd8f91632f4ab31960a64bc27205a0afa6feee7ec3eecc3aa4",
+    "Kosh-0.6.3-x86_64.flatpak.sha256": "6c9f99690deb43fe0c74f59a3bc9bde17a85f65a5700bde0dda8e320f930b746"
   },
   "sizes": {
     "Kosh-0.6.3-aarch64-apple-darwin.tar.gz": 11418591,
@@ -111,6 +113,8 @@
     "Kosh-0.6.3-x86_64.msix": 12075145,
     "Kosh-0.6.3-x86_64.rpm": 10885011,
     "kosh.0.6.3.nupkg": 3517,
+    "Kosh-0.6.3-x86_64.flatpak": 25935240,
+    "Kosh-0.6.3-x86_64.flatpak.sha256": 92,
     "SHA256SUMS.txt": 9111
   },
   "driverSizes": {
