@@ -1,3 +1,4 @@
+import { matchesDeployment } from "./deployed-content.mjs";
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 
@@ -26,7 +27,7 @@ for (const [route, file] of [
   const response = await get(route);
   assert.equal(response.status, 200, route);
   const expected = await readFile(new URL('../dist/' + file, import.meta.url));
-  assert.ok(expected.equals(Buffer.from(await response.arrayBuffer())), 'Outdated content for ' + route);
+  assert.ok(matchesDeployment(file, expected, Buffer.from(await response.arrayBuffer())), 'Outdated content for ' + route);
 }
 
 const missing = await get('/bundles/missing-module.js');
