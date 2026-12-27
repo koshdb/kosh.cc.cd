@@ -1,9 +1,9 @@
-import { includedMessage } from '../utils/osDetect';
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { ArrowDownToLine, ArrowRight, Check, Copy, ExternalLink, ShieldCheck, Terminal, X } from 'lucide-react';
 import {
   RELEASE_CATALOG,
+  INCLUDED_MESSAGE,
   RELEASE_VERSION,
   SHA256SUMS_URL,
   GITHUB_RELEASE_URL,
@@ -15,13 +15,11 @@ import {
   type TargetOS,
 } from '../utils/osDetect';
 import { PACKAGE_REGISTRIES } from '../utils/registries';
-import type { LiveGitHubRelease } from '../utils/githubReleases';
 import { KoshAppIcon } from './KoshBrand';
 import { SectionEyebrow, SectionShell } from './SectionShell';
 
 interface DownloadSectionProps {
   env: DetectedEnvironment;
-  liveRelease?: LiveGitHubRelease;
   onNavigateReleases?: () => void;
   onNavigateRegistries?: () => void;
 }
@@ -34,7 +32,6 @@ const OS_TABS: { id: TargetOS; label: string }[] = [
 
 export function DownloadSection({
   env,
-  liveRelease,
   onNavigateReleases,
   onNavigateRegistries,
 }: DownloadSectionProps) {
@@ -67,26 +64,8 @@ export function DownloadSection({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [inspectArtifact]);
 
-  const activeVersion = liveRelease?.version ?? RELEASE_VERSION;
-  const isPrerelease = liveRelease?.prerelease ?? false;
-  const activeReleaseUrl = liveRelease?.htmlUrl ?? GITHUB_RELEASE_URL;
-  const activeSumsUrl = liveRelease?.checksumsUrl ?? SHA256SUMS_URL;
-
   const platform = RELEASE_CATALOG[selectedOs];
-  const baseArtifacts = getArtifactsForSelection(selectedOs, selectedArch);
-  const artifacts = baseArtifacts.map((artifact) => {
-    const updatedName = artifact.filename.replace(RELEASE_VERSION, activeVersion);
-    const liveMatch = liveRelease?.assets.find((a) => a.name === updatedName);
-    if (!liveMatch) return artifact;
-    return {
-      ...artifact,
-      filename: liveMatch.name,
-      sizeMb: liveMatch.sizeMb,
-      sha256: liveMatch.sha256 ?? (liveMatch.name === artifact.filename
-        ? artifact.sha256 : 'See SHA256SUMS.txt for this release'),
-      downloadPath: liveMatch.downloadUrl,
-    };
-  });
+  const artifacts = getArtifactsForSelection(selectedOs, selectedArch);
   const packageManagers = getPackageManagers(selectedOs, selectedArch);
   const activePm = packageManagers[selectedPmIndex] || packageManagers[0];
 
@@ -148,13 +127,13 @@ export function DownloadSection({
       <SectionEyebrow
         index="09"
         label="Available Everywhere"
-        annotation={`${isPrerelease ? 'Beta ' : ''}v${activeVersion} · macOS, Linux & Windows installers`}
+        annotation={`v${RELEASE_VERSION} · macOS, Linux & Windows installers`}
       />
 
       <div className="border-b border-[var(--hairline)] bg-[var(--surface-sunken)]/85 px-6 pt-16 pb-14 text-center sm:px-10 md:pt-20 md:pb-16 lg:px-12">
         <KoshAppIcon className="mx-auto mb-5 h-16 w-16 drop-shadow-[0_14px_30px_rgba(11,18,32,0.45)]" />
         <p className="hud-label text-[var(--ink-faint)]">
-          Open source · Apache-2.0 · {isPrerelease ? 'Beta Release' : 'Stable Release'}
+          Open source · Apache-2.0 · Stable Release
         </p>
         <h2
           data-reveal
@@ -167,7 +146,7 @@ export function DownloadSection({
           <span className="font-medium text-[var(--ink-strong)]">
             {env.osLabel} ({env.archLabel})
           </span>
-          . {includedMessage(activeVersion)} Add other drivers when you connect.
+          . {INCLUDED_MESSAGE} Add other drivers when you connect.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -264,11 +243,11 @@ export function DownloadSection({
                 }}
                 className="text-[var(--ink-strong)] hover:text-[var(--accent)] transition-colors whitespace-nowrap shrink-0"
               >
-                Release Notes (v{activeVersion})
+                Release Notes (v{RELEASE_VERSION})
               </a>
             )}
             <a
-              href={activeSumsUrl}
+              href={SHA256SUMS_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[var(--accent)] hover:text-[var(--ink-strong)] transition-colors whitespace-nowrap shrink-0"
@@ -572,9 +551,9 @@ export function DownloadSection({
             </div>
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] pt-4 font-mono text-xs text-[var(--ink-faint)]">
-              <span>Release · v{activeVersion}</span>
+              <span>Release · v{RELEASE_VERSION}</span>
               <a
-                href={activeSumsUrl}
+                href={SHA256SUMS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-[var(--accent)] hover:text-[var(--ink-strong)] transition-colors"
@@ -585,12 +564,12 @@ export function DownloadSection({
             <div className="mt-2 font-mono text-[11px] text-[var(--ink-faint)]">
               Release page:{' '}
               <a
-                href={activeReleaseUrl}
+                href={GITHUB_RELEASE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-[var(--ink-muted)] hover:text-[var(--ink-strong)] underline"
               >
-                {activeReleaseUrl}
+                {GITHUB_RELEASE_URL}
               </a>
             </div>
           </div>

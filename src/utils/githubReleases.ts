@@ -531,7 +531,9 @@ export function useGitHubReleases(): {
 
   return {
     releases,
-    latest: releases.find(r => !r.prerelease && r.assets.length > 0) ?? STATIC_FALLBACK_RELEASES[0],
+    // Only promote an installer after CI verifies the complete release.
+    // Partial uploads still appear in the release history.
+    latest: STATIC_FALLBACK_RELEASES[0],
     loading,
     isLive,
   };

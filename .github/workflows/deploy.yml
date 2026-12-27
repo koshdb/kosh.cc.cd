@@ -89,6 +89,6 @@ jobs:
           version=$(jq -r .version public/release-manifest.json)
           resource="repos/$GITHUB_REPOSITORY/deployments"
           id=$(jq -n --arg ref "$GITHUB_SHA" --arg version "$version" \
-            '{ref:$ref,auto_merge:false,required_contexts:[],environment:"pages-production",payload:{version:$version}}' |
+            '{ref:$ref,auto_merge:false,required_contexts:[],environment:"pages-production",production_environment:true,payload:{version:$version}}' |
             gh api "$resource" --input - --jq .id)
           gh api "$resource/$id/statuses" -f state=success -f environment_url=https://kosh.cc.cd/ --silent

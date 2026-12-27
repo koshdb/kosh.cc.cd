@@ -111,7 +111,6 @@ export function HomePage({
       <FaqSection />
       <DownloadSection
         env={env}
-        liveRelease={liveRelease}
         onNavigateReleases={() => onNavigateRoute('/releases')}
         onNavigateRegistries={() => onNavigateRoute('/download', 'registries')}
       />
