@@ -47,9 +47,10 @@ export interface PlatformRelease {
 
 export const RELEASE_VERSION = release.version;
 export const INCLUDED_FAMILY = includedFamily(RELEASE_VERSION);
-export const INCLUDED_MESSAGE = INCLUDED_FAMILY === 'sqlite'
+export const includedMessage = (version: string) => includedFamily(version) === 'sqlite'
   ? 'SQLite is ready offline.'
   : 'MySQL and MariaDB are ready on first launch.';
+export const INCLUDED_MESSAGE = includedMessage(RELEASE_VERSION);
 export const RELEASE_TAG = `v${RELEASE_VERSION}`;
 export const GITHUB_REPO_URL = 'https://github.com/koshdb/kosh';
 export const GITHUB_RELEASE_URL = `${GITHUB_REPO_URL}/releases/tag/${RELEASE_TAG}`;

@@ -16,6 +16,19 @@ function get(path) {
   });
 }
 
+// A build can change HTML, registry data or scripts independently.
+for (const [route, file] of [
+  ['/', 'index.html'], ['/download/', 'download/index.html'], ['/drivers/', 'drivers/index.html'],
+  ['/extensions/', 'extensions/index.html'], ['/marketplace/', 'marketplace/index.html'],
+  ['/release-manifest.json', 'release-manifest.json'], ['/registry.json', 'registry.json'],
+  ['/catalog.json', 'catalog.json'],
+]) {
+  const response = await get(route);
+  assert.equal(response.status, 200, route);
+  const expected = await readFile(new URL('../dist/' + file, import.meta.url));
+  assert.ok(expected.equals(Buffer.from(await response.arrayBuffer())), 'Outdated content for ' + route);
+}
+
 const missing = await get('/bundles/missing-module.js');
 assert.equal(missing.status, 404, 'Missing scripts must not return the home page');
 assert.doesNotMatch(missing.headers.get('cache-control') || '', /immutable/i);

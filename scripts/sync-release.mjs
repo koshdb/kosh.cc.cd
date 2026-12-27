@@ -13,7 +13,11 @@ assert.match(tag ?? '', /^v\d+\.\d+\.\d+$/, 'Usage: npm run release:sync -- vX.Y
 const version = tag.slice(1);
 const current = JSON.parse(readFileSync('package.json', 'utf8')).version;
 if (process.argv[2] === '--latest') {
-  assert.ok(version.localeCompare(current, 'en', {numeric: true}) >= 0, 'Refusing an automatic downgrade');
+  const minimum = process.env.DEPLOYED_VERSION || current;
+  for (const floor of [current, minimum]) {
+    assert.match(floor, /^\d+\.\d+\.\d+$/);
+    assert.ok(version.localeCompare(floor, 'en', {numeric: true}) >= 0, 'Refusing an automatic downgrade');
+  }
 }
 const data = JSON.parse(gh('release', 'view', tag, '--json', 'tagName,isDraft,isPrerelease,publishedAt,body,assets,url'));
 assert.equal(data.tagName, tag);
