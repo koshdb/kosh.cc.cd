@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { markContact } from './deployed-content.mjs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -27,7 +28,7 @@ for (const route of ROUTES) {
       : path.join(distDir, route.slice(1), 'index.html');
 
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  fs.writeFileSync(outPath, outputHtml, 'utf-8');
+  fs.writeFileSync(outPath, markContact(outputHtml), 'utf-8');
   console.log(`Pre-rendered static ${path.relative(rootDir, outPath)} for route ${route}`);
 }
 
