@@ -110,10 +110,14 @@ function standaloneFlatpak(arch: TargetArch): PackageCommand | undefined {
   };
 }
 export const flatpakDownload = standaloneFlatpak('x64');
+// Kosh 0.6.3 added the Flatpak after the checksum list was published.
+const flatpakSidecar = flatpakName + '.sha256';
+export const flatpakChecksumUrl = RELEASE_BASE_URL + '/' +
+  (Object.hasOwn(release.sha256, flatpakSidecar) ? flatpakSidecar : 'SHA256SUMS.txt');
 
-const flatpakRevision = 'ccd208fc3efea889f4e2ce7701985a1d5b51b2c4';
+const flatpakRevision = '30af336287ae5248099882327e82f0a52e2e8b87';
 export const FLATPAK_RECIPE = {
-  version: '0.6.3',
+  version: '0.6.4',
   url: `${GITHUB_REPO_URL}/tree/${flatpakRevision}/packaging/linux/flatpak`,
   command: [
     `git clone --filter=blob:none --no-checkout ${GITHUB_REPO_URL}.git kosh-flatpak`,

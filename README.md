@@ -4,7 +4,7 @@ Official website, documentation hub, live release portal, and machine-readable i
 
 - **Live Website**: [https://kosh.cc.cd](https://kosh.cc.cd)
 - **Desktop IDE Repository**: [`koshdb/kosh`](https://github.com/koshdb/kosh)
-- **Latest Release**: [`v0.6.3`](https://github.com/koshdb/kosh/releases/tag/v0.6.3) · [`SHA256SUMS.txt`](https://github.com/koshdb/kosh/releases/download/v0.6.3/SHA256SUMS.txt)
+- **Latest Release**: [`v0.6.4`](https://github.com/koshdb/kosh/releases/tag/v0.6.4) · [`SHA256SUMS.txt`](https://github.com/koshdb/kosh/releases/download/v0.6.4/SHA256SUMS.txt)
 - **License**: [`Apache-2.0`](LICENSE) — Copyright 2026 Amit Anand
 
 ---
@@ -23,7 +23,7 @@ Official website, documentation hub, live release portal, and machine-readable i
 
 | Endpoint | Role |
 | --- | --- |
-| [`/release-manifest.json`](https://kosh.cc.cd/release-manifest.json) | Auto-updater fallback metadata and verified SHA-256 checksums (`v0.6.3`) |
+| [`/release-manifest.json`](https://kosh.cc.cd/release-manifest.json) | Auto-updater fallback metadata and verified SHA-256 checksums (`v0.6.4`) |
 | [`/llms.txt`](https://kosh.cc.cd/llms.txt) & [`/llms-full.txt`](https://kosh.cc.cd/llms-full.txt) | Structured technical overview and registry directory for AI assistants |
 | [`/sitemap.xml`](https://kosh.cc.cd/sitemap.xml) & [`/robots.txt`](https://kosh.cc.cd/robots.txt) | Search crawler indexing rules and route sitemap |
 | [`/.well-known/org.flathub.VerifiedApps.txt`](https://kosh.cc.cd/.well-known/org.flathub.VerifiedApps.txt) | Flathub verified domain token (`text/plain; charset=utf-8` via `public/_headers`) |
@@ -38,7 +38,7 @@ Official website, documentation hub, live release portal, and machine-readable i
 | **Scoop Bucket** (Windows) | `scoop bucket add koshdb https://github.com/koshdb/scoop-bucket && scoop install kosh` | [`koshdb/scoop-bucket`](https://github.com/koshdb/scoop-bucket) |
 | **Chocolatey** (Windows, approved) | `choco install kosh` | [`community.chocolatey.org/packages/kosh`](https://community.chocolatey.org/packages/kosh) |
 | **WinGet** (Windows, PR open) | Awaiting contributor agreement and review | [`microsoft/winget-pkgs#508348`](https://github.com/microsoft/winget-pkgs/pull/508348) |
-| **AppImageHub** (Linux) | Portable `Kosh-0.6.3-x86_64.AppImage` | [AppImageHub listing](https://appimage.github.io/Kosh/) |
+| **AppImageHub** (Linux) | Portable `Kosh-0.6.4-x86_64.AppImage` | [AppImageHub listing](https://appimage.github.io/Kosh/) |
 | **Flatpak** (Linux x86-64) | Standalone bundle with included drivers and a separate SHA-256 file | [Download and verify](https://kosh.cc.cd/download/#registries) |
 | **Nix Flake** (Linux) | `nix run github:koshdb/kosh` | [`flake.nix`](https://github.com/koshdb/kosh/blob/main/flake.nix) |
 | **Debian / Fedora / AUR / Snap / Cargo / MSIX** | Listed with links & commands on `/download#registries` | [`src/utils/registries.ts`](src/utils/registries.ts) |

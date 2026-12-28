@@ -10,6 +10,12 @@ interface DocsPageProps {
 const KEYBOARD_SHORTCUTS = [
   { key: 'Cmd/Ctrl + K', action: 'Search Everywhere', desc: 'Commands, tables, query console tabs, themes, and dock panels' },
   { key: 'Cmd/Ctrl + P', action: 'Quick Open', desc: 'Filter tables, collections, views, stored routines, and files' },
+  { key: 'Cmd/Ctrl + 4', action: 'SQL and results', desc: 'Open the editor above the current grid without starting another session' },
+  { key: 'Cmd/Ctrl + 5', action: 'S3 files', desc: 'Browse folders and preview a selected object' },
+  { key: 'Cmd/Ctrl + 6', action: 'Projects', desc: 'Group saved connections and filter Explorer' },
+  { key: 'Cmd/Ctrl + 7', action: 'Extensions', desc: 'Find installed and available drivers, themes and extensions' },
+  { key: 'Cmd/Ctrl + 8', action: 'Table view', desc: 'Return to the grid and keep pending edits' },
+  { key: 'Cmd/Ctrl + 9', action: 'Activity menu', desc: 'Select an activity with the arrow keys and open it with Enter' },
   { key: 'Cmd/Ctrl + F', action: 'Find / Filter in Active Tab', desc: 'Focus inline find or local filter input inside any workspace panel' },
   { key: 'Cmd/Ctrl + Shift + P', action: 'Switch Dock Panel Tabs', desc: 'Focus Explorer, Console, Data Grid, Inspector, DDL, Themes, or Tools' },
   { key: 'Cmd/Ctrl + Enter', action: 'Run Query', desc: 'Execute statement at cursor or active query tab' },
@@ -32,24 +38,29 @@ export function DocsPage({ onJumpToDownload }: DocsPageProps) {
             Working with Kosh
           </h1>
           <p className="mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-[var(--ink-muted)]">
-            Restoring tabs and expanding a cached schema work offline. Open a table or run a
-            query to connect. To fetch current metadata, right-click the profile in Explorer
-            and choose <strong>Connect / Refresh Schema</strong>.
+            SQLite is ready offline. Choose another engine in <strong>New Connection</strong>
+            {' '}to review the driver size before downloading it. MySQL and MariaDB share one package.
+            After upgrading, you may need a new driver for the installed version.
           </p>
           <p className="mt-4 max-w-2xl leading-relaxed text-[var(--ink-muted)]">
-            MySQL and MariaDB release the connection after two idle minutes of browsing.
-            Custom SQL and filtered reads keep it open to preserve session state. Finish
-            any transaction before choosing <strong>Disconnect Session</strong>. Each saved
-            profile uses a separate session.
+            Restoring tabs and browsing a cached schema work offline. Open a table or run a query
+            to connect. Tabs for the same profile share a session. Choose <strong>Sessions</strong>
+            {' '}in the status bar to check its state. Disconnect before opening another profile
+            for the same server address or file.
+          </p>
+          <p className="mt-4 max-w-2xl leading-relaxed text-[var(--ink-muted)]">
+            Idle browsing connections close after two minutes by default. Custom SQL, filters and
+            edits can keep a session open. Finish any transaction before disconnecting. If MySQL
+            reports a full server or account, wait at least 15 seconds and retry when a slot is free.
           </p>
         </div>
       </SectionShell>
 
       <SectionShell id="s3" rulerLabel="S3" className="scroll-mt-16">
         <div className="px-6 py-12 sm:px-10 lg:px-12">
-          <p className="hud-label text-[var(--accent)]">Amazon S3 · Read only · v0.6.3+</p>
+          <p className="hud-label text-[var(--accent)]">Amazon S3 · Read only</p>
           <h2 className="mt-4 font-display text-2xl font-semibold text-[var(--ink-strong)]">
-            Browse a bucket and preview text
+            Browse folders and preview objects
           </h2>
           <div className="mt-6 grid gap-8 leading-relaxed text-[var(--ink-muted)] lg:grid-cols-2">
             <ol className="list-decimal space-y-3 pl-5">
@@ -63,7 +74,12 @@ export function DocsPage({ onJumpToDownload }: DocsPageProps) {
               <li>Optionally set a prefix such as <code>reports/</code> to narrow the results.</li>
             </ol>
             <div className="min-w-0">
-              <p>With <code>reports/</code> saved as the prefix, run these commands separately.</p>
+              <p>Press <strong>Cmd/Ctrl + 5</strong> to open Files. Select a folder or object and
+                press Enter. Backspace goes up one level. Page Up and Page Down move between pages.</p>
+              <p className="mt-4">Search the first 256 KiB of UTF-8 text or preview an image in Kosh.
+                Audio and video play in your browser. Opening files and seeking can incur transfer charges.</p>
+              <p className="mt-4">For the objects grid, use these commands separately with
+                {' '}<code>reports/</code> as the saved prefix.</p>
               <dl className="mt-4 space-y-4">
                 <div>
                   <dt><code className="text-[var(--ink-strong)]">LIST 2026/</code></dt>

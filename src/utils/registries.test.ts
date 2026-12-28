@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { installerFiles } from './installerFiles.mjs';
+import release from './latestRelease.json';
 import { getPackageManagers, flatpakDownload, flatpakName, FLATPAK_RECIPE, RELEASE_BASE_URL, RELEASE_CATALOG, RELEASE_VERSION } from './osDetect.ts';
 import { filterPackageRegistries, PACKAGE_REGISTRIES } from './registries.ts';
 
@@ -37,7 +38,7 @@ test('the importer requires every advertised package download', () => {
   const names = new Set<string>(Object.values(installerFiles(RELEASE_VERSION)));
   if (flatpakDownload) {
     names.add(flatpakName);
-    names.add(flatpakName + '.sha256');
+    if (Object.hasOwn(release.sha256, flatpakName + '.sha256')) names.add(flatpakName + '.sha256');
   }
   const urls = PACKAGE_REGISTRIES.flatMap(entry => [
     entry.primaryUrl, ...entry.secondaryLinks.map(link => link.url),
@@ -45,6 +46,7 @@ test('the importer requires every advertised package download', () => {
   for (const url of urls) {
     if (!url.startsWith(RELEASE_BASE_URL + '/')) continue;
     const file = url.slice(RELEASE_BASE_URL.length + 1);
+    assert.ok(Object.hasOwn(release.sizes, file), 'Missing release file ' + file);
     if (file !== 'SHA256SUMS.txt') assert.ok(names.has(file), file);
   }
   for (const arch of ['aarch64', 'x86_64']) {
@@ -62,6 +64,10 @@ test('the Flatpak picker retains the pinned local build and filters the binary b
   assert.equal(directory?.command, flatpakDownload?.command ?? picker.command);
   assert.equal(getPackageManagers('linux', 'arm64').some(x => x.id === 'flatpak-x64'), false);
   if (flatpakDownload) {
+    const checksum = directory?.secondaryLinks.find(link => link.label === 'SHA-256');
+    const sidecar = flatpakName + '.sha256';
+    const file = Object.hasOwn(release.sha256, sidecar) ? sidecar : 'SHA256SUMS.txt';
+    assert.equal(checksum?.url, RELEASE_BASE_URL + '/' + file);
     assert.ok(getPackageManagers('linux', 'x64').includes(flatpakDownload));
     assert.match(flatpakDownload.command, /[a-f0-9]{64} .*flatpak.*sha256sum -c - && flatpak install --user/);
   }
