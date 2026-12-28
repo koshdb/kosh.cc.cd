@@ -92,7 +92,7 @@ export function MarketplacePage({ route }: { route: Route }) {
             <div className="max-w-3xl pb-6 pl-11 text-sm leading-relaxed">
               <p>{engine.workbenchFeature}</p>
               {driver.family === 's3' && <p className="mt-2">
-                Requires Kosh v0.6.3 or later. <a href="/docs#s3" className="underline">Connect a bucket and try LIST and GET</a>
+                Use Kosh 0.6.4 or later for folders and previews. <a href="/docs#s3" className="underline">Connect an S3 bucket</a>
               </p>}
               <p className="mt-2 text-[var(--ink-muted)]">{engine.wireProtocol} · {engine.authModes}</p>
               <a className="mt-3 inline-flex gap-2 items-center text-[var(--accent-bright)]" href={`https://github.com/koshdb/driver-${driver.family}`}>Driver source <ArrowUpRight size={16}/></a>

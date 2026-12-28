@@ -111,9 +111,9 @@ function standaloneFlatpak(arch: TargetArch): PackageCommand | undefined {
 }
 export const flatpakDownload = standaloneFlatpak('x64');
 
-const flatpakRevision = 'ccd208fc3efea889f4e2ce7701985a1d5b51b2c4';
+const flatpakRevision = '09ca2d2faba2222be0eb4df9423f055affb4d6fd';
 export const FLATPAK_RECIPE = {
-  version: '0.6.3',
+  version: '0.6.4',
   url: `${GITHUB_REPO_URL}/tree/${flatpakRevision}/packaging/linux/flatpak`,
   command: [
     `git clone --filter=blob:none --no-checkout ${GITHUB_REPO_URL}.git kosh-flatpak`,

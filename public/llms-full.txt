@@ -32,12 +32,12 @@ The driver catalog marks the engine included in this release. MySQL and MariaDB 
 
 ## Verification, Registries & Releases
 - Interactive Registry Matrix: `https://kosh.cc.cd/download#registries` and Complete Asset Table: `https://kosh.cc.cd/download#all-release-assets`.
-- Latest stable release: `v0.6.3` (`https://github.com/koshdb/kosh/releases/tag/v0.6.3`) with `SHA256SUMS.txt` (`https://github.com/koshdb/kosh/releases/download/v0.6.3/SHA256SUMS.txt`) and `https://kosh.cc.cd/release-manifest.json`.
+- Latest stable release: `v0.6.4` (`https://github.com/koshdb/kosh/releases/tag/v0.6.4`) with `SHA256SUMS.txt` (`https://github.com/koshdb/kosh/releases/download/v0.6.4/SHA256SUMS.txt`) and `https://kosh.cc.cd/release-manifest.json`.
 - Live package managers & repositories:
   - Homebrew Cask (macOS): `brew install --cask koshdb/tap/kosh` (`https://github.com/koshdb/homebrew-tap`)
   - Scoop Bucket (Windows): `scoop bucket add koshdb https://github.com/koshdb/scoop-bucket && scoop install kosh` (`https://github.com/koshdb/scoop-bucket`)
   - Nix Flake (Linux): `nix run github:koshdb/kosh` (`https://github.com/koshdb/kosh/blob/main/flake.nix`)
-  - Direct APT `.deb` / DNF `.rpm` / `.AppImage` / `.msi` / `.msix` / ZIP archives (`https://github.com/koshdb/kosh/releases/tag/v0.6.3`)
+  - Direct APT `.deb` / DNF `.rpm` / `.AppImage` / `.msi` / `.msix` / ZIP archives (`https://github.com/koshdb/kosh/releases/tag/v0.6.4`)
   - Chocolatey (Windows): `choco install kosh` (`https://community.chocolatey.org/packages/kosh`)
 - Upstream submissions & in-repo recipes:
   - WinGet submission pending contributor agreement and review (`https://github.com/microsoft/winget-pkgs/pull/508348`)
