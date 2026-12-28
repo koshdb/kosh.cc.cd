@@ -1,4 +1,4 @@
-import { flatpakDownload, flatpakName, CARGO_INSTALL, FLATPAK_RECIPE, installerCommand, GITHUB_RELEASE_URL, GITHUB_REPO_URL, RELEASE_BASE_URL, RELEASE_VERSION } from './osDetect';
+import { flatpakDownload, flatpakChecksumUrl, CARGO_INSTALL, FLATPAK_RECIPE, installerCommand, GITHUB_RELEASE_URL, GITHUB_REPO_URL, RELEASE_BASE_URL, RELEASE_VERSION } from './osDetect';
 
 export type RegistryOsFilter = 'all' | 'macos' | 'windows' | 'linux' | 'cross-platform';
 
@@ -235,7 +235,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
     primaryUrl: flatpakDownload?.registryUrl ?? FLATPAK_RECIPE.url,
     primaryLinkLabel: flatpakDownload ? 'Download .flatpak' : 'Build instructions',
     secondaryLinks: [
-      ...(flatpakDownload ? [{ label: 'SHA-256', url: `${RELEASE_BASE_URL}/${flatpakName}.sha256` }] : []),
+      ...(flatpakDownload ? [{ label: 'SHA-256', url: flatpakChecksumUrl }] : []),
       {
         label: 'Flatpak Manifest',
         url: FLATPAK_RECIPE.url,
