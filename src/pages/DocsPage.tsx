@@ -11,6 +11,11 @@ const KEYBOARD_SHORTCUTS = [
   { key: 'Cmd/Ctrl + K', action: 'Search Everywhere', desc: 'Commands, tables, query console tabs, themes, and dock panels' },
   { key: 'Cmd/Ctrl + P', action: 'Quick Open', desc: 'Filter tables, collections, views, stored routines, and files' },
   { key: 'Cmd/Ctrl + B', action: 'Sidebar', desc: 'Hide the sidebar or bring it back without resetting the layout' },
+  { key: 'Cmd/Ctrl + J', action: 'Bottom dock', desc: 'Show or hide the panels at the bottom' },
+  { key: 'Cmd/Ctrl + Shift + B', action: 'Right dock', desc: 'Show or hide the panels on the right' },
+  { key: 'Cmd/Ctrl + I', action: 'Inspector', desc: 'Move focus to Inspector' },
+  { key: 'Cmd/Ctrl + 1', action: 'SQL editor', desc: 'Move focus to the active query' },
+  { key: 'Cmd/Ctrl + 2', action: 'Data Grid', desc: 'Move focus to the current results' },
   { key: 'Cmd/Ctrl + 3', action: 'Explorer', desc: 'Restore Explorer and move keyboard focus to it' },
   { key: 'Cmd/Ctrl + Alt + D', action: 'Schema diagram', desc: 'Find a table, follow a foreign key or inspect DDL. Press 0 to fit and L to switch to the list.' },
   { key: 'Cmd/Ctrl + 4', action: 'SQL and results', desc: 'Open the editor above the current grid without starting another session' },
@@ -27,7 +32,6 @@ const KEYBOARD_SHORTCUTS = [
   { key: 'Cmd/Ctrl + Shift + L', action: 'Jump Grid Columns', desc: 'Search wide tables by column name and data type' },
   { key: 'Cmd/Ctrl + Shift + W', action: 'Focus Top WHERE Bar', desc: 'Filter active database tables natively with SQL WHERE clauses' },
   { key: 'Cmd/Ctrl + Shift + F', action: 'Format SQL / JSON', desc: 'Prettify query text in-place cleanly' },
-  { key: 'Cmd/Ctrl + B / J / I', action: 'Toggle Docks', desc: 'Focus Left Explorer, Bottom Data Grid, or Right Inspector dock' },
   { key: 'Cmd/Ctrl + = / - / 0', action: 'UI Zoom Scale', desc: 'Adjust workspace scale smoothly for low-DPI and Retina screens' },
 ];
 

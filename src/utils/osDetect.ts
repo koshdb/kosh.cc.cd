@@ -115,7 +115,7 @@ const flatpakSidecar = flatpakName + '.sha256';
 export const flatpakChecksumUrl = RELEASE_BASE_URL + '/' +
   (Object.hasOwn(release.sha256, flatpakSidecar) ? flatpakSidecar : 'SHA256SUMS.txt');
 
-const flatpakRevision = 'd6cb3839aca0e4e6ade388ecdef4c7d887eaff50';
+const flatpakRevision = 'ebb4c631bc0a84de84ffc825a14ba487ee242b7f';
 export const FLATPAK_RECIPE = {
   version: '0.6.5',
   url: `${GITHUB_REPO_URL}/tree/${flatpakRevision}/packaging/linux/flatpak`,
