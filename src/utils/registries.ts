@@ -74,7 +74,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
     osGroup: 'windows',
     packageId: 'kosh',
     status: 'live',
-    statusLabel: 'Approved',
+    statusLabel: 'Latest approved version',
     command: 'choco install kosh',
     primaryUrl: 'https://community.chocolatey.org/packages/kosh',
     primaryLinkLabel: 'Chocolatey Package',
@@ -92,7 +92,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
   },
   {
     id: 'winget',
-    name: 'Winget (Microsoft)',
+    name: 'WinGet (Microsoft)',
     platform: 'Windows',
     osGroup: 'windows',
     packageId: 'cd.cc.kosh.Kosh',
@@ -110,15 +110,14 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
   },
   {
     id: 'windows-msix',
-    name: 'Windows MSIX & Microsoft Store',
+    name: 'Windows MSIX',
     platform: 'Windows',
     osGroup: 'windows',
     packageId: 'cd.cc.kosh.Kosh',
     status: 'live',
-    statusLabel: 'MSIX Ready',
-    command: `Add-AppxPackage .\\Kosh-${RELEASE_VERSION}-x86_64.msix`,
+    statusLabel: 'Unsigned package',
     primaryUrl: `${RELEASE_BASE_URL}/Kosh-${RELEASE_VERSION}-x86_64.msix`,
-    primaryLinkLabel: 'x64 & ARM64 .msix',
+    primaryLinkLabel: 'x64 .msix',
     secondaryLinks: [
       {
         label: 'ARM64 .msix',
@@ -129,7 +128,7 @@ export const PACKAGE_REGISTRIES: PackageRegistryEntry[] = [
         url: `${GITHUB_REPO_URL}/tree/main/packaging/windows/msix`,
       },
     ],
-    notes: 'Packaged MSIX archives for x64 and ARM64 with Store Identity overrides (KOSH_MSIX_IDENTITY_NAME).',
+    notes: 'These unsigned MSIX archives are for packaging. For a desktop install, choose the MSI or ZIP for your processor.',
   },
   {
     id: 'linux-deb-rpm',

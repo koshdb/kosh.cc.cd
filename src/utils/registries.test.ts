@@ -9,7 +9,7 @@ test('package registry directory includes all 12 distribution channels with HTTP
   assert.equal(PACKAGE_REGISTRIES.length, 12);
   for (const entry of PACKAGE_REGISTRIES) {
     assert.ok(entry.id, 'entry id required');
-    if (entry.status === 'pr-open') assert.equal(entry.command, undefined);
+    if (entry.status === 'pr-open' || entry.id === 'windows-msix') assert.equal(entry.command, undefined);
     else assert.ok(entry.command?.trim(), `command missing for ${entry.id}`);
     assert.match(entry.primaryUrl, /^https:\/\//, `primaryUrl must be HTTPS for ${entry.id}`);
     for (const link of entry.secondaryLinks) {
@@ -83,4 +83,13 @@ test('the Windows picker and live registry list agree on the approved Chocolatey
   assert.equal(picker.command, directory.command);
   assert.equal(picker.registryUrl, directory.primaryUrl);
   assert.ok(!live.some(entry => entry.id === 'winget'));
+});
+
+test('MSIX downloads are labeled as unsigned and point to both architectures', () => {
+  const msix = filterPackageRegistries('windows').find(entry => entry.id === 'windows-msix');
+  assert.ok(msix);
+  assert.match(msix.statusLabel, /unsigned/i);
+  assert.equal(msix.command, undefined);
+  assert.match(msix.primaryUrl, /-x86_64\.msix$/);
+  assert.ok(msix.secondaryLinks?.some(link => link.url.endsWith('-aarch64.msix')));
 });

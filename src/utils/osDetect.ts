@@ -115,9 +115,9 @@ const flatpakSidecar = flatpakName + '.sha256';
 export const flatpakChecksumUrl = RELEASE_BASE_URL + '/' +
   (Object.hasOwn(release.sha256, flatpakSidecar) ? flatpakSidecar : 'SHA256SUMS.txt');
 
-const flatpakRevision = '30af336287ae5248099882327e82f0a52e2e8b87';
+const flatpakRevision = 'd6cb3839aca0e4e6ade388ecdef4c7d887eaff50';
 export const FLATPAK_RECIPE = {
-  version: '0.6.4',
+  version: '0.6.5',
   url: `${GITHUB_REPO_URL}/tree/${flatpakRevision}/packaging/linux/flatpak`,
   command: [
     `git clone --filter=blob:none --no-checkout ${GITHUB_REPO_URL}.git kosh-flatpak`,

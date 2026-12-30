@@ -279,7 +279,9 @@ export function PackageRegistriesSection({
                           </button>
                         </div>
                       ) : (
-                        <span className="text-sm text-[var(--ink-muted)]">Awaiting publication</span>
+                        <span className="text-sm text-[var(--ink-muted)]">
+                          {entry.status === 'pr-open' ? 'Awaiting publication' : 'For packaging only'}
+                        </span>
                       )}
                     </td>
 
