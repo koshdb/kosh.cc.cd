@@ -10,6 +10,9 @@ interface DocsPageProps {
 const KEYBOARD_SHORTCUTS = [
   { key: 'Cmd/Ctrl + K', action: 'Search Everywhere', desc: 'Commands, tables, query console tabs, themes, and dock panels' },
   { key: 'Cmd/Ctrl + P', action: 'Quick Open', desc: 'Filter tables, collections, views, stored routines, and files' },
+  { key: 'Cmd/Ctrl + B', action: 'Sidebar', desc: 'Hide the sidebar or bring it back without resetting the layout' },
+  { key: 'Cmd/Ctrl + 3', action: 'Explorer', desc: 'Restore Explorer and move keyboard focus to it' },
+  { key: 'Cmd/Ctrl + Alt + D', action: 'Schema diagram', desc: 'Find a table, follow a foreign key or inspect DDL. Press 0 to fit and L to switch to the list.' },
   { key: 'Cmd/Ctrl + 4', action: 'SQL and results', desc: 'Open the editor above the current grid without starting another session' },
   { key: 'Cmd/Ctrl + 5', action: 'S3 files', desc: 'Browse folders and preview a selected object' },
   { key: 'Cmd/Ctrl + 6', action: 'Projects', desc: 'Group saved connections and filter Explorer' },
@@ -76,8 +79,11 @@ export function DocsPage({ onJumpToDownload }: DocsPageProps) {
             <div className="min-w-0">
               <p>Press <strong>Cmd/Ctrl + 5</strong> to open Files. Select a folder or object and
                 press Enter. Backspace goes up one level. Page Up and Page Down move between pages.</p>
-              <p className="mt-4">Search the first 256 KiB of UTF-8 text or preview an image in Kosh.
-                Audio and video play in your browser. Opening files and seeking can incur transfer charges.</p>
+              <p className="mt-4">Search the first 256 KiB of UTF-8 text. Open an image or PDF up to 12 MiB.
+                Use + and − to zoom, 0 to fit and Page Up or Page Down to change PDF pages.</p>
+              <p className="mt-4">For audio and video, press Space to play or pause, M to mute and the arrow keys to seek.
+                Playback uses AVFoundation on macOS. Linux needs libmpv.so.2 and Windows needs a compatible libmpv-2.dll or mpv-2.dll
+                beside Kosh. Opening files and seeking can incur transfer charges.</p>
               <p className="mt-4">For the objects grid, use these commands separately with
                 {' '}<code>reports/</code> as the saved prefix.</p>
               <dl className="mt-4 space-y-4">
@@ -93,6 +99,32 @@ export function DocsPage({ onJumpToDownload }: DocsPageProps) {
               <a className="mt-5 inline-block underline" href="/drivers">Find a driver for offline installation</a>
             </div>
           </div>
+        </div>
+      </SectionShell>
+
+      <SectionShell id="services" rulerLabel="SERVICES" className="scroll-mt-16">
+        <div className="px-6 py-12 sm:px-10 lg:px-12">
+          <h2 className="text-2xl font-semibold tracking-tight">Read-only services</h2>
+          <p className="mt-3 max-w-3xl text-[var(--ink-muted)]">
+            In New Connection, select the service, review the driver download and enter the host and port.
+            Use a read-only identity and keep TLS enabled. Browse collections in Explorer or run a LIST command.
+          </p>
+          <dl className="mt-6 divide-y divide-[var(--hairline)]">
+            <div className="grid gap-2 py-4 sm:grid-cols-[10rem_1fr]">
+              <dt className="font-semibold">RabbitMQ</dt>
+              <dd>Use the management endpoint, virtual host, username and password. Run <code>LIST queues</code> or <code>LIST exchanges</code>.</dd>
+            </div>
+            <div className="grid gap-2 py-4 sm:grid-cols-[10rem_1fr]">
+              <dt className="font-semibold">Jenkins</dt>
+              <dd>Enter your username and API token. Add a context path if Jenkins runs under a prefix.
+                Run <code>LIST jobs</code> or <code>LIST queue</code>.</dd>
+            </div>
+            <div className="grid gap-2 py-4 sm:grid-cols-[10rem_1fr]">
+              <dt className="font-semibold">Kubernetes</dt>
+              <dd>Enter the API endpoint, namespace and token. Run <code>LIST pods</code> or browse services,
+                deployments, StatefulSets and jobs. Use Next to page through results in order.</dd>
+            </div>
+          </dl>
         </div>
       </SectionShell>
 
