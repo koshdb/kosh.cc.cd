@@ -1,4 +1,11 @@
-export type EngineCategory = 'all' | 'relational' | 'analytical' | 'keyvalue' | 'edge' | 'storage';
+import catalog from './catalog.json';
+import { services } from './installerFiles.mjs';
+
+type ServiceId = keyof typeof services;
+const installedServices = (Object.keys(services) as ServiceId[])
+  .filter(id => catalog.drivers.some(driver => driver.family === id));
+
+export type EngineCategory = 'all' | 'relational' | 'analytical' | 'keyvalue' | 'edge' | 'storage' | 'service';
 
 export type EngineId =
   | 'postgresql'
@@ -12,7 +19,8 @@ export type EngineId =
   | 'valkey'
   | 'clickhouse'
   | 'mssql'
-  | 's3';
+  | 's3'
+  | ServiceId;
 
 export interface DatabaseEngineSpec {
   id: EngineId;
@@ -39,6 +47,39 @@ export const ENGINE_CATEGORIES: { id: EngineCategory; label: string }[] = [
   { id: 'edge', label: 'Embedded & Edge' },
   { id: 'storage', label: 'Object storage' },
 ];
+
+if (installedServices.length) ENGINE_CATEGORIES.push({ id: 'service', label: 'Services' });
+
+const serviceSpecs = {
+  rabbitmq: {
+    accentHex: '#F97316', wireProtocol: 'RabbitMQ Management HTTP API',
+    authModes: 'Username and password', sampleQuery: ['LIST queues'],
+    sampleResultMeta: 'Queues in the selected virtual host',
+    summary: 'Inspect queues and exchanges in a RabbitMQ virtual host.',
+    workbenchFeature: 'Check message counts and consumers without fetching or acknowledging messages.',
+    glyph: 'M3 5H14V10H3Z M10 14H21V19H10Z M14 7H18V14 M6 10V17H10',
+  },
+  jenkins: {
+    accentHex: '#E35357', wireProtocol: 'Jenkins Remote Access API',
+    authModes: 'Username and API token', sampleQuery: ['LIST jobs'],
+    sampleResultMeta: 'Jobs visible to this account',
+    summary: 'Browse Jenkins jobs and inspect the build queue.',
+    workbenchFeature: 'Inspect jobs and queued builds without starting or cancelling work.',
+    glyph: 'M4 3H13V8H4Z M11 16H20V21H11Z M8 8V12H16V16 M16 3L21 5.5L16 8Z',
+  },
+  kubernetes: {
+    accentHex: '#4885ED', wireProtocol: 'Kubernetes API over HTTPS',
+    authModes: 'Bearer token', sampleQuery: ['LIST pods'],
+    sampleResultMeta: 'Pods in the selected namespace',
+    summary: 'Check workloads and services within one namespace.',
+    workbenchFeature: 'Browse pods, services, deployments, StatefulSets and jobs in a read-only grid.',
+    glyph: 'M12 2L21 7V17L12 22L3 17V7Z M3 7L12 12L21 7 M12 12V22',
+  },
+} satisfies Record<ServiceId, Partial<DatabaseEngineSpec> & { glyph: string }>;
+
+export function serviceGlyph(id: ServiceId) {
+  return serviceSpecs[id];
+}
 
 export const DATABASE_ENGINES: DatabaseEngineSpec[] = [
   {
@@ -290,6 +331,11 @@ export const DATABASE_ENGINES: DatabaseEngineSpec[] = [
     sampleQuery: ['LIST'],
     sampleResultMeta: 'Object keys under the saved prefix',
   },
+  ...installedServices.map((id): DatabaseEngineSpec => ({
+    id, name: services[id], shortName: services[id],
+    category: 'service', categoryLabel: 'Read-only service', rustCrate: 'reqwest',
+    sampleLabel: 'Console', ...serviceSpecs[id],
+  })),
 ];
 
 export function filterDatabaseEngines(category: EngineCategory): DatabaseEngineSpec[] {

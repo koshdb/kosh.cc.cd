@@ -38,7 +38,7 @@ export function MarketplacePage({ route }: { route: Route }) {
       </div>
       <h1 className="mt-5 font-display text-4xl font-semibold tracking-[-0.045em] sm:text-6xl">{title}</h1>
       <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--ink-muted)]">
-        {route === '/drivers' ? 'Choose a database or object store to see its protocol and connection options.' :
+        {route === '/drivers' ? 'Choose a driver to see its protocol, connection options and downloads.' :
           route === '/extensions' ? 'Add reusable SQL snippets or choose a color scheme for your editor.' :
             'Find a driver, add SQL snippets or change your editor colors.'}
       </p>

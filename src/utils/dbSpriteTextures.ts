@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {
   DATABASE_ENGINES,
   computeDbOrbitalPose,
+  serviceGlyph,
   type EngineId,
 } from './databaseEngines';
 
@@ -125,6 +126,16 @@ function drawDbGlyphOnContext(ctx: CanvasRenderingContext2D, id: EngineId): void
       break;
     }
 
+    case 'rabbitmq':
+    case 'jenkins':
+    case 'kubernetes': {
+      const { glyph, accentHex } = serviceGlyph(id);
+      ctx.strokeStyle = accentHex;
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 1.8;
+      ctx.stroke(new Path2D(glyph));
+      break;
+    }
     case 's3': {
       ctx.strokeStyle = '#65A30D';
       ctx.lineWidth = 1.7;
