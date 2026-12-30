@@ -72,6 +72,24 @@
       "name": "Amazon S3",
       "icon": "s3",
       "family": "s3"
+    },
+    {
+      "id": "rabbitmq",
+      "name": "RabbitMQ",
+      "family": "rabbitmq",
+      "icon": "rabbitmq"
+    },
+    {
+      "id": "jenkins",
+      "name": "Jenkins",
+      "family": "jenkins",
+      "icon": "jenkins"
+    },
+    {
+      "id": "kubernetes",
+      "name": "Kubernetes",
+      "family": "kubernetes",
+      "icon": "kubernetes"
     }
   ],
   "themes": [

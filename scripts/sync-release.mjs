@@ -1,4 +1,4 @@
-import { validateDrivers, validateInstallers } from '../src/utils/installerFiles.mjs';
+import { driversForRelease, validateDrivers, validateInstallers } from '../src/utils/installerFiles.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
@@ -66,6 +66,7 @@ sizes[checksumFile.name] = checksumFile.size;
 for (const [os, urls] of Object.entries(artifacts)) assert.ok(urls.length, os);
 validateInstallers(version, sha256, sizes);
 const catalog = JSON.parse(readFileSync('src/utils/catalog.json', 'utf8'));
+catalog.drivers = driversForRelease(version, catalog.drivers);
 validateDrivers(version, catalog.drivers, sha256, driverSizes);
 const notes = data.body.split('### Package Managers')[0].trim();
 const manifest = {
@@ -81,6 +82,7 @@ for (const path of ['README.md', 'public/llms-full.txt']) {
   writeFileSync(path, readFileSync(path, 'utf8').replaceAll(pkg.version, version));
 }
 pkg.version = lock.version = lock.packages[''].version = version;
+save('src/utils/catalog.json', catalog);
 save('package.json', pkg);
 save('package-lock.json', lock);
 save('public/release-manifest.json', manifest);

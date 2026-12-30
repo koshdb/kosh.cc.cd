@@ -47,8 +47,20 @@ export const driverPlatforms = [
   ['Linux · ARM64', 'aarch64-unknown-linux-gnu'],
 ];
 
+// The registry may list sources before the release has all six binaries.
+export const services = { rabbitmq: 'RabbitMQ', jenkins: 'Jenkins', kubernetes: 'Kubernetes' };
+
+export function driversForRelease(version, drivers) {
+  const supported = drivers.filter(driver => !Object.hasOwn(services, driver.family));
+  if (/^0\.6\.[0-4]$/.test(version)) return supported;
+  for (const [id, name] of Object.entries(services)) {
+    supported.push({ id, name, family: id, icon: id });
+  }
+  return supported;
+}
+
 export function validateDrivers(version, drivers, sha256, driverSizes) {
-  const families = new Set(drivers.map(driver => driver.family));
+  const families = new Set(driversForRelease(version, drivers).map(driver => driver.family));
   if (!families.delete(includedFamily(version))) throw new Error('Missing included driver');
   if (version === '0.6.2') families.delete('s3');
   else if (!families.has('s3')) throw new Error('Missing S3 catalog entry');

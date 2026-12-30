@@ -1,4 +1,5 @@
 import test from 'node:test';
+import release from './latestRelease.json';
 import assert from 'node:assert/strict';
 import {
   DATABASE_ENGINES,
@@ -22,6 +23,7 @@ test('catalog includes all supported connections with non-empty wire specs', () 
     'clickhouse',
     'mssql',
     's3',
+    ...(/^0\.6\.[0-4]$/.test(release.version) ? [] : ['rabbitmq', 'jenkins', 'kubernetes']),
   ];
   assert.equal(DATABASE_ENGINES.length, expectedIds.length);
   for (const id of expectedIds) {

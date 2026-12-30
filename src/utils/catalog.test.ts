@@ -5,7 +5,7 @@ import test from 'node:test';
 import { getRouteSeoMeta, normalizeRoute, SITE_ROUTES } from '../routes.ts';
 import { DATABASE_ENGINES } from './databaseEngines.ts';
 import catalog from './catalog.json';
-import { driverPlatforms, includedFamily, validateDrivers } from './installerFiles.mjs';
+import { driversForRelease, driverPlatforms, includedFamily, validateDrivers } from './installerFiles.mjs';
 import { driverDownloads } from './driverDownloads.ts';
 import release from './latestRelease.json';
 
@@ -59,7 +59,7 @@ test('each optional driver links only verified artifacts for all six targets', (
 test('0.6.3 requires nine optional driver families and six complete S3 artifacts', () => {
   const hashes: Record<string, string> = {};
   const sizes: Record<string, number> = {};
-  const families = new Set(catalog.drivers.map(d => d.family));
+  const families = new Set(driversForRelease('0.6.3', catalog.drivers).map((d: {family: string}) => d.family));
   families.delete('mysql');
   for (const family of families) {
     for (const [, target] of driverPlatforms) {
@@ -104,7 +104,7 @@ test('SQLite is bundled from 0.6.4 and MySQL uses one package for both engines',
     const sizes: Record<string, number> = {};
     for (const [, target] of driverPlatforms) {
       hashes[`kosh-drivers-${version}-${target.replace(/\.exe$/, '')}.json`] = 'a'.repeat(64);
-      for (const family of new Set(catalog.drivers.map(d => d.family))) {
+      for (const family of new Set(driversForRelease(version, catalog.drivers).map((d: {family: string}) => d.family))) {
         if (family === 'sqlite') continue;
         const file = `kosh-driver-${family}-${version}-${target}`;
         hashes[file] = 'b'.repeat(64);
@@ -114,5 +114,32 @@ test('SQLite is bundled from 0.6.4 and MySQL uses one package for both engines',
     validateDrivers(version, catalog.drivers, hashes, sizes);
     delete hashes[`kosh-driver-mysql-${version}-aarch64-apple-darwin`];
     assert.throws(() => validateDrivers(version, catalog.drivers, hashes, sizes));
+  }
+});
+
+test('service packages appear only for complete releases from 0.6.5', () => {
+  const drivers = driversForRelease('0.6.5', catalog.drivers);
+  assert.deepEqual(driversForRelease('0.6.5', drivers), drivers);
+  assert.equal(driversForRelease('0.6.4', drivers).length, 12);
+  assert.equal(drivers.length, 15);
+  const hashes: Record<string, string> = {};
+  const sizes: Record<string, number> = {};
+  for (const [, target] of driverPlatforms) {
+    hashes['kosh-drivers-0.6.5-' + target.replace(/\.exe$/, '') + '.json'] = 'b'.repeat(64);
+    for (const { family } of drivers) {
+      if (family === 'sqlite') continue;
+      const name = 'kosh-driver-' + family + '-0.6.5-' + target;
+      hashes[name] = 'a'.repeat(64);
+      sizes[name] = 1;
+    }
+  }
+  assert.equal(Object.keys(sizes).length, 72);
+  const check = () => validateDrivers('0.6.5', drivers, hashes, sizes);
+  check();
+  for (const id of ['rabbitmq', 'jenkins', 'kubernetes']) {
+    const name = 'kosh-driver-' + id + '-0.6.5-x86_64-unknown-linux-gnu';
+    delete sizes[name];
+    assert.throws(check, /invalid driver metadata/);
+    sizes[name] = 1;
   }
 });

@@ -1,4 +1,4 @@
-import type { EngineId } from '../utils/databaseEngines';
+import { serviceGlyph, type EngineId } from '../utils/databaseEngines';
 
 interface DbIconProps {
   id: EngineId;
@@ -79,6 +79,16 @@ export function DatabaseEngineIcon({ id, className = 'h-5 w-5' }: DbIconProps) {
         </svg>
       );
 
+    case 'rabbitmq':
+    case 'jenkins':
+    case 'kubernetes': {
+      const { glyph, accentHex } = serviceGlyph(id);
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className} stroke={accentHex} strokeWidth="1.8" strokeLinejoin="round">
+          <path d={glyph} />
+        </svg>
+      );
+    }
     case 's3':
       return (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className} stroke="#65A30D" strokeWidth="1.7">

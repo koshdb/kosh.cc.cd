@@ -5,7 +5,7 @@ Website: https://kosh.cc.cd/
 License: Apache-2.0
 Author: Amit Anand (Unstring)
 
-## Databases and object storage
+## Databases, storage and services
 1. PostgreSQL (`tokio-postgres` + `tokio-postgres-rustls`, native wire v3, schemas, materialized views, foreign tables, functions/procedures)
 2. MySQL (`mysql_async` + `rustls`, native binary protocol, databases, events, triggers, routines)
 3. MariaDB (`mysql_async` + `rustls`, MySQL-compatible wire + MariaDB sequence/routine introspection)
@@ -18,7 +18,10 @@ Author: Amit Anand (Unstring)
 10. ClickHouse (`clickhouse` HTTP/native LZ4 columnar driver + `rustls`, MergeTree & analytical schemas)
 11. Microsoft SQL Server (`tiberius` TDS 7.4/8.0 pure-Rust driver + `rustls`)
 
-12. Amazon S3 and compatible endpoints (read-only, one general purpose bucket per connection, optional prefix, LIST and GET for bounded text previews)
+12. Amazon S3 and compatible endpoints (read-only, one general purpose bucket per connection, optional prefix, folders, text, images, PDFs and media)
+13. RabbitMQ (read-only management API, queues and exchanges)
+14. Jenkins (read-only jobs and build queue)
+15. Kubernetes (read-only namespace resources, paged through the Kubernetes API)
 
 The driver catalog marks the engine included in this release. MySQL and MariaDB share one driver. Install other drivers from New Connection or download a version-matched build from https://kosh.cc.cd/drivers. Redis and Valkey share one driver.
 
@@ -32,12 +35,12 @@ The driver catalog marks the engine included in this release. MySQL and MariaDB 
 
 ## Verification, Registries & Releases
 - Interactive Registry Matrix: `https://kosh.cc.cd/download#registries` and Complete Asset Table: `https://kosh.cc.cd/download#all-release-assets`.
-- Latest stable release: `v0.6.4` (`https://github.com/koshdb/kosh/releases/tag/v0.6.4`) with `SHA256SUMS.txt` (`https://github.com/koshdb/kosh/releases/download/v0.6.4/SHA256SUMS.txt`) and `https://kosh.cc.cd/release-manifest.json`.
+- Latest stable release: `v0.6.5` (`https://github.com/koshdb/kosh/releases/tag/v0.6.5`) with `SHA256SUMS.txt` (`https://github.com/koshdb/kosh/releases/download/v0.6.5/SHA256SUMS.txt`) and `https://kosh.cc.cd/release-manifest.json`.
 - Live package managers & repositories:
   - Homebrew Cask (macOS): `brew install --cask koshdb/tap/kosh` (`https://github.com/koshdb/homebrew-tap`)
   - Scoop Bucket (Windows): `scoop bucket add koshdb https://github.com/koshdb/scoop-bucket && scoop install kosh` (`https://github.com/koshdb/scoop-bucket`)
   - Nix Flake (Linux): `nix run github:koshdb/kosh` (`https://github.com/koshdb/kosh/blob/main/flake.nix`)
-  - Direct APT `.deb` / DNF `.rpm` / `.AppImage` / `.msi` / `.msix` / ZIP archives (`https://github.com/koshdb/kosh/releases/tag/v0.6.4`)
+  - Direct APT `.deb` / DNF `.rpm` / `.AppImage` / `.msi` / `.msix` / ZIP archives (`https://github.com/koshdb/kosh/releases/tag/v0.6.5`)
   - Chocolatey (Windows): `choco install kosh` (`https://community.chocolatey.org/packages/kosh`)
 - Upstream submissions & in-repo recipes:
   - WinGet submission pending contributor agreement and review (`https://github.com/microsoft/winget-pkgs/pull/508348`)

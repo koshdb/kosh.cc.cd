@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import catalog from './catalog.json';
+import { services } from './installerFiles.mjs';
 import snapshot from './registry.json';
 import {
   PERMISSION_LABELS, SOURCE_REPOSITORIES, isOfficialEntry, matchesSource, sourceCommit, type RegistryIndex,
@@ -38,7 +39,11 @@ test('the website pins a sorted source snapshot with stable namespaces and read-
 test('official sources cover each catalog family and every snippet pack', () => {
   const drivers = official.filter(entry => entry.kind === 'driver');
   const families = new Set(catalog.drivers.map(driver => 'koshdb/' + driver.family));
-  assert.deepEqual(new Set(drivers.map(driver => driver.id)), families);
+  // Source registrations can arrive ahead of a release. All downloads must have sources.
+  for (const id of families) assert.ok(drivers.some(driver => driver.id === id), id);
+  for (const { id } of drivers) {
+    assert.ok(families.has(id) || Object.hasOwn(services, id.slice('koshdb/'.length)), id);
+  }
   for (const driver of drivers) {
     assert.ok(driver.permissions.includes('database'));
     assert.ok(driver.permissions.includes('native-code'));
